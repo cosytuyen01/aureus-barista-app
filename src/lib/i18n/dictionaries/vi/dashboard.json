@@ -1,0 +1,9 @@
+{
+  "title": "Tổng quan",
+  "description": "Nơi bạn bắt đầu sau khi đăng nhập.",
+  "nextSteps": {
+    "title": "Bắt đầu từ đây",
+    "body": "Đây là màn hình mẫu của template. Thay bằng dashboard của dự án và giữ route /dashboard để menu cùng điều hướng sau đăng nhập không phải sửa.",
+    "openUsers": "Mở danh sách người dùng"
+  }
+}

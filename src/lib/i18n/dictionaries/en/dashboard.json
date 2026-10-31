@@ -1,0 +1,9 @@
+{
+  "title": "Overview",
+  "description": "Where you land after signing in.",
+  "nextSteps": {
+    "title": "Start here",
+    "body": "This is the template's placeholder screen. Replace it with your project's dashboard and keep the /dashboard route so the menu and the post-login redirect keep working.",
+    "openUsers": "Open the user list"
+  }
+}

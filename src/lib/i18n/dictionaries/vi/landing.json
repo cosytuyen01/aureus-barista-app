@@ -1,0 +1,17 @@
+{
+  "metaTitle": "Khung dự án Next.js",
+  "metaDescription": "Khung dự án Next.js có sẵn đăng nhập, phân quyền và bố cục quản trị.",
+  "nav": {
+    "login": "Đăng nhập",
+    "primaryNav": "Điều hướng chính",
+    "openMenu": "Mở menu"
+  },
+  "home": {
+    "title": "Khung dự án Next.js sẵn sàng để bắt đầu",
+    "description": "Đăng nhập, phân quyền, bảng dữ liệu và bố cục quản trị đã có sẵn. Thay trang này bằng giới thiệu của dự án.",
+    "cta": "Đăng nhập"
+  },
+  "footer": {
+    "tagline": "Khung dự án Next.js có sẵn đăng nhập, phân quyền và bố cục quản trị."
+  }
+}

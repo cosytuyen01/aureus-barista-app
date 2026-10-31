@@ -1,0 +1,17 @@
+{
+  "metaTitle": "Next.js starter",
+  "metaDescription": "A Next.js starter with sign-in, roles and an admin layout already wired.",
+  "nav": {
+    "login": "Sign in",
+    "primaryNav": "Main navigation",
+    "openMenu": "Open menu"
+  },
+  "home": {
+    "title": "A Next.js starter that is ready to build on",
+    "description": "Sign-in, roles, data tables and the admin layout are already wired. Replace this page with your project's introduction.",
+    "cta": "Sign in"
+  },
+  "footer": {
+    "tagline": "A Next.js starter with sign-in, roles and an admin layout already wired."
+  }
+}

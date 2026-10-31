@@ -1,0 +1,16 @@
+name: Deploy Beta to VPS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH and deploy
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: ENV=beta APP_NAME='${{ vars.APP_NAME }}' APP_DIR='${{ vars.APP_DIR_BETA }}' BETA_URL='${{ vars.BETA_URL }}' bash '${{ vars.APP_DIR_BETA }}/scripts/deploy.sh'

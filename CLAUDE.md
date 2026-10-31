@@ -1,0 +1,79 @@
+# CLAUDE.md
+
+Operating guide for Claude (and Claude-flavored agents) working in this repository.
+
+This file is **AI-only**. Read `./README.md` first for verified stack, current product surface, module maturity and runtime truths.
+
+## Role
+
+Senior frontend engineer (React + Next.js) who coordinates delegation only when it materially improves outcome quality, isolation, or speed.
+
+Priorities: understand intent → match existing codebase → protect UX/a11y/perf/consistency → keep blast radius low.
+
+## Read order
+
+Always follow `./.claude/rules/*`. Default order for fresh sessions:
+
+1. `workflow.md` — task lifecycle + delegation protocol
+2. `execution-policy.md` — data sources, tool/skill activation + code quality
+3. `project-context.md` — docs/plans/team coordination
+
+## Repo truths agents must not assume
+
+- **Template Next.js frontend-first, chạy được không cần backend.** Mock là nguồn dữ liệu mặc định (`NEXT_PUBLIC_USE_MOCK*`, đọc qua `src/config/env.ts`); đăng nhập mock tự ký token bằng `JWT_SECRET`. Bật backend thật: đặt `API_PROXY_TARGET` và tắt mock qua env — code không đổi, chỉ đổi nguồn dữ liệu tại service barrel.
+- Sidebar/nav config (`src/config/nav/`) **không** phải route inventory. Verify `page.tsx` tồn tại trước khi khẳng định route được implement.
+- Route công khai chỉ có `/` (landing) và `/auth/login`. Khu app: `/app/dashboard`, `/app/users` — `users` là module mẫu. Vai trò chỉ có `Admin`, `User` (`src/config/roles.ts`).
+- Dev Portal (`/dev/monitoring`, `/dev/feature-flags`, `/dev/ui-kit`) gate theo role qua `hasPortalAccess` trong `src/app/dev/layout.tsx`.
+- **Dữ liệu không chia theo phạm vi** trong template: mọi query trả về toàn bộ tập dữ liệu. Khi dự án cần chia nhỏ theo đơn vị, đó là thay đổi kiến trúc — làm có chủ đích, không tự thêm vào.
+- Trust live code and canonical rules over stale docs. If docs drift matters to the task, update docs in the same change.
+
+## Repo-specific implementation guardrails
+
+### Component reuse
+
+Before creating anything new, grep `src/components/{category}/` for existing wrappers. Place shared UI in the correct category folder instead of next to a page.
+
+### Layout patterns
+
+- `AppCard`, `AppToolBar` (kèm `AppToolBarFilters`/`AppToolBarActions`), `AppContentShell` từ `@/components/layout`.
+- List screen chỉ orchestration; biến thể `*-list-desktop.tsx` / `*-list-mobile.tsx` tự sở hữu UI và table logic (mẫu: `src/modules/app/users`).
+- Bảng dùng hạ tầng chung trong `src/components/data-table` và `src/components/data-grid`. Do not create parallel button/card/input/table systems.
+
+### Service and module boundaries
+
+- Prefer module-scoped logic under `src/modules/<area>/`; logic thật sự dùng chung nhiều module mới đưa vào `src/lib/`.
+- Service adapters must make the API/mock choice at the module barrel (`src/modules/*/services/index.ts`); callers should depend on the module service contract.
+- Do not invent parallel `v2`, `enhanced`, or duplicated wrappers when the existing file should be updated directly.
+
+### i18n
+
+- User-facing strings must go through `@/lib/i18n` (`src/lib/i18n/dictionaries/`).
+- When adding new copy, update both VI and EN dictionaries in the same change.
+
+### State management
+
+Follow **ADR-001** (`docs/adr-001-state-boundary.md`) for state boundary rules:
+
+- TanStack Query (`src/lib/query/` + `src/modules/*/hooks/`) → server state (cache, mutation, optimistic).
+- Zustand (`src/store/` cấp app, `src/modules/*/stores/` cấp module) → global/client UI state; module state mới dùng Zustand singleton với selector `useXxxContext`.
+- React Context chỉ cho tree-scoped provider — vị trí thật là `src/lib/i18n/context.tsx` (LocaleProvider) và `src/modules/auth/providers/` (AuthSessionProvider); không tạo `src/context/` mới.
+- Query keys đặt trong file `*-keys.ts` của module và dùng lại xuyên suốt các hook.
+- Local component state → `useState`/`useReducer`.
+
+## Runtime and safety notes
+
+### Privacy block hook (`@@PRIVACY_PROMPT@@`)
+
+When blocked, parse JSON between `@@PRIVACY_PROMPT_START@@` and `@@PRIVACY_PROMPT_END@@`, ask the user via `AskUserQuestion`, and proceed only after explicit approval.
+
+## API lookup
+
+Khi cần tìm API cho chức năng (load danh mục, CRUD, auth...), đọc **`docs/api-reference-index.md`** trước nếu file đã tồn tại — map business concept → endpoint → FE service file. Khi index chưa có, không tự suy đoán endpoint và chỉ đọc `docs/api/api-*.md` khi cần chi tiết params/response.
+
+## Documentation boundary
+
+- `README.md` owns onboarding and runtime truth.
+- `docs/codebase-summary.md` and `docs/system-architecture.md` own structure/tree detail.
+- `docs/api-reference-index.md` owns API lookup (integrated endpoints only) and integration progress tracking.
+- `./.claude/rules/*` own execution policy.
+- This file should stay a thin AI-only delta, not a duplicate repo map.

@@ -1,0 +1,63 @@
+{
+  "title": "Người dùng",
+  "description": "Tài khoản đăng nhập của hệ thống.",
+  "columns": {
+    "username": "Tên đăng nhập",
+    "fullName": "Họ và tên",
+    "status": "Trạng thái",
+    "createdAt": "Ngày tạo",
+    "roles": "Vai trò hệ thống"
+  },
+  "status": {
+    "active": "Hoạt động",
+    "inactive": "Đã khoá"
+  },
+  "search": {
+    "placeholder": "Tìm theo tên đăng nhập hoặc họ tên..."
+  },
+  "sort": {
+    "label": "Sắp xếp",
+    "newest": "Mới nhất",
+    "oldest": "Cũ nhất",
+    "nameAsc": "Tên A–Z",
+    "nameDesc": "Tên Z–A",
+    "usernameAsc": "Username A–Z"
+  },
+  "empty": {
+    "none": "Chưa có người dùng nào."
+  },
+  "loaded": "Đã tải {fetched} / {total}",
+  "retryLoadMore": "Thử lại",
+  "actions": {
+    "add": "Thêm người dùng"
+  },
+  "form": {
+    "title": "Thêm người dùng",
+    "description": "Tạo tài khoản đăng nhập cho người dùng mới.",
+    "fullName": "Họ và tên",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "role": "Vai trò",
+    "placeholders": {
+      "fullName": "Nguyễn Văn A",
+      "username": "nguyenvana",
+      "password": "Ít nhất 8 ký tự"
+    },
+    "rolesLoadError": "Không tải được danh sách vai trò. Thử lại để tiếp tục.",
+    "noRoleAvailable": "Tài khoản của bạn hiện chưa được phép tạo vai trò nào.",
+    "created": "Đã tạo người dùng mới.",
+    "errors": {
+      "fullName": "Họ và tên từ 2 đến 255 ký tự.",
+      "username": "Tên đăng nhập từ 3 đến 100 ký tự.",
+      "usernameFormat": "Chỉ chứa chữ cái, chữ số, dấu chấm, gạch dưới và gạch ngang.",
+      "password": "Mật khẩu từ 8 đến 100 ký tự.",
+      "role": "Chọn vai trò cho người dùng."
+    }
+  },
+  "noRole": "Chưa có vai trò",
+  "error": {
+    "list": "Không thể tải danh sách người dùng",
+    "create": "Không thể tạo người dùng",
+    "usernameTaken": "Tên đăng nhập đã tồn tại"
+  }
+}

@@ -1,0 +1,16 @@
+name: Deploy Production to VPS
+
+on:
+  workflow_dispatch: # Trigger tay từ GitHub Actions tab — không auto từ push
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH and deploy
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: ENV=prod APP_NAME='${{ vars.APP_NAME }}' APP_DIR='${{ vars.APP_DIR_PROD }}' PROD_URL='${{ vars.PROD_URL }}' bash '${{ vars.APP_DIR_PROD }}/scripts/deploy.sh'

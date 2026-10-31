@@ -1,0 +1,135 @@
+{
+  "excelActions": {
+    "trigger": "Excel",
+    "title": "Excel actions",
+    "downloadTemplate": "Download employee template",
+    "importFile": "Import from Excel",
+    "importSuccess": "Imported employees from Excel.",
+    "importFailure": "Excel import failed. Please check your file.",
+    "importInvalidType": "Only .xlsx files are accepted",
+    "importTooLarge": "File exceeds the maximum size (5MB).",
+    "importHeaderMissing": "Missing required columns. Download a fresh template to see the format.",
+    "templateDownloadFailure": "Template download failed. Please try again."
+  },
+  "pagination": {
+    "goToFirstPage": "Go to first page",
+    "goToLastPage": "Go to last page",
+    "goToNextPage": "Go to next page",
+    "goToPreviousPage": "Go to previous page",
+    "totalItems": "{count} items total",
+    "pageOf": "Page {page}/{total}",
+    "rowsPerPage": "Rows per page"
+  },
+  "density": {
+    "density": "Density",
+    "densityCompact": "Compact",
+    "densityComfortable": "Comfortable",
+    "densitySpacious": "Spacious",
+    "toggleDensity": "Toggle density"
+  },
+  "filter": {
+    "showHideFilters": "Show/hide filters",
+    "clearFilter": "Clear filter",
+    "clearFilters": "Clear filters",
+    "filterByColumn": "Filter by {column}"
+  },
+  "sort": {
+    "sortColumnHint": "Sort by {column} (ascending)",
+    "sortedColumnAsc": "Data is sorted by {column} (ascending)",
+    "sortedColumnDesc": "Data is sorted by {column} (descending)"
+  },
+  "search": {
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "showHideSearch": "Show/hide search",
+    "noResultsFound": "No results found"
+  },
+  "column": {
+    "hideColumn": "Hide column",
+    "pinToLeft": "Pin to left",
+    "pinToRight": "Pin to right",
+    "unpin": "Unpin",
+    "hideAll": "Hide all",
+    "showAll": "Show all",
+    "asc": "Asc",
+    "desc": "Desc",
+    "reset": "Reset",
+    "noColumnsFound": "No columns found",
+    "searchColumns": "Search columns…",
+    "toggleColumns": "Toggle columns"
+  },
+  "selection": {
+    "selectAll": "Select all",
+    "selectRow": "Toggle select row {rowNumber}",
+    "rowsSelected": "row(s) selected"
+  },
+  "display": {
+    "select": "Select",
+    "rowNumber": "Row #",
+    "expand": "Expand",
+    "actions": "Actions"
+  },
+  "fullscreen": {
+    "trigger": "Toggle fullscreen",
+    "exit": "Exit fullscreen"
+  },
+  "actionBar": {
+    "export": "Export",
+    "rowsSelected": "row(s) selected",
+    "exportFailed": "Excel export failed"
+  },
+  "empty": {
+    "noRecordsToDisplay": "No records to display"
+  },
+  "progressBar": {
+    "loading": "Loading"
+  },
+  "filters": {
+    "trigger": "Filters",
+    "title": "Filters",
+    "description": "Select conditions and click Apply",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "close": "Close",
+    "filter": "Filter",
+    "filters": "Filters",
+    "noFiltersApplied": "No filters applied",
+    "selectJoinOperator": "Select join operator",
+    "resetAllFilters": "Reset all filters",
+    "openFilterCommandMenu": "Open filter command menu",
+    "clearFilterTrigger": "Clear {title} filter",
+    "trueValue": "Yes",
+    "falseValue": "No"
+  },
+  "dateFilter": {
+    "selectDate": "Select date",
+    "selectDateRange": "Select date range",
+    "clearFilterTrigger": "Clear {title} filter"
+  },
+  "facetedFilter": {
+    "noResultsFound": "No results found",
+    "clearFilters": "Clear filters",
+    "selected": "{count} selected",
+    "clearFilterTrigger": "Clear {title} filter"
+  },
+  "settings": {
+    "trigger": "Table settings",
+    "title": "Table settings",
+    "behavior": "Behavior",
+    "multiRowSelection": "Multi-row selection",
+    "summaryFooter": "Summary footer",
+    "infiniteScroll": "Infinite scroll",
+    "columnLayout": "Column layout",
+    "colOrder": "#",
+    "colName": "Column name",
+    "columnWidth": "Width",
+    "columnVisibility": "Visible",
+    "pinLeft": "Left",
+    "pinRight": "Right",
+    "locked": "Locked",
+    "dragColumn": "Drag to reorder",
+    "resetColumnLayout": "Reset layout",
+    "apply": "Apply",
+    "clear": "Clear settings"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "dashboard": "Trang tổng quan",
+  "mobileHome": "Trang chủ",
+  "mobileMenu": "Menu",
+  "mobileAccount": "Tài khoản",
+  "mobileNotifications": "Thông báo",
+  "mobileQuickAdd": "Thao tác nhanh",
+  "users": "Người dùng",
+  "monitoring": "Giám sát vận hành",
+  "feature-flags": "Cờ tính năng",
+  "ui-kit": "Thư viện UI",
+  "ui-kit-stepper": "Stepper",
+  "ui-kit-tree": "Tree",
+  "ui-kit-radio-group": "Radio group",
+  "ui-kit-slider": "Slider",
+  "ui-kit-error-states": "Trạng thái lỗi",
+  "readiness_legend_title": "Trạng thái triển khai",
+  "readiness_none": "Chưa có giao diện",
+  "readiness_ui_only": "Có giao diện, chưa gắn dữ liệu",
+  "readiness_partial": "Đang triển khai",
+  "readiness_integrated": "Đã gắn dữ liệu mock"
+}

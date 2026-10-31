@@ -1,0 +1,63 @@
+{
+  "title": "Users",
+  "description": "Login accounts for the whole system.",
+  "columns": {
+    "username": "Username",
+    "fullName": "Full name",
+    "status": "Status",
+    "createdAt": "Created at",
+    "roles": "System roles"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Locked"
+  },
+  "search": {
+    "placeholder": "Search by username or full name..."
+  },
+  "sort": {
+    "label": "Sort",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "nameAsc": "Name A–Z",
+    "nameDesc": "Name Z–A",
+    "usernameAsc": "Username A–Z"
+  },
+  "empty": {
+    "none": "No users yet."
+  },
+  "loaded": "Loaded {fetched} / {total}",
+  "retryLoadMore": "Retry",
+  "actions": {
+    "add": "Add user"
+  },
+  "form": {
+    "title": "Add user",
+    "description": "Create a login account for a new user.",
+    "fullName": "Full name",
+    "username": "Username",
+    "password": "Password",
+    "role": "Role",
+    "placeholders": {
+      "fullName": "Nguyen Van A",
+      "username": "nguyenvana",
+      "password": "At least 8 characters"
+    },
+    "rolesLoadError": "Could not load roles. Retry to continue.",
+    "noRoleAvailable": "Your account does not have permission to create any role.",
+    "created": "User created.",
+    "errors": {
+      "fullName": "Full name must be 2–255 characters.",
+      "username": "Username must be 3–100 characters.",
+      "usernameFormat": "Only letters, digits, dots, underscores and dashes.",
+      "password": "Password must be 8–100 characters.",
+      "role": "Pick a role for the user."
+    }
+  },
+  "noRole": "No role",
+  "error": {
+    "list": "Could not load users",
+    "create": "Could not create the user",
+    "usernameTaken": "That username is already taken"
+  }
+}
