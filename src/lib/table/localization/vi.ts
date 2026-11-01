@@ -1,10 +1,9 @@
 import type { TableLocalization } from "@/types/table";
 
 /**
- * Bản tiếng Việt. Nội dung lấy nguyên từ `dict.table` cũ (nay là
- * `src/lib/i18n/dictionaries/vi/table.json`, sắp bị xoá khỏi dictionary app ở
- * bước sau) — cùng chữ, cùng dấu câu, để đổi sang hệ localization không làm
- * lệch một chuỗi nào trên màn hình.
+ * Bản tiếng Việt. Nội dung lấy nguyên từ từ điển `table` cũ của app — cùng
+ * chữ, cùng dấu câu, để đổi sang hệ localization không làm lệch một chuỗi nào
+ * trên màn hình.
  */
 export const tableLocalizationVi: TableLocalization = {
   excelActions: {

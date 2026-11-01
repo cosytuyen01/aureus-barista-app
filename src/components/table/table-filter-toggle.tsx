@@ -1,5 +1,3 @@
-"use client";
-
 import type { RowData } from "@tanstack/react-table";
 import { FilterX, ListFilter } from "lucide-react";
 

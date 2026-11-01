@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { APP_PAGE_IMAGES } from '@/config/assets'
 
@@ -42,13 +41,12 @@ export function PageBackground({
         )}
         aria-hidden
       >
-        <Image
+        <img
           src={src}
           alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-top mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-normal"
+          decoding="async"
+          fetchPriority="high"
+          className="absolute inset-0 size-full object-cover object-top mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-normal"
         />
       </div>
       {/*

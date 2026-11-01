@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect } from "react"
 import FormCard from "./form-card"
 import { Controller, useForm } from "react-hook-form"
@@ -9,24 +7,20 @@ import AppFloatingInput from "@/components/data-entry/app-floating-input"
 import { ButtonApp } from "@/components/general"
 import { FieldGroup } from "@/components/ui/field"
 import { Checkbox } from "@/components/ui/checkbox"
-import Link from "next/link"
 import notify from "@/components/feedback/app-notify"
 import { siteConfig } from "@/config/site"
 import { useRouter, useSearchParams } from "@/lib/navigation"
 import { useLogin } from "../hooks/use-auth-query"
 import { getRememberedLogin } from "../lib/auth-token"
 import { isSafeRedirectPath } from "@/lib/auth/login-redirect"
-import { useT } from "@/lib/i18n/context"
 import { APP_ROUTES } from "@/config/routes"
+import { m } from "@/lib/i18n/messages";
 
 export default function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const login = useLogin()
   const isLoading = login.isPending
-  const { dict } = useT()
-  const t = dict.auth
-
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -59,7 +53,7 @@ export default function LoginForm() {
           const redirect = searchParams.get("redirect")
 
           notify.success({
-            title: t.loginSuccess,
+            title: m["auth.loginSuccess"](),
             position: "top-center",
           })
 
@@ -75,7 +69,7 @@ export default function LoginForm() {
             title:
               error instanceof Error && error.message
                 ? error.message
-                : t.errorLoginFailed,
+                : m["auth.errorLoginFailed"](),
             position: "top-center",
           })
         },
@@ -88,15 +82,15 @@ export default function LoginForm() {
       eyebrow="Cổng đăng nhập — Quản trị viên"
       title={`Đăng nhập ${siteConfig.name}`}
       description="Vui lòng đăng nhập để truy cập hệ thống"
-      mobileTitle={t.mobileWelcome}
-      mobileDescription={t.mobileFormDescription}
+      mobileTitle={m["auth.mobileWelcome"]()}
+      mobileDescription={m["auth.mobileFormDescription"]()}
     >
       <form id="login-form" onSubmit={form.handleSubmit(onSubmit)}>
         <fieldset disabled={isLoading}>
           <FieldGroup className="gap-4 max-lg:gap-3">
             <AppFloatingInput
               name="Username"
-              label={t.usernameLabel}
+              label={m["auth.usernameLabel"]()}
               startIcon="UserIcon"
               control={form.control}
               autoComplete="username"
@@ -107,7 +101,7 @@ export default function LoginForm() {
 
             <AppFloatingInput
               name="Password"
-              label={t.passwordLabel}
+              label={m["auth.passwordLabel"]()}
               startIcon="SquareLockPasswordIcon"
               type="password"
               control={form.control}
@@ -133,16 +127,16 @@ export default function LoginForm() {
               )}
             />
             <span className="text-xs leading-relaxed text-muted-foreground">
-              {t.rememberMe}
+              {m["auth.rememberMe"]()}
             </span>
           </label>
 
-          <Link
+          <a
             href="#"
             className="font-medium text-muted-foreground transition hover:text-foreground"
           >
-            {t.forgotPassword}
-          </Link>
+            {m["auth.forgotPassword"]()}
+          </a>
         </div>
 
         <ButtonApp
@@ -153,7 +147,7 @@ export default function LoginForm() {
           className="mt-5 h-12 w-full rounded-[12px] text-base font-semibold hover:translate-y-0 lg:mt-6 lg:h-11 lg:rounded-[12px] lg:text-sm"
           size="lg"
         >
-          {t.submit}
+          {m["auth.submit"]()}
         </ButtonApp>
       </form>
     </FormCard>

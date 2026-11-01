@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * The grid's external state store.
  *

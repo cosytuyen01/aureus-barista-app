@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Dữ liệu màn danh sách hai chế độ: `paginated` (bảng desktop) và `infinite`
  * (cuộn vô hạn mobile). Hook của module gọi CẢ HAI query — `enabled` chặn nhánh

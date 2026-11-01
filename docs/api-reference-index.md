@@ -10,8 +10,8 @@ last_updated: 2026-10-22
 > endpoint cho một chức năng. Có trong bảng mới tồn tại — không suy đoán endpoint.
 
 File khởi điểm **để trống có chủ đích**: template chưa nối backend nào, dữ liệu
-hiện do mock service của từng module cung cấp (cờ `NEXT_PUBLIC_USE_MOCK_AUTH` +
-`NEXT_PUBLIC_USE_MOCK`, mặc định `true`). Khi nối backend thật: đặt
+hiện do mock service của từng module cung cấp (cờ `VITE_USE_MOCK_AUTH` +
+`VITE_USE_MOCK`, mặc định `true`). Khi nối backend thật: đặt
 `API_PROXY_TARGET`, tắt hai cờ mock, rồi ghi từng endpoint đã tích hợp vào bảng.
 
 ## Endpoint đã tích hợp

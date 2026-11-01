@@ -1,10 +1,13 @@
 import { clearSession } from '../lib/auth-token';
 import { isPublicAppPath } from '@/lib/auth/public-routes';
+import { refreshFn } from '../server/auth-functions';
 
 let refreshInFlight: Promise<boolean> | null = null;
 
-async function postRefresh(): Promise<Response> {
-  return fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' });
+/** HTTP-like status of a refresh attempt: 200 on success, the envelope status otherwise. */
+async function postRefresh(): Promise<number> {
+  const envelope = await refreshFn();
+  return envelope.success ? 200 : envelope.status;
 }
 
 /**
@@ -24,13 +27,13 @@ export async function refreshAccessToken(): Promise<boolean> {
 
   refreshInFlight = (async () => {
     try {
-      let response = await postRefresh();
+      let status = await postRefresh();
 
-      if (response.status === 409) {
-        response = await postRefresh();
+      if (status === 409) {
+        status = await postRefresh();
       }
 
-      if (!response.ok) {
+      if (status !== 200) {
         clearSession();
         return false;
       }

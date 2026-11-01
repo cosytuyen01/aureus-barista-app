@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Tầng 2 của ba tầng phân giải chuỗi hiển thị.
  *

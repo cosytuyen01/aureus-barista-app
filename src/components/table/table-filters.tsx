@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * TableFilters — nút mở bộ lọc (kèm badge đếm) + sheet chứa form lọc.
  *

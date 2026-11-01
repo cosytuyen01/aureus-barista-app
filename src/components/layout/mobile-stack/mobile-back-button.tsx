@@ -1,5 +1,3 @@
-"use client"
-
 import { AppHugeIcon } from "@/components/general"
 import { cn } from "@/lib/utils"
 

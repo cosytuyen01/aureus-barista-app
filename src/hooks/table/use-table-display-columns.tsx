@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Injects the built-in display columns, mirroring MRT's `useMRT_DisplayColumns`.
  *

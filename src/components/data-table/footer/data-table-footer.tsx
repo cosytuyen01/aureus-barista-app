@@ -1,5 +1,3 @@
-"use client";
-
 import { flexRender, type RowData } from "@tanstack/react-table";
 
 import { TableCell, TableFooter, TableRow } from "@/components/ui/table";

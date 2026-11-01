@@ -1,6 +1,4 @@
-'use client';
-
-import NextLink from 'next/link';
+import { AppLink } from '@/components/navigation/app-link';
 import { cn } from '@/lib/utils';
 import type {
   NavMenuLinkComponent,
@@ -25,14 +23,14 @@ import { useSubmenuEdgeFlip } from './use-submenu-edge-flip';
  * Đệ quy không giới hạn cấp giống `nav-item-recursive.tsx` bên app portal, chỉ
  * khác hướng bung: cấp 1 thả xuống, từ cấp 2 bay ngang.
  *
- * Không phụ thuộc gì vào repo ngoài `cn()` và `next/link` (thay được qua
+ * Không phụ thuộc gì vào repo ngoài `cn()` và `AppLink` (thay được qua
  * `linkComponent`), nên bê nguyên thư mục sang source khác là chạy.
  */
 
 const DefaultLink = ({ href, children, ...props }: NavMenuLinkProps) => (
-  <NextLink href={href} {...props}>
+  <AppLink href={href} {...props}>
     {children}
-  </NextLink>
+  </AppLink>
 );
 
 /**

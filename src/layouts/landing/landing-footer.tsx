@@ -1,8 +1,7 @@
-import Link from 'next/link';
 import AppLogo from '@/layouts/protected/app-logo';
 import { siteConfig } from '@/config/site';
-import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { LandingContainer } from './landing-container';
+import { m } from "@/lib/i18n/messages";
 
 /**
  * Footer landing — logo, mô tả ngắn và hàng bản quyền.
@@ -11,14 +10,10 @@ import { LandingContainer } from './landing-container';
  * `useSidebar()` để bù trừ chiều rộng sidebar, nên sẽ ném lỗi khi render ngoài
  * `SidebarProvider`.
  *
- * Server Component: chỉ toàn liên kết tĩnh nên không có lý do gì để nó chiếm
- * chỗ trong bundle client. `LandingShell` nhận nó qua prop `footer` thay vì
- * import trực tiếp — import trực tiếp từ một file 'use client' sẽ kéo nó sang
- * phía client.
+ * `LandingShell` receives it through the `footer` prop, so another landing
+ * layout can swap the footer without touching the shell.
  */
-export async function LandingFooter() {
-  const { dict } = await getDictionary();
-  const d = dict.landing;
+export function LandingFooter() {
   const year = new Date().getFullYear();
 
   return (
@@ -27,7 +22,7 @@ export async function LandingFooter() {
         <div className="sm:max-w-sm">
           <AppLogo className="h-9" />
           <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            {d.footer.tagline}
+            {m["landing.footer.tagline"]()}
           </p>
         </div>
       </LandingContainer>
@@ -36,12 +31,13 @@ export async function LandingFooter() {
         <LandingContainer className="py-5 text-xs text-muted-foreground">
           <p>
             © {year}{' '}
-            <Link
+            <a
               href={siteConfig.copyright.url}
+              rel="noopener noreferrer"
               className="text-foreground/80 hover:text-primary"
             >
               {siteConfig.copyright.name}
-            </Link>
+            </a>
           </p>
         </LandingContainer>
       </div>

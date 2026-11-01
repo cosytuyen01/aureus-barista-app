@@ -1,5 +1,5 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+<!-- BEGIN:tanstack-start-agent-rules -->
+# This app runs on TanStack Start, not Next.js
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+Routing, data loading and server code follow TanStack Start and TanStack Router: file routes in `src/routes/`, `beforeLoad`/`loader` instead of server components, `createServerFn` instead of route handlers, `*.server.ts` for server-only modules. APIs move fast; before writing code, read the installed version's README in `node_modules/@tanstack/react-start` and the official docs at https://tanstack.com/start and https://tanstack.com/router. Heed deprecation notices.
+<!-- END:tanstack-start-agent-rules -->

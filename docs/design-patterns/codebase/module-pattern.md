@@ -1,10 +1,11 @@
 # Module Architecture Design Pattern
 
-> **Trạng thái (cập nhật cùng đợt refactor Next.js)**
+> **Trạng thái (cập nhật 2026-11-01 — app chạy TanStack Start)**
+> Không còn Server Component hay `"use client"`: route file trong `src/routes/` chỉ ghép screen; code server đặt trong `server/` của module (`createServerFn`) hoặc file `*.server.ts`.
 > Module tham chiếu sống hiện tại là **`src/modules/app/users/`** — module mẫu duy nhất của template, mọi ví dụ chạy thật đều trỏ về đây.
 > Repo **không dùng** Material React Table / MUI. Bảng dữ liệu dựng bằng `components/ui/table.tsx` + `@tanstack/react-table`.
 > Các tên `AdminPageShell` / `AdminDataGrid` / `useAdminTable` / `ButtonActions` gặp trong ví dụ là hệ admin của **repo cũ** — template hiện dùng `AppContentShell` + `DataTable` + `useTableCore` + `ActionsButton` (xem `reuse-catalog.md`).
-> URL state dùng **`nuqs`** thay cho `useURLState`. Phân trang thống nhất `pageNumber` **1-based** (`src/types/pagination.ts`).
+> URL state dùng **`useSearchStates`** (`src/lib/url-state/use-search-state.ts`, trên search params của TanStack Router) thay cho `useURLState`. Phân trang thống nhất `pageNumber` **1-based** (`src/types/pagination.ts`).
 > Xem thêm §Mock chuẩn ở cuối tài liệu.
 
 
@@ -36,7 +37,7 @@
 - **Mỗi module là một bounded context** — không chia sẻ store/hook/service với module khác
 - **Store = singleton Zustand** — không dùng Context Provider, export trực tiếp từ store file
 - **Service = pure functions** — không có class, không có instance state
-- **Table hook là bridge** — kết nối data với `useAdminTable`, lấy dict/locale từ context/store
+- **Table hook là bridge** — kết nối data với `useAdminTable`, lấy message/locale từ `@/lib/i18n` và store
   > **Table hook pattern chi tiết:** Xem [table-hook-pattern.md](./table-hook-pattern.md)
 - **Screen là composition root** — lắp ráp tất cả lại, xử lý mutation callbacks
 
@@ -872,8 +873,6 @@ Module mẫu `users` invalidate thẳng `userKeys.root` (phủ cả nhánh pagin
 
 ```typescript
 // screens/module-list-screen.tsx
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   useModuleList,
@@ -882,7 +881,7 @@ import {
 import { useModuleTable } from "../hooks/use-module-table";
 import { useModuleContext } from "../stores/module-store";
 import useURLState from "@/shared/hooks/useURLState";
-import { useT } from "@/lib/i18n/context";
+import { m } from "@/lib/i18n";
 import { AdminFilters } from "@/components/layout/admin-filters";
 import { TableSkeleton } from "@/components/feedback/table-skeleton";
 import { AdminDataGrid } from "@/components/data-display/admin-data-grid";
@@ -910,8 +909,6 @@ const SKELETON_ROWS = 8;
 const SKELETON_COLUMNS = 6;
 
 const ModuleListScreen = () => {
-  const { dict } = useT();
-  const d = dict.system.module;
 
   // ── URL State (filter params + selectedId) ─────────────────────────────────
   const {
@@ -984,7 +981,7 @@ const ModuleListScreen = () => {
       {/* Sheet — KHÔNG truyền props */}
       <ModuleUpdateSheet />
 
-      <AdminPageShell title={d.title}>
+      <AdminPageShell title={m["system.module.title"]()}>
         <AppToolBar>
           <AppToolBarFilters>
             <InputSearch
@@ -1013,7 +1010,7 @@ const ModuleListScreen = () => {
               loading={isLoading}
             />
             <ButtonApp preset="add" onClick={() => openModal("CREATE")} loading={isLoading}>
-              {d.addItem}
+              {m["system.module.addItem"]()}
             </ButtonApp>
           </AppToolBarActions>
         </AppToolBar>
@@ -1062,13 +1059,13 @@ export function ModuleListScreen() {
       {/* Sheet — KHÔNG truyền props */}
       <ModuleUpdateSheet />
 
-      <AdminPageShell title={d.title}>
+      <AdminPageShell title={m["system.module.title"]()}>
         <AppToolBar>
           <AppToolBarFilters>...</AppToolBarFilters>
           <AppToolBarActions>
             <ButtonRefresh onClick={() => refetch()} loading={isLoading} fetching={isFetching} />
             <ButtonApp preset="add" onClick={() => openModal("CREATE")} loading={isLoading}>
-              {d.addItem}
+              {m["system.module.addItem"]()}
             </ButtonApp>
           </AppToolBarActions>
         </AppToolBar>
@@ -1090,20 +1087,15 @@ export function ModuleListScreen() {
 
 ```typescript
 // components/module-update-sheet.tsx
-"use client";
-
 import { memo } from "react";
 import { AdminSheet, AdminSheetContent, AdminSheetFooter, AdminSheetHeader, AdminSheetHeaderMeta, AdminSheetTitle } from "@/components/overlay/admin-sheet";
 import { ButtonApp } from "@/components/button";
-import { useT } from "@/lib/i18n/context";
+import { m } from "@/lib/i18n";
 import { useModuleContext } from "../stores/module-store";
 import { ModuleForm, FORM_ID } from "./module-form";
 import { usePendingModule } from "../hooks/use-module-query";
 
 const ModuleUpdateSheet = () => {
-  const { dict } = useT();
-  const d = dict.system.module;
-
   const closeModal = useModuleContext((s) => s.closeModal);
   const modals = useModuleContext((s) => s.modals);
   const isEdit = !!modals.EDIT;
@@ -1126,7 +1118,7 @@ const ModuleUpdateSheet = () => {
         <AdminSheetHeader>
           <AdminSheetHeaderMeta>
             <AdminSheetTitle>
-              {isEdit ? d.editSheetTitle : d.createSheetTitle}
+              {isEdit ? m["system.module.editSheetTitle"]() : m["system.module.createSheetTitle"]()}
             </AdminSheetTitle>
           </AdminSheetHeaderMeta>
         </AdminSheetHeader>
@@ -1140,7 +1132,7 @@ const ModuleUpdateSheet = () => {
             disabled={isSaving}
             onClick={() => handleClose()}
           >
-            {dict.common.cancel}
+            {m["common.cancel"]()}
           </ButtonApp>
           <ButtonApp
             preset="save"
@@ -1148,7 +1140,7 @@ const ModuleUpdateSheet = () => {
             loading={isSaving}
             form={FORM_ID}
           >
-            {dict.common.save}
+            {m["common.save"]()}
           </ButtonApp>
         </AdminSheetFooter>
       </AdminSheetContent>
@@ -1313,20 +1305,15 @@ Sheet hoàn toàn self-contained — tự derive `open`, `isEdit` từ store, t�
 
 ```typescript
 // components/module-update-sheet.tsx
-"use client";
-
 import { memo } from "react";
 import { AdminSheet, AdminSheetContent, AdminSheetFooter, AdminSheetHeader, AdminSheetHeaderMeta, AdminSheetTitle } from "@/components/overlay/admin-sheet";
 import { ButtonApp } from "@/components/button";
-import { useT } from "@/lib/i18n/context";
+import { m } from "@/lib/i18n";
 import { useModuleContext } from "../stores/module-store";
 import { ModuleForm, FORM_ID } from "./module-form";
 import { usePendingModule } from "../hooks/use-module-query";
 
 const ModuleUpdateSheet = () => {
-  const { dict } = useT();
-  const d = dict.system.module;
-
   const closeModal = useModuleContext((s) => s.closeModal);
   const modals = useModuleContext((s) => s.modals);
   const isEdit = !!modals.EDIT;
@@ -1349,7 +1336,7 @@ const ModuleUpdateSheet = () => {
         <AdminSheetHeader>
           <AdminSheetHeaderMeta>
             <AdminSheetTitle>
-              {isEdit ? d.editSheetTitle : d.createSheetTitle}
+              {isEdit ? m["system.module.editSheetTitle"]() : m["system.module.createSheetTitle"]()}
             </AdminSheetTitle>
           </AdminSheetHeaderMeta>
         </AdminSheetHeader>
@@ -1363,7 +1350,7 @@ const ModuleUpdateSheet = () => {
             disabled={isSaving}
             onClick={() => handleClose()}
           >
-            {dict.common.cancel}
+            {m["common.cancel"]()}
           </ButtonApp>
           <ButtonApp
             preset="save"
@@ -1371,7 +1358,7 @@ const ModuleUpdateSheet = () => {
             loading={isSaving}
             form={FORM_ID}
           >
-            {dict.common.save}
+            {m["common.save"]()}
           </ButtonApp>
         </AdminSheetFooter>
       </AdminSheetContent>
@@ -1388,8 +1375,6 @@ export default memo(ModuleUpdateSheet);
 
 ```typescript
 // components/module-detail-panel.tsx
-"use client";
-
 import { DetailPanelShell } from "@/layouts/master-detail-layout/components/DetailPanelShell";
 import type { DetailPanelControls } from "@/layouts/master-detail-layout/master-detail-layout";
 import type { Module } from "../types/module";
@@ -1420,7 +1405,7 @@ export function ModuleDetailPanel({ entity, className }: ModuleDetailPanelProps)
 
 ### AdminFilters Compound Component
 
-Compound component cho filter sheet của repo cũ — gồm `AdminFilters` (root), `AdminFilterSheet`, và `AdminFilterSheetTrigger` (đặt tại `src/components/layout/admin-filters.tsx` ở repo cũ; **template hiện không có file này** — filter giữ trên URL qua nuqs, xem module mẫu `users`).
+Compound component cho filter sheet của repo cũ — gồm `AdminFilters` (root), `AdminFilterSheet`, và `AdminFilterSheetTrigger` (đặt tại `src/components/layout/admin-filters.tsx` ở repo cũ; **template hiện không có file này** — filter giữ trên URL qua `useSearchStates`, xem module mẫu `users`).
 
 **Cấu trúc:**
 
@@ -1482,8 +1467,8 @@ const ModuleFilterForm = ({ defaultValues }) => {
     <form id={formId} onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-4">
         {/* Specialized selects — đã có label internal, KHÔNG wrap AdminFilterField */}
-        <OrganizationFormSelect name="organizationId" control={control} label={d.organizationId} />
-        <StatusFormSelect name="statusId" control={control} label={d.status} />
+        <OrganizationFormSelect name="organizationId" control={control} label={m["system.module.organizationId"]()} />
+        <StatusFormSelect name="statusId" control={control} label={m["system.module.status"]()} />
         {/* ... */}
       </div>
     </form>
@@ -1578,7 +1563,7 @@ export function statusFilterToApi(v: StatusFilterValue): boolean | null {
 □ Tạo hooks/use-module-query.ts (TanStack Query hooks)
 □ Tạo hooks/use-module-table.tsx (MRT table definition)
 □ Tạo screens/module-list-screen.tsx (composition root)
-□ Update i18n dictionary (vi + en) — thêm dict.system.{module}
+□ Update i18n messages (vi + en) — thêm key `system.{module}.*` vào `messages/{vi,en}.json`
 □ Kiểm tra route đã registered chưa
 □ Test: load list → create → edit → delete
 □ Test: URL params (filter, pagination) có hoạt động không
@@ -1592,7 +1577,7 @@ export function statusFilterToApi(v: StatusFilterValue): boolean | null {
 □ Kiểm tra store có phải Zustand singleton không
 □ Kiểm tra service có phải pure functions không
 □ Kiểm tra table hook có dùng useAdminTable + StatusBadge + MRT_Localization không
-□ Kiểm tra i18n dict có đầy đủ key không
+□ Kiểm tra message vi/en có đầy đủ key không (`pnpm test` chạy parity test)
 □ Kiểm tra filter schema có khớp với URL state không
 □ Dọn backup files (*.backup.ts, *.bak)
 □ Sau refactor: chạy lint + verify không có breaking changes
@@ -1621,7 +1606,7 @@ Khi refactor theo pattern "self-contained mutations" (sheet + form tự giữ mu
 □ Service — pure functions hay class instance hay factory pattern?
 □ Table hook — dùng useAdminTable chuẩn chưa?
 □ Filter — dùng useURLState + schema hay useState trực tiếp?
-□ i18n — đủ dict key chưa?
+□ i18n — đủ message key chưa?
 □ Backup files — có *.backup.ts, *.bak, *.old cần xóa?
 □ CSS — có inline styles, hardcoded colors không?
 □ API calls — có đang gọi trực tiếp trong component không?
@@ -1636,7 +1621,7 @@ Khi refactor theo pattern "self-contained mutations" (sheet + form tự giữ mu
 | 3 | Tạo `stores/module-store.ts` + `stores/index.ts` | Thay thế useState/Context bằng Zustand singleton |
 | 4 | Refactor `services/module-service.ts` | Import types từ `types/module-service.ts` |
 | 5 | Refactor `hooks/use-module-query.ts` | Đảm bảo query keys + mutations chuẩn |
-| 6 | Refactor `hooks/use-module-table.tsx` | Lấy dict từ `useT()`, dùng `useAdminTable` |
+| 6 | Refactor `hooks/use-module-table.tsx` | Lấy chuỗi qua `m["…"]()` (`@/lib/i18n`), dùng `useAdminTable` |
 | 7 | Refactor screen | Dùng `useURLState` + store selectors |
 | 8 | Xóa backup files | Dọn dẹp sau khi verify |
 | 9 | Test end-to-end | Load → Create → Edit → Delete |
@@ -1690,6 +1675,6 @@ Domain types nằm ở `types/`, **không** nằm trong `mocks/`. File mock serv
 - **Phân bố có chủ đích** thay vì ngẫu nhiên đều — dữ liệu demo trông giống thật hơn (ví dụ: đa số bản ghi đang hoạt động).
 - **Tạo bản ghi mới**: dựng từ `generateX(nextId - 1)` rồi ghi đè bằng dữ liệu người dùng nhập, nhờ vậy các trường chỉ đọc luôn hợp lệ mà form không cần khai báo.
 - **Lọc và sắp xếp trước khi phân trang**: `getList` lọc theo `keyword`, sắp xếp theo `sortBy`/`sortOrder` rồi mới cắt trang — `TotalItem` là tổng sau khi lọc.
-- ⚠️ `createMockStore` giữ state ở **phạm vi module** nên trên server state dùng chung giữa các request. Mock service **chỉ được gọi từ client** qua TanStack Query — không gọi trong Server Component hay route handler.
+- ⚠️ `createMockStore` giữ state ở **phạm vi module** nên trên server state dùng chung giữa các request. Trên server chỉ được **đọc** mock (route loader prefetch lúc SSR, seed cố định nên khớp dữ liệu trình duyệt); mọi thao tác ghi (tạo/sửa/xoá) chạy từ client qua TanStack Query — không gọi mutation mock trong server function hay server route.
 
 Tham chiếu đầy đủ: `src/modules/app/users/mocks/user-mock-service.ts`.

@@ -131,11 +131,16 @@ Quy tắc anti-AI-look:
 - Sửa/tạo entity dùng sheet, không navigate; submit → đóng sheet → invalidate
   query key (mẫu: `user-create-sheet.tsx` + `user-create-form.tsx`).
 
-### URL state (nuqs)
+### URL state (search params của router)
 
-- Filter/sort/page share qua URL bằng nuqs; parser dùng sẵn ở
-  `src/lib/url-state/nuqs-parsers.ts`; helpers mobile stack + scroll memory
-  cùng thư mục.
+- Filter/sort/page share qua URL bằng `useSearchState`/`useSearchStates`
+  (`src/lib/url-state/use-search-state.ts`); parser dùng sẵn ở
+  `src/lib/url-state/search-schemas.ts` (`paginationParsers`, `parseAsInteger`,
+  `parseAsStringLiteral`, `parseAsArrayOf`…). Router mã hoá search đúng format
+  cũ của nuqs nên link đã chia sẻ vẫn mở được; giá trị bằng mặc định không ghi
+  lên URL. Route có loader dùng search thì khai `validateSearch` +
+  `stripSearchParams(defaults)` + `loaderDeps` (mẫu `src/routes/_app.users.tsx`).
+  Helpers mobile stack + scroll memory cùng thư mục.
 
 ### Modal qua store module
 

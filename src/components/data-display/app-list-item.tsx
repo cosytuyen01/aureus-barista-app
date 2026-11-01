@@ -1,7 +1,5 @@
-"use client"
-
 import type { ReactNode } from "react"
-import Link from "next/link"
+import { AppLink } from "@/components/navigation/app-link"
 import {
   Item,
   ItemActions,
@@ -140,9 +138,9 @@ export function AppListItem({
       )}
     >
       {href ? (
-        <Link href={href} className={bodyClass}>
+        <AppLink href={href} className={bodyClass}>
           {body}
-        </Link>
+        </AppLink>
       ) : onOpen ? (
         <button type="button" onClick={onOpen} className={bodyClass}>
           {body}

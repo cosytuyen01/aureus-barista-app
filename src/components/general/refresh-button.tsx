@@ -1,4 +1,3 @@
-"use client"
 /**
  * Refresh button with cooldown countdown.
  * Extracted from button-app preset="refresh" for isolated, focused behavior.

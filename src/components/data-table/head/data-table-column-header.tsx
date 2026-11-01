@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Header cell tự dựng cho cột khai `header: (ctx) => <DataTableColumnHeader />`
  * — dùng khi cần chỉnh riêng một cột thay vì để `DataTableHead` tự bọc bằng
@@ -97,7 +95,7 @@ export function DataTableColumnHeader<TData, TValue>({
 
       {canHide && (
         <DropdownMenu>
-          <DropdownMenuTrigger className="shrink-0 rounded-md p-1.5 hover:bg-accent focus:outline-none data-[state=open]:bg-accent [&_svg]:size-4 [&_svg]:text-muted-foreground">
+          <DropdownMenuTrigger className="shrink-0 rounded-md p-1.5 hover:bg-accent focus:outline-none data-popup-open:bg-accent [&_svg]:size-4 [&_svg]:text-muted-foreground">
             <ChevronDown />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-28">

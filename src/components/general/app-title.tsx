@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Slot } from "radix-ui"
+import { Slot } from "@/components/ui/slot"
 import { cn } from "@/lib"
 
 // Định nghĩa Typography chuẩn theo bộ style của shadcn/ui

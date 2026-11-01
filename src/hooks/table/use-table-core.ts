@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Shared table core — the analog of MRT's `useMRT_TableOptions` +
  * `useMRT_TableInstance` + `useMRT_DisplayColumns`.

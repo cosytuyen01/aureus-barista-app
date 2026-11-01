@@ -33,7 +33,7 @@ export type NavMenuLinkProps = {
 };
 
 /**
- * Điểm nối duy nhất với router của từng source. Mặc định là `next/link`;
+ * Điểm nối duy nhất với router của từng source. Mặc định là `AppLink`;
  * source dùng react-router chỉ cần truyền component tương đương.
  */
 export type NavMenuLinkComponent = ComponentType<NavMenuLinkProps>;

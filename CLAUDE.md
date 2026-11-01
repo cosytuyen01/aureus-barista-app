@@ -6,7 +6,7 @@ This file is **AI-only**. Read `./README.md` first for verified stack, current p
 
 ## Role
 
-Senior frontend engineer (React + Next.js) who coordinates delegation only when it materially improves outcome quality, isolation, or speed.
+Senior frontend engineer (React + TanStack Start/Router) who coordinates delegation only when it materially improves outcome quality, isolation, or speed.
 
 Priorities: understand intent → match existing codebase → protect UX/a11y/perf/consistency → keep blast radius low.
 
@@ -20,10 +20,11 @@ Always follow `./.claude/rules/*`. Default order for fresh sessions:
 
 ## Repo truths agents must not assume
 
-- **Template Next.js frontend-first, chạy được không cần backend.** Mock là nguồn dữ liệu mặc định (`NEXT_PUBLIC_USE_MOCK*`, đọc qua `src/config/env.ts`); đăng nhập mock tự ký token bằng `JWT_SECRET`. Bật backend thật: đặt `API_PROXY_TARGET` và tắt mock qua env — code không đổi, chỉ đổi nguồn dữ liệu tại service barrel.
-- Sidebar/nav config (`src/config/nav/`) **không** phải route inventory. Verify `page.tsx` tồn tại trước khi khẳng định route được implement.
-- Route công khai chỉ có `/` (landing) và `/auth/login`. Khu app: `/app/dashboard`, `/app/users` — `users` là module mẫu. Vai trò chỉ có `Admin`, `User` (`src/config/roles.ts`).
-- Dev Portal (`/dev/monitoring`, `/dev/feature-flags`, `/dev/ui-kit`) gate theo role qua `hasPortalAccess` trong `src/app/dev/layout.tsx`.
+- **Template TanStack Start frontend-first (SSR), chạy được không cần backend.** Mock là nguồn dữ liệu mặc định (`VITE_USE_MOCK*`, đọc qua `src/config/env.ts`; biến server-only ở `src/config/env.server.ts`); đăng nhập mock tự ký token bằng `JWT_SECRET`. Bật backend thật: đặt `API_PROXY_TARGET` và tắt mock qua env — code không đổi, chỉ đổi nguồn dữ liệu tại service barrel.
+- Sidebar/nav config (`src/config/nav/`) **không** phải route inventory. Verify file route trong `src/routes/` tồn tại trước khi khẳng định route được implement.
+- Một origin, URL có `/` cuối. Route công khai chỉ có `/` (landing) và `/auth/login/`. Khu app (layout pathless `src/routes/_app.tsx`): `/dashboard/`, `/users/` — `users` là module mẫu. `/app/*`, `/dev/*` chỉ còn redirect về path sạch. Vai trò chỉ có `Admin`, `User` (`src/config/roles.ts`).
+- Dev Portal (`/monitoring/`, `/feature-flags/`, `/ui-kit/*/`) gate theo role qua `hasPortalAccess` trong `beforeLoad` của `src/routes/_dev.tsx` (helper `src/modules/auth/lib/portal-gate.ts`). Gate chỉ là UX; quyền dữ liệu nằm ở từng server function và backend.
+- Code chạy phía server: `createServerFn` (vd `src/modules/auth/server/auth-functions.ts`) và file `*.server.ts` (import protection chặn client import). Không có Server Component; không dùng `"use client"`.
 - **Dữ liệu không chia theo phạm vi** trong template: mọi query trả về toàn bộ tập dữ liệu. Khi dự án cần chia nhỏ theo đơn vị, đó là thay đổi kiến trúc — làm có chủ đích, không tự thêm vào.
 - Trust live code and canonical rules over stale docs. If docs drift matters to the task, update docs in the same change.
 
@@ -47,8 +48,8 @@ Before creating anything new, grep `src/components/{category}/` for existing wra
 
 ### i18n
 
-- User-facing strings must go through `@/lib/i18n` (`src/lib/i18n/dictionaries/`).
-- When adding new copy, update both VI and EN dictionaries in the same change.
+- User-facing strings must go through `@/lib/i18n` (`m["key"]()` / `lookupMessage`; strings in `messages/{vi,en}.json`, Paraglide).
+- When adding new copy, update both `messages/vi.json` and `messages/en.json` in the same change.
 
 ### State management
 
@@ -56,7 +57,7 @@ Follow **ADR-001** (`docs/adr-001-state-boundary.md`) for state boundary rules:
 
 - TanStack Query (`src/lib/query/` + `src/modules/*/hooks/`) → server state (cache, mutation, optimistic).
 - Zustand (`src/store/` cấp app, `src/modules/*/stores/` cấp module) → global/client UI state; module state mới dùng Zustand singleton với selector `useXxxContext`.
-- React Context chỉ cho tree-scoped provider — vị trí thật là `src/lib/i18n/context.tsx` (LocaleProvider) và `src/modules/auth/providers/` (AuthSessionProvider); không tạo `src/context/` mới.
+- React Context chỉ cho tree-scoped provider — vị trí thật là `src/modules/auth/providers/` (AuthSessionProvider); locale do Paraglide giữ (`useLocale`); không tạo `src/context/` mới.
 - Query keys đặt trong file `*-keys.ts` của module và dùng lại xuyên suốt các hook.
 - Local component state → `useState`/`useReducer`.
 

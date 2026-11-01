@@ -1,5 +1,3 @@
-"use client"
-
 import {
   useEffect,
   useId,
@@ -11,8 +9,9 @@ import {
 
 import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
-import { useT } from "@/lib/i18n"
+import { useLocale } from "@/lib/i18n/locale"
 import { cn } from "@/lib/utils"
+import { m } from "@/lib/i18n/messages";
 
 /**
  * Thanh trượt dùng chung (độ ẩm, tỷ lệ phân bổ, khoảng giá thu mua, chấm điểm
@@ -204,9 +203,7 @@ export function AppSlider<T extends AppSliderValue = number>(
   } = props
 
   const baseId = useId()
-  const { dict, locale, t } = useT()
-  const copy = dict.common.slider
-
+  const locale = useLocale()
   const validRange = max > min && step > 0
   const safeStep = step > 0 ? step : 1
   const safeMax = validRange ? max : min + safeStep
@@ -279,9 +276,9 @@ export function AppSlider<T extends AppSliderValue = number>(
       ? null
       : values.length === 2
         ? index === 0
-          ? copy.rangeStart
-          : copy.rangeEnd
-        : t(copy.thumb, { n: index + 1 })
+          ? m["common.slider.rangeStart"]()
+          : m["common.slider.rangeEnd"]()
+        : m["common.slider.thumb"]({ n: index + 1 })
   const labelledBy = (index: number) =>
     label
       ? [labelId, values.length > 1 ? thumbNameId(index) : null]

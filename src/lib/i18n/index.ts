@@ -1,5 +1,4 @@
-export { composeDictionary, dictionaries } from "./compose-dictionary"
-export { getActiveDictionary, LocaleProvider, useT } from "./context"
+export { DEFAULT_LOCALE, SUPPORTED_LOCALES, switchLocale, useLocale } from "./locale"
+export type { Locale } from "./locale"
+export { lookupMessage, m, messagesWithPrefix } from "./messages"
 export { resolveErrorMessage } from "./resolve-error-message"
-export type { Dictionary, Locale } from "./types"
-export { DEFAULT_LOCALE, isLocale, SUPPORTED_LOCALES } from "./types"

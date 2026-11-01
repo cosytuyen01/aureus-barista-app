@@ -1,18 +1,16 @@
-"use client"
-
 import { memo, useState } from "react"
-import Link from "next/link"
+import { AppLink } from "@/components/navigation/app-link"
 import { usePathname } from "@/lib/navigation"
 import notify from "@/components/feedback/app-notify"
 import AppSheet from "@/components/feedback/app-sheet"
 import { AppHugeIcon, type IconName } from "@/components/general"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
-import { useT } from "@/lib/i18n/context"
 import { ROLES } from "@/config/roles"
 import { useAuthSession } from "@/modules/auth"
 import { NOTIFICATION_COUNT, NotificationPanel } from "./notification-panel"
 import { APP_ROUTES } from "@/config/routes"
+import { m, lookupMessage } from "@/lib/i18n/messages";
 
 /**
  * Bottom nav tablet/mobile — Menu · (Trang chủ) · Người dùng · Thông báo.
@@ -46,8 +44,6 @@ const HOME_HREF = APP_ROUTES.dashboard
 
 const MobileBottomNav = () => {
   const pathname = usePathname()
-  const { dict } = useT()
-  const nav = dict.nav as Record<string, string>
   // 768–1023px: bottom nav vẫn hiện nhưng sidebar chạy ở chế độ desktop, nên
   // trạng thái "đang mở" phải đọc đúng cờ tương ứng.
   const { toggleSidebar, openMobile, open, isMobile } = useSidebar()
@@ -74,7 +70,7 @@ const MobileBottomNav = () => {
         <div className="relative flex items-end justify-between gap-1 px-3 pt-2 pb-2.5">
           <MobileNavButton
             icon="More01Icon"
-            label={nav.mobileMenu ?? "Menu"}
+            label={m["nav.mobileMenu"]() ?? "Menu"}
             active={menuOpen}
             onClick={toggleSidebar}
             aria-expanded={menuOpen}
@@ -83,7 +79,7 @@ const MobileBottomNav = () => {
           {leftTab ? (
             <MobileTabItem
               tab={leftTab}
-              label={nav[leftTab.labelKey] ?? leftTab.labelKey}
+              label={lookupMessage(`nav.${leftTab.labelKey}`) ?? leftTab.labelKey}
               pathname={pathname}
             />
           ) : (
@@ -92,9 +88,9 @@ const MobileBottomNav = () => {
 
           {/* Nút nổi giữa — Trang chủ. */}
           <div className="relative mx-1 flex w-16 shrink-0 justify-center self-stretch">
-            <Link
+            <AppLink
               href={HOME_HREF}
-              aria-label={nav.mobileHome ?? "Trang chủ"}
+              aria-label={m["nav.mobileHome"]() ?? "Trang chủ"}
               aria-current={isHome ? "page" : undefined}
               className={cn(
                 "absolute -top-6 flex size-14 items-center justify-center rounded-full",
@@ -108,12 +104,12 @@ const MobileBottomNav = () => {
               )}
             >
               <AppHugeIcon icon="Home07Icon" className="size-7 text-white" />
-            </Link>
+            </AppLink>
           </div>
 
           <MobileNavButton
             icon="BellIcon"
-            label={nav.mobileNotifications ?? "Thông báo"}
+            label={m["nav.mobileNotifications"]() ?? "Thông báo"}
             active={notificationsOpen}
             count={NOTIFICATION_COUNT}
             onClick={() => setNotificationsOpen(true)}
@@ -127,7 +123,7 @@ const MobileBottomNav = () => {
         defaultPlacement="bottom"
         showPlacementToggle={false}
         variant="narrow"
-        title={nav.mobileNotifications ?? "Thông báo"}
+        title={m["nav.mobileNotifications"]() ?? "Thông báo"}
         hideFooter
       >
         <NotificationPanel />
@@ -233,14 +229,14 @@ function MobileTabItem({
   }
 
   return (
-    <Link
+    <AppLink
       href={tab.href}
       aria-label={label}
       aria-current={active ? "page" : undefined}
       className={className}
     >
       <ItemBody icon={tab.icon} label={label} active={active} />
-    </Link>
+    </AppLink>
   )
 }
 

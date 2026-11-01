@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { useDataGridPresence } from "@/components/data-grid/data-grid-presence";
 import { useComposedRefs } from "@/lib/compose-refs";

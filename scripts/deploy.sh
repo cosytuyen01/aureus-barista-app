@@ -16,9 +16,9 @@ main() {
   echo "==> Install deps"
   pnpm install --frozen-lockfile
 
-  # Dọn trước typecheck: .next/types cũ làm typecheck báo lỗi giả khi route đổi, và .next/cache phình dần
-  echo "==> Clean .next"
-  rm -rf .next
+  # Build lại từ đầu: .output cũ có thể còn chunk của route đã xoá.
+  echo "==> Clean .output"
+  rm -rf .output
 
   echo "==> Typecheck (chặn deploy nếu fail)"
   pnpm typecheck

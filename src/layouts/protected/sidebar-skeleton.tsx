@@ -1,5 +1,3 @@
-'use client';
-
 import { memo } from 'react';
 import { SidebarContent } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';

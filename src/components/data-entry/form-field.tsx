@@ -1,9 +1,7 @@
-"use client"
-
 import * as React from "react"
 import type { FieldError } from "react-hook-form"
 
-import { resolveErrorMessage, useT } from "@/lib/i18n"
+import { resolveErrorMessage } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import {
   Field,
@@ -28,13 +26,12 @@ export function FormField({
   className,
   children,
 }: FormFieldProps) {
-  const { dict } = useT()
   const showError = invalid && !!error
   // Schema Zod ghi khoá i18n (`users.validation.fullNameMin`) — dịch ở đây
   // để mọi ô form hiện đúng ngôn ngữ; câu thường giữ nguyên.
   const shownError =
     error?.message != null
-      ? { ...error, message: resolveErrorMessage(error.message, dict) }
+      ? { ...error, message: resolveErrorMessage(error.message) }
       : error
 
   return (

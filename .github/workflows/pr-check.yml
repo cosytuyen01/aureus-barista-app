@@ -40,3 +40,46 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # includes the vi/en messages parity test
+      - run: pnpm test
+
+  contract:
+    runs-on: ubuntu-latest
+    env:
+      VITE_APP_ENV: development
+      VITE_USE_MOCK: "true"
+      VITE_USE_MOCK_AUTH: "true"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - name: Contract suite against the production build (mock data)
+        run: |
+          # Mock sign-in signs its tokens with JWT_SECRET; a throwaway value per run.
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          PORT=3005 pnpm start > server.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:3005/ > /dev/null && break
+            sleep 1
+          done
+          CONTRACT_BASE_URL=http://localhost:3005 pnpm test:e2e
+      - name: Server log
+        if: failure()
+        run: cat server.log

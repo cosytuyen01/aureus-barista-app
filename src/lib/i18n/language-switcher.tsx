@@ -1,5 +1,3 @@
-"use client";
-
 import { CheckIcon, GlobeIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -9,8 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useT } from "@/lib/i18n/context";
-import { type Locale, SUPPORTED_LOCALES } from "@/lib/i18n/types";
+import { type Locale, SUPPORTED_LOCALES, switchLocale, useLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 interface LocaleMeta {
@@ -18,7 +15,7 @@ interface LocaleMeta {
   short: string;
 }
 
-/** Tên ngôn ngữ luôn hiển thị bằng chính ngôn ngữ đó nên không đưa vào dictionary. */
+/** Tên ngôn ngữ luôn hiển thị bằng chính ngôn ngữ đó nên không đưa vào messages. */
 const LOCALE_META: Record<Locale, LocaleMeta> = {
   vi: { label: "Tiếng Việt", short: "VI" },
   en: { label: "English", short: "EN" },
@@ -29,7 +26,7 @@ interface LanguageSwitcherProps {
 }
 
 export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
-  const { locale, setLocale } = useT();
+  const locale = useLocale();
   const active = LOCALE_META[locale];
 
   return (
@@ -51,7 +48,7 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
         {SUPPORTED_LOCALES.map((supportedLocale) => (
           <DropdownMenuItem
             key={supportedLocale}
-            onSelect={() => setLocale(supportedLocale)}
+            onSelect={() => switchLocale(supportedLocale)}
           >
             <span className="flex-1">{LOCALE_META[supportedLocale].label}</span>
             {supportedLocale === locale ? (

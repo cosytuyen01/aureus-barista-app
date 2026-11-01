@@ -1,11 +1,10 @@
-"use client"
-
 import type { ReactNode } from "react"
 
 import notify from "@/components/feedback/app-notify"
-import { resolveErrorMessage, useT } from "@/lib/i18n"
+import { resolveErrorMessage } from "@/lib/i18n"
 
 import StatusDialog from "./status-dialog"
+import { m } from "@/lib/i18n/messages";
 
 interface DeleteMutation<TVariables> {
   mutateAsync: (variables: TVariables) => Promise<unknown>
@@ -46,8 +45,6 @@ export function ConfirmDeleteDialog<TVariables>({
   failedTitle,
   cancelLabel,
 }: ConfirmDeleteDialogProps<TVariables>) {
-  const { dict } = useT()
-
   const onConfirm = async () => {
     if (variables == null) return
     try {
@@ -58,8 +55,7 @@ export function ConfirmDeleteDialog<TVariables>({
       notify.error({
         title:
           resolveErrorMessage(
-            error instanceof Error ? error.message : null,
-            dict
+            error instanceof Error ? error.message : null
           ) || failedTitle,
       })
     }
@@ -75,7 +71,7 @@ export function ConfirmDeleteDialog<TVariables>({
       title={title}
       description={description}
       confirmLabel={confirmLabel}
-      cancelLabel={cancelLabel ?? dict.common.cancel}
+      cancelLabel={cancelLabel ?? m["common.cancel"]()}
       isLoading={mutation.isPending}
       loadingText={loadingText}
       onConfirm={onConfirm}

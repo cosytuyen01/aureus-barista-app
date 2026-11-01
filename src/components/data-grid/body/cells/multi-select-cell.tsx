@@ -1,5 +1,3 @@
-"use client";
-
 import { Check, X } from "lucide-react";
 import * as React from "react";
 import { DataGridCellWrapper } from "@/components/data-grid/body/data-grid-cell-wrapper";

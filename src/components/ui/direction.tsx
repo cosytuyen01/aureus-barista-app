@@ -1,22 +1,30 @@
-"use client"
-
 import * as React from "react"
-import { Direction } from "radix-ui"
+import {
+  DirectionProvider as DirectionProviderPrimitive,
+  useDirection as useDirectionPrimitive,
+  type TextDirection,
+} from "@base-ui/react/direction-provider"
 
 function DirectionProvider({
   dir,
   direction,
   children,
-}: React.ComponentProps<typeof Direction.DirectionProvider> & {
-  direction?: React.ComponentProps<typeof Direction.DirectionProvider>["dir"]
+}: {
+  dir?: TextDirection
+  direction?: TextDirection
+  children?: React.ReactNode
 }) {
   return (
-    <Direction.DirectionProvider dir={direction ?? dir}>
+    <DirectionProviderPrimitive direction={direction ?? dir}>
       {children}
-    </Direction.DirectionProvider>
+    </DirectionProviderPrimitive>
   )
 }
 
-const useDirection = Direction.useDirection
+/** A direction passed by the caller wins over the provider's. */
+function useDirection(localDir?: TextDirection): TextDirection {
+  const contextDir = useDirectionPrimitive()
+  return localDir ?? contextDir
+}
 
 export { DirectionProvider, useDirection }

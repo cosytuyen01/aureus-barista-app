@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Thanh trạng thái cuộn vô hạn — "Đã tải X / Y bản ghi" + mini progress bar.
  *

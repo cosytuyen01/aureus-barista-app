@@ -76,7 +76,7 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 | Dữ liệu màn danh sách (paginated + infinite) | `useListDataAdapter`, `ListData<T>` | `src/lib/query/list-data.ts` | Hook module gọi cả hai query rồi đưa vào adapter. Mẫu `src/modules/app/users/hooks/use-users-list-data.ts` (desktop paginated, mobile infinite) |
 | Hồ sơ người dùng | `useMe` | `src/modules/auth/hooks/use-auth-query.ts` | |
 | Mã role và cấp độ | `RoleCode`, `ROLES`, `ROLE_TIER`, `creatableRoles` | `src/config/roles.ts` | Dùng `code`, không dùng `name` để quyết định nghiệp vụ |
-| Chuỗi giao diện | `@/lib/i18n` | `src/lib/i18n/dictionaries/{vi,en}/*.json` | Cập nhật cả vi và en trong cùng thay đổi |
+| Chuỗi giao diện | `m["key"]()` / `lookupMessage` từ `@/lib/i18n` | `messages/{vi,en}.json` | Cập nhật cả vi và en trong cùng thay đổi |
 | Lỗi service, message Zod | khoá i18n (`<module>.error.*`, `<module>.validation.*`) | `src/lib/i18n/resolve-error-message.ts` | Service ném khoá (mẫu `user-service.ts` `ERRORS`); schema ghi khoá (mẫu `user-form-schema.ts`) — `FormField`, `TextAreaApp`, `AppFloatingInput` tự dịch khi hiển thị. Nơi khác hiện `error.message` phải qua `resolveErrorMessage` |
 | Đường dẫn trang | `APP_ROUTES`, `routeWithQuery` | `src/config/routes.ts` | Không viết tay `"/users"`; tham số cấp mobile dùng `stackHref` |
 

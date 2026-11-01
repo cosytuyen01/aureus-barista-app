@@ -2,7 +2,7 @@
  * Cấu hình đổi giao diện: kiểu nền sidebar + màu thương hiệu.
  *
  * Cả hai đều là thuộc tính `data-*` trên `<html>` — tra cứu trong
- * `src/app/globals.css`. File này chỉ giữ danh sách giá trị hợp lệ + nhãn
+ * `src/styles/globals.css`. File này chỉ giữ danh sách giá trị hợp lệ + nhãn
  * hiển thị, dùng chung giữa store (`src/store/appearance-store.ts`) và UI
  * (`src/components/data-entry/appearance-picker.tsx`), để không lặp lại
  * danh sách ở hai nơi.
@@ -55,7 +55,8 @@ export function applyAppearanceToDocument(sidebarStyle: SidebarStyle, brand: Bra
 
 /**
  * Script chặn render, chạy trước hydrate để tránh nháy giao diện (FOUC) —
- * cùng cơ chế next-themes dùng cho dark/light, nhưng cho 2 thuộc tính này.
+ * cùng cơ chế `createThemeInitScript` (`src/components/theme-provider.tsx`)
+ * dùng cho dark/light, nhưng cho 2 thuộc tính này.
  * Đọc thẳng localStorage bằng JS thuần vì chưa có React ở thời điểm này.
  * Đặt `try/catch` vì `localStorage` có thể ném lỗi ở chế độ duyệt web riêng tư.
  */

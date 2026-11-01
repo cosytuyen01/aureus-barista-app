@@ -1,5 +1,3 @@
-"use client";
-
 import { Upload, X } from "lucide-react";
 import * as React from "react";
 import notify from "@/components/feedback/app-notify";
@@ -187,7 +185,7 @@ export function FileCell<TData>({
           const filesWithTemp = [...files, ...tempFiles];
           setFiles(filesWithTemp);
 
-          const uploadingIds = new Set(tempFiles.map((f) => f.id));
+          const uploadingIds = new Set<string>(tempFiles.map((f) => f.id));
           setUploadingFiles(uploadingIds);
 
           let uploadedFiles: FileCellData[] = [];

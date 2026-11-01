@@ -1,8 +1,6 @@
-"use client"
-
 import { Button } from "@/components/ui/button"
 import { AppTooltip } from "../data-display"
-import { useTheme } from "next-themes"
+import { useTheme } from "@/components/theme-provider"
 import { AppHugeIcon, ButtonApp } from "."
 import { memo, useSyncExternalStore } from "react"
 import { LaptopMinimalIcon } from "lucide-react"

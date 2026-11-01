@@ -100,6 +100,58 @@ function readAxiosMeta(error: unknown): Pick<ApiErrorMeta, 'traceId' | 'endpoint
   };
 }
 
+/**
+ * Error carried back from a server function. Server functions return values
+ * rather than HTTP responses, so the status travels in the payload.
+ */
+export interface ServerErrorPayload {
+  code: string;
+  message: string;
+  status?: number;
+  traceId?: string;
+  /** Narrow on purpose: server-function results must be serialisable. */
+  errors?: Array<{ code: string; message: string }>;
+}
+
+export type ServerResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: ServerErrorPayload };
+
+function isServerErrorPayload(value: unknown): value is ServerErrorPayload {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    typeof (value as ServerErrorPayload).code === 'string' &&
+    typeof (value as ServerErrorPayload).message === 'string'
+  );
+}
+
+/**
+ * Maps whatever a server-function call produced (an error payload, a failed
+ * RPC, an axios error) to `ApiRequestError`, keeping the same `kind` the axios
+ * path produced for the same backend status.
+ */
+export function toApiRequestError(error: unknown, endpoint?: string): ApiRequestError {
+  if (error instanceof ApiRequestError) return error;
+  if (isServerErrorPayload(error)) {
+    return new ApiRequestError(
+      error.code,
+      error.message || (error.status ? httpStatusMessage(error.status) : ''),
+      error.status,
+      error.errors ?? [],
+      { traceId: error.traceId, endpoint },
+    );
+  }
+  if (error instanceof TypeError) {
+    // fetch() rejects with TypeError when the RPC itself never reached the server.
+    return new ApiRequestError(NETWORK_ERROR_CODE, error.message, undefined, [], {
+      endpoint,
+      cause: error,
+    });
+  }
+  return ApiRequestError.fromUnknown(error);
+}
+
 export interface ApiErrorDetail {
   code: string;
   message: string;

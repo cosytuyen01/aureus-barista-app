@@ -1,5 +1,3 @@
-"use client";
-
 import type { ColumnSort, SortDirection, Table } from "@tanstack/react-table";
 import {
   ArrowDownUp,
@@ -198,7 +196,7 @@ export function DataGridSortMenu<TData>({
           aria-describedby={descriptionId}
           dir={dir}
           className={cn(
-            "flex w-full max-w-(--radix-popover-content-available-width) flex-col gap-3.5 p-4 sm:min-w-[380px]",
+            "flex w-full max-w-(--available-width) flex-col gap-3.5 p-4 sm:min-w-[380px]",
             className,
           )}
           {...props}
@@ -345,7 +343,7 @@ function DataTableSortItem({
           <PopoverContent
             id={fieldListboxId}
             dir={dir}
-            className="w-(--radix-popover-trigger-width) p-0"
+            className="w-(--anchor-width) p-0"
           >
             <Command>
               <CommandInput placeholder="Search fields..." />
@@ -382,7 +380,7 @@ function DataTableSortItem({
           </SelectTrigger>
           <SelectContent
             id={directionListboxId}
-            className="min-w-(--radix-select-trigger-width)"
+            className="min-w-(--anchor-width)"
           >
             <SelectGroup>
               {SORT_ORDERS.map((order) => (

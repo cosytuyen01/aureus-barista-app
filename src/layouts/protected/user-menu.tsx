@@ -1,5 +1,3 @@
-"use client"
-
 import { memo } from "react"
 import {
   DropdownMenu,
@@ -17,9 +15,9 @@ import { RoleBadge } from "@/components/data-display/role-badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROLE_AVATARS } from "@/config/assets"
 import { pickPrimaryRole } from "@/config/roles"
-import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useAuthSession, useLogout } from "@/modules/auth"
+import { m } from "@/lib/i18n/messages";
 
 interface UserMenuProps {
   /** Chỉ avatar — header mobile: vòng đặc, chữ trắng. */
@@ -54,13 +52,12 @@ function UserMenuSkeleton() {
  * để đổi giao diện và thoát phiên.
  */
 const UserMenu = ({ compact = false }: UserMenuProps) => {
-  const { dict } = useT()
   const { session, profile, isProfileLoading } = useAuthSession()
   const logout = useLogout()
 
   if (isProfileLoading && !profile) return <UserMenuSkeleton />
 
-  const fullName = profile?.fullName ?? dict.header.userMenu.fallbackName
+  const fullName = profile?.fullName ?? m["header.userMenu.fallbackName"]()
   const src = avatarSrc(profile?.avatarUrl, session.roles)
   const handleLogout = () => logout.mutate()
 
@@ -91,7 +88,7 @@ const UserMenu = ({ compact = false }: UserMenuProps) => {
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-64" forceMount>
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuGroup className="flex gap-2 p-1">
           <AppAvatar
             className="h-10 w-10 p-0.5"
@@ -108,7 +105,7 @@ const UserMenu = ({ compact = false }: UserMenuProps) => {
         <DropdownMenuSeparator />
 
         <div className="flex items-center justify-between p-1 text-sm">
-          {dict.header.settingsTheme}
+          {m["header.settingsTheme"]()}
           <ToggleGroupTheme />
         </div>
 
@@ -122,8 +119,8 @@ const UserMenu = ({ compact = false }: UserMenuProps) => {
           <AppHugeIcon icon="Logout01Icon" className="mr-2 size-5" />
           <span className="text-sm">
             {logout.isPending
-              ? dict.auth.session.loggingOut
-              : dict.header.userMenu.logout}
+              ? m["auth.session.loggingOut"]()
+              : m["header.userMenu.logout"]()}
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>

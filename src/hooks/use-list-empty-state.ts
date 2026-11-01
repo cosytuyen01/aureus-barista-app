@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Phân biệt hai kiểu rỗng của màn danh sách có bộ lọc trên URL:
  *

@@ -26,14 +26,14 @@
 
 | Skill | Mô tả |
 |-------|-------|
-| `ui-builder` | Hub skill Next.js 16 — components, pages, modules |
-| `ui-styling` | Style với shadcn/ui (Radix UI + Tailwind CSS) |
+| `ui-builder` | Hub skill components, pages, modules (viết cho Next.js — repo này chạy TanStack Start: dùng kèm `tanstack` cho route/server function) |
+| `ui-styling` | Style với shadcn/ui (Base UI + Tailwind CSS) |
 | `frontend-design` | Tạo UI từ mockup/screenshot/video |
 | `ui-ux-pro-max` | Design intelligence — color, font, layout, 50+ styles |
-| `react-best-practices` | React/Next.js performance optimization |
+| `react-best-practices` | React performance optimization (phần riêng Next.js không áp dụng) |
 | `chrome-devtools` | Browser automation với Puppeteer |
 | `agent-browser` | Browser automation (AI-optimized, long sessions) |
-| `web-frameworks` | Next.js App Router, RSC, SSR, Turborepo |
+| `web-frameworks` | Next.js App Router, RSC, SSR, Turborepo — không dùng cho repo này (đã bỏ Next.js) |
 | `web-design-guidelines` | Review UI accessibility & UX compliance |
 | `color-expert` | Color theory, naming, spaces, palettes |
 
@@ -101,7 +101,7 @@
 | `threejs` | 3D web apps (WebGL/WebGPU), 556 examples |
 | `remotion` | Video creation in React |
 | `mermaidjs-v11` | Tạo diagrams (flowcharts, sequence, ER...) |
-| `tanstack` | TanStack Start, Form, AI |
+| `tanstack` | TanStack Start (framework của repo), Form, AI — route, loader, server function |
 | `bootstrap` | Bootstrap projects mới |
 | `research` | Research technical solutions |
 
@@ -175,7 +175,7 @@ Trong quá trình implement:
   ├── cần shadcn API? → ui-styling
   ├── perf concern? → react-best-practices
   ├── external lib? → docs-seeker
-  └── Next.js config? → web-frameworks
+  └── Route / loader / server function / vite config? → tanstack
 ```
 
 ### `an-plan` — Planning Hub

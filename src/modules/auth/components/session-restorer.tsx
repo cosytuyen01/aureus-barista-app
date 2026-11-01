@@ -1,13 +1,12 @@
-"use client"
-
 import { useEffect, useRef, useState, useTransition } from "react"
 import { useRouter } from "@/lib/navigation"
 import { Button } from "@/components/ui/button"
-import { useT } from "@/lib/i18n/context"
 import { clearSession } from "../lib/auth-token"
 import { refreshAccessToken } from "../services/auth-session-refresh"
+import { logoutFn } from "../server/auth-functions"
 import { ButtonApp } from "@/components/general"
 import { APP_ROUTES } from "@/config/routes"
+import { m } from "@/lib/i18n/messages";
 
 /**
  * Chờ server dựng lại trang xong rồi mới kết luận. Component này vẫn còn trên
@@ -36,8 +35,6 @@ const UNUSABLE_GRACE_MS = 300
  */
 export function SessionRestorer() {
   const router = useRouter()
-  const { dict } = useT()
-  const t = dict.auth.session
   const started = useRef(false)
   const refreshRequested = useRef(false)
   const [isPending, startTransition] = useTransition()
@@ -75,12 +72,9 @@ export function SessionRestorer() {
   async function handleLogout() {
     setLoggingOut(true)
     try {
-      // fetch thường, không qua axiosClient: interceptor 401 của nó sẽ thử
-      // refresh lại đúng phiên đang hỏng.
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      })
+      // Server function, not axiosClient: its 401 interceptor would retry
+      // refreshing the very session that is broken.
+      await logoutFn()
     } catch (error) {
       console.error("[session-restorer] Logout error:", error)
     } finally {
@@ -98,10 +92,10 @@ export function SessionRestorer() {
         <div className="flex max-w-sm flex-col items-center gap-4 text-center">
           <div className="space-y-1.5">
             <h1 className="text-sm font-semibold tracking-tight">
-              {t.unusableTitle}
+              {m["auth.session.unusableTitle"]()}
             </h1>
             <p className="text-sm leading-5 text-muted-foreground">
-              {t.unusableDescription}
+              {m["auth.session.unusableDescription"]()}
             </p>
           </div>
           <ButtonApp
@@ -110,7 +104,7 @@ export function SessionRestorer() {
             onClick={handleLogout}
             disabled={loggingOut}
           >
-            {loggingOut ? t.loggingOut : t.logout}
+            {loggingOut ? m["auth.session.loggingOut"]() : m["auth.session.logout"]()}
           </ButtonApp>
         </div>
       </div>
@@ -125,7 +119,7 @@ export function SessionRestorer() {
     >
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="size-6 animate-spin rounded-full border-2 border-muted-foreground/25 border-t-primary" />
-        <p className="text-sm text-muted-foreground">{t.restoring}</p>
+        <p className="text-sm text-muted-foreground">{m["auth.session.restoring"]()}</p>
       </div>
     </div>
   )

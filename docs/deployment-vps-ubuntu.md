@@ -1,8 +1,10 @@
 # Deploy VPS Ubuntu 22.04 — PM2 + Nginx
 
-> Runbook self-host, song song với [`deployment-guide.md`](deployment-guide.md). Dùng doc này khi self-host trên VPS thay vì PaaS (Vercel).
+> Runbook self-host, song song với [`deployment-guide.md`](deployment-guide.md).
 >
-> Repo có server-side features (API proxy `src/app/api/proxy/[...path]/route.ts`, auth BFF, JWT verify server-side qua `jose`) → **không static export được**. Bắt buộc chạy `next start` (Node server).
+> App chạy TanStack Start: SSR, server function (auth, dữ liệu), server route proxy `src/routes/api.proxy.$.ts`, ký token mock qua `jose` → **không static export được**. Bắt buộc chạy Node server của Nitro: `node .output/server/index.mjs` (sau `pnpm build`).
+>
+> Doc này viết từ thời Next.js; các gotcha chỉ đúng với Next được giữ làm lịch sử và ghi rõ "(thời Next.js)".
 >
 > Tên domain/thư mục/tên PM2 dưới đây là **ví dụ** (`app.example.com`, `beta.example.com`, `my-app`) — thay bằng giá trị thực của dự án, khai qua GitHub vars (xem 4.5 và [`deployment-guide.md`](deployment-guide.md) §10.1).
 
@@ -36,9 +38,11 @@ Cả 2 environment chạy **chung 1 VPS**, khác thư mục/branch/port, tách d
 | Git auth trên VPS | PAT (`~/.netrc`) thay vì Deploy Key | Deploy Key có thể bị tắt ở cấp tổ chức GitHub — PAT là fallback, scope `repo` read-only. |
 | SSL cert | Certbot (Let's Encrypt) khi chưa có cert thương mại; chuyển sang cert thương mại khi tổ chức cấp | Let's Encrypt free + auto-renew nhưng chỉ DV; cert thương mại đến muộn hơn quy trình xin cấp — cần path B chạy được ngay trong lúc chờ. Xem Phần 1.6. |
 
-**Gotcha quan trọng phải nhớ:** `NEXT_PUBLIC_*` env vars được **bake vào bundle lúc build**, không phải lúc runtime. Đổi `NEXT_PUBLIC_API_BASE_URL` hay `NEXT_PUBLIC_USE_MOCK_AUTH` → phải `pnpm build` lại, restart/reload không đủ. `JWT_SECRET`, `API_PROXY_TARGET` (server-only) thì đọc lúc runtime, reload là đủ. Áp dụng cho **cả 2 env**.
+**Gotcha quan trọng phải nhớ:** `VITE_*` env vars được **bake vào bundle lúc build**, không phải lúc runtime. Đổi `VITE_API_BASE_URL` hay `VITE_USE_MOCK_AUTH` → phải `pnpm build` lại, restart/reload không đủ. `JWT_SECRET`, `API_PROXY_TARGET`, `DEV_SECRET` (server-only) thì đọc lúc runtime, reload là đủ. Áp dụng cho **cả 2 env**.
 
-**Gotcha đã gặp thực tế:** `node_modules/.bin/next` do pnpm tạo là **shell script wrapper**, không phải JS thuần. PM2 mặc định chạy bằng `node` interpreter → parse shell script như JS → `SyntaxError: missing ) after argument list`. Fix: trỏ thẳng `script` trong `ecosystem.config.cjs` vào `node_modules/next/dist/bin/next` (JS thật, có shebang nhưng node bỏ qua dòng đó khi chạy trực tiếp).
+**Gotcha — Nitro không tự đọc `.env` lúc chạy:** `next start` từng tự nạp `.env`; `node .output/server/index.mjs` thì không. Biến server phải đến từ môi trường của process: entry PM2 dùng `node_args: "--env-file=.env"` (xem 2.3) hoặc khai thẳng trong `env`. `pnpm start` ở local đã kèm `--env-file-if-exists=.env --env-file-if-exists=.env.local`.
+
+**Gotcha (thời Next.js):** `node_modules/.bin/next` do pnpm tạo là **shell script wrapper**, PM2 parse như JS → `SyntaxError`. Không còn áp dụng: `script` giờ trỏ thẳng file JS `.output/server/index.mjs`.
 
 **Gotcha SSL đã gặp thực tế:** "Web mở được trên browser" **không có nghĩa** cert đã cấu hình đúng — browser tự vá chain thiếu (AIA fetching), nhưng `curl`/API server-to-server/bot preview link thì không. Luôn test bằng `curl -sf` (không `-k`) để biết chắc. Chi tiết + cách ráp chain đúng ở Phần 1.6.
 
@@ -256,8 +260,9 @@ cp .env.example .env
 ```
 
 ```dotenv
-NEXT_PUBLIC_USE_MOCK_AUTH=true          # đổi false khi đã nối backend thật
-NEXT_PUBLIC_API_BASE_URL=/api/proxy
+VITE_USE_MOCK_AUTH=true                 # đổi false khi đã nối backend thật (nhúng lúc build)
+VITE_USE_MOCK=true
+VITE_API_BASE_URL=/api/proxy
 API_PROXY_TARGET=https://api.example.com/api/v1
 JWT_SECRET=<chuỗi random ≥32 ký tự, openssl rand -base64 32 — RIÊNG cho prod>
 PORT=3005
@@ -281,8 +286,8 @@ module.exports = {
   apps: [
     {
       name: "my-app",                    // Production — app.example.com
-      script: "node_modules/next/dist/bin/next",   // KHÔNG dùng node_modules/.bin/next (shell wrapper của pnpm, PM2 parse lỗi)
-      args: "start",
+      script: ".output/server/index.mjs", // Nitro Node server, sinh bởi `pnpm build`
+      node_args: "--env-file=.env",      // Nitro không tự đọc .env (khác next start)
       cwd: "/var/www/my-app",
       instances: 2,
       exec_mode: "cluster",
@@ -295,8 +300,8 @@ module.exports = {
     },
     {
       name: "my-app-beta",               // Beta — beta.example.com
-      script: "node_modules/next/dist/bin/next",
-      args: "start",
+      script: ".output/server/index.mjs",
+      node_args: "--env-file=.env",
       cwd: "/var/www/my-app-beta",
       instances: 1,
       exec_mode: "fork",
@@ -313,7 +318,7 @@ module.exports = {
 
 > `instances: 2` cluster mode (prod) → PM2 load-balance qua Node `cluster` module trên cùng port, cho phép `pm2 reload` zero-downtime. Beta dùng `fork` + 1 instance — không cần HA, tiết kiệm RAM. VPS RAM ≤1GB thì hạ prod về `instances: 1, exec_mode: "fork"` — chấp nhận downtime vài giây mỗi lần reload.
 
-> **Gotcha đã gặp thực tế — `max_memory_restart` quá thấp gây 502 chập chờn:** ban đầu đặt beta `300M` và prod `500M`. Next.js 16 vừa khởi động đã ~190-270MB, chuyển trang vài lần là vượt 300MB nên PM2 tự restart app (mất vài giây), đúng lúc đó Nginx không gọi được app và trả `502 Bad Gateway`. F5 lại thì web bình thường vì app đã bật lại. Dấu hiệu: cột `↺` trong `pm2 status` tăng liên tục, và `~/.pm2/pm2.log` có dòng `restarted because it exceeds --max-memory-restart`. Đặt `800M` trở lên. Tính RAM: prod 2 instance + beta 1 instance ≈ 3 × 800M ≈ 2.4GB, nên VPS cần ≥ 4GB; VPS nhỏ hơn thì hạ theo, nhưng không dưới ~600M mỗi app.
+> **Gotcha đã gặp thực tế (thời Next.js; số RAM cần đo lại với Nitro) — `max_memory_restart` quá thấp gây 502 chập chờn:** ban đầu đặt beta `300M` và prod `500M`. Next.js 16 vừa khởi động đã ~190-270MB, chuyển trang vài lần là vượt 300MB nên PM2 tự restart app (mất vài giây), đúng lúc đó Nginx không gọi được app và trả `502 Bad Gateway`. F5 lại thì web bình thường vì app đã bật lại. Dấu hiệu: cột `↺` trong `pm2 status` tăng liên tục, và `~/.pm2/pm2.log` có dòng `restarted because it exceeds --max-memory-restart`. Đặt `800M` trở lên. Tính RAM: prod 2 instance + beta 1 instance ≈ 3 × 800M ≈ 2.4GB, nên VPS cần ≥ 4GB; VPS nhỏ hơn thì hạ theo, nhưng không dưới ~600M mỗi app.
 >
 > Đổi giá trị trong file ecosystem xong phải áp dụng lại, và `pm2 reload` không phải lúc nào cũng đọc lại giá trị mới. Beta: `pm2 delete my-app-beta && pm2 start /var/www/ecosystem.config.cjs --only my-app-beta && pm2 save`. Prod thử `pm2 reload /var/www/ecosystem.config.cjs --only my-app` rồi kiểm tra: `pm2 describe my-app | grep "max memory"` phải ra `838860800` (800M); nếu vẫn số cũ thì dùng `pm2 delete` + `pm2 start` như beta (prod gián đoạn vài giây).
 >
@@ -381,7 +386,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 **SSL cho `app.example.com`:** chưa có cert thương mại → dùng **Kịch bản A** (Phần 1.6): `sudo certbot --nginx -d app.example.com`. Khi được cấp cert thương mại (chỉ cover domain gốc + subdomain của nó — xem Phần 1.6 gotcha #6) → chuyển sang **Kịch bản B**.
 
-Smoke test theo checklist trong [`deployment-guide.md`](deployment-guide.md#4-post-deploy-verification) (login, dashboard, LanguageSwitcher, BFF proxy).
+Smoke test theo checklist trong [`deployment-guide.md`](deployment-guide.md#4-post-deploy-verification) (login, dashboard, LanguageSwitcher, proxy dữ liệu).
 
 ---
 
@@ -401,8 +406,9 @@ cp .env.example .env
 ```
 
 ```dotenv
-NEXT_PUBLIC_USE_MOCK_AUTH=true
-NEXT_PUBLIC_API_BASE_URL=/api/proxy
+VITE_USE_MOCK_AUTH=true
+VITE_USE_MOCK=true
+VITE_API_BASE_URL=/api/proxy
 API_PROXY_TARGET=https://api.example.com/api/v1
 JWT_SECRET=<chuỗi random ≥32 ký tự — RIÊNG, khác với prod>
 PORT=3006
@@ -553,7 +559,7 @@ Commit vào repo, dùng chung cho cả 2 branch. Code thật nằm trong repo, d
 
 1. `git fetch` rồi `git reset --hard origin/<branch>`
 2. `pnpm install --frozen-lockfile`
-3. `rm -rf .next` (đứng **trước** typecheck, xem gotcha)
+3. `rm -rf .output` (build lại từ đầu; xem gotcha bên dưới)
 4. `pnpm typecheck`: chặn deploy nếu fail
 5. `pnpm build`
 6. `pm2 startOrReload` rồi `pm2 save`: lần đầu tự `start`, các lần sau tự `reload` (prod cluster: không downtime lúc đổi process)
@@ -577,7 +583,9 @@ ssh deploy@203.0.113.10 'APP_NAME=my-app ENV=beta URL=https://beta.example.com/ 
 APP_NAME=my-app ENV=prod URL=https://<host-mới>/ /var/www/my-app/scripts/deploy.sh
 ```
 
-> **Gotcha quan trọng — thứ tự `rm -rf .next` PHẢI đứng trước `typecheck`, không phải sau:** `.next/types/validator.ts` do `next build` tự sinh, khớp cấu trúc route **tại thời điểm build đó**. Nếu route đổi giữa 2 lần deploy mà chưa xoá `.next` cũ, `tsc` (bước typecheck) đọc phải file stale, báo lỗi giả `Cannot find module '...page.js'` dù code không sai. Chỉ VPS bị (vì `.next` tồn tại xuyên suốt nhiều lần deploy) — PR check trên GitHub Actions không bị (checkout mới hoàn toàn mỗi lần).
+> **Gotcha — xoá output khi PM2 vẫn đang chạy từ nó:** `rm -rf .output` + build diễn ra trong lúc process cũ còn phục vụ từ `.output`, nên trang có thể lỗi trong vài chục giây build (cách cũ với Next cũng vậy). Muốn không gián đoạn: build vào thư mục khác rồi đổi — chưa làm trong `scripts/`.
+
+> **Gotcha (thời Next.js) — thứ tự xoá build cũ PHẢI đứng trước `typecheck`:** `.next/types/validator.ts` do `next build` tự sinh, khớp cấu trúc route **tại thời điểm build đó**. Nếu route đổi giữa 2 lần deploy mà chưa xoá `.next` cũ, `tsc` (bước typecheck) đọc phải file stale, báo lỗi giả `Cannot find module '...page.js'` dù code không sai. Chỉ VPS bị (vì `.next` tồn tại xuyên suốt nhiều lần deploy) — PR check trên GitHub Actions không bị (checkout mới hoàn toàn mỗi lần).
 
 > **Gotcha — log nằm ở `$HOME`, không phải `/var/www`:** `/var/www` thường do root sở hữu, user deploy không ghi được. Nếu ghi vào đó, dòng cuối script lỗi và Actions báo đỏ dù web đã lên. Ghi log lỗi cũng không làm deploy đỏ (`|| true`). Muốn đổi chỗ: `HISTORY_LOG=/đường/dẫn APP_NAME=my-app ENV=prod scripts/deploy.sh`. Default `$HOME/deploy-history.log` xem trong `scripts/lib.sh`.
 
@@ -585,7 +593,7 @@ APP_NAME=my-app ENV=prod URL=https://<host-mới>/ /var/www/my-app/scripts/deplo
 
 ### 4.2. Rollback — `scripts/rollback.sh`
 
-Next.js không có cơ chế rollback built-in — về bản chất là `git reset` về commit cũ rồi build + reload lại, y hệt deploy nhưng lùi thay vì tiến. Không dùng release/symlink (Capistrano-style) vì over-engineering cho quy mô 1 VPS hiện tại — trade-off là rollback chậm hơn (~1-3 phút, phải rebuild) nhưng luôn đảm bảo source/deps/build khớp nhau.
+Không có cơ chế rollback built-in — về bản chất là `git reset` về commit cũ rồi build + reload lại, y hệt deploy nhưng lùi thay vì tiến. Không dùng release/symlink (Capistrano-style) vì over-engineering cho quy mô 1 VPS hiện tại — trade-off là rollback chậm hơn (~1-3 phút, phải rebuild) nhưng luôn đảm bảo source/deps/build khớp nhau.
 
 **Tìm SHA cần rollback về** — `deploy.sh`/`rollback.sh` tự ghi log mỗi lần chạy:
 
@@ -595,7 +603,7 @@ cat ~/deploy-history.log
 # 2026-08-26 14:05:11 deploy    beta  9f8e7d6  9f8e7d6c5b4a...
 ```
 
-`rollback.sh` dùng chung `lib.sh` với `deploy.sh`, chạy: `git reset --hard <sha>` → `pnpm install --frozen-lockfile` (đúng lockfile tại SHA đó) → `rm -rf .next` → `pnpm build` → `pm2 startOrReload` → smoke test → ghi log (không chạy typecheck — rollback ưu tiên tốc độ, code đã qua PR checks).
+`rollback.sh` dùng chung `lib.sh` với `deploy.sh`, chạy: `git reset --hard <sha>` → `pnpm install --frozen-lockfile` (đúng lockfile tại SHA đó) → `rm -rf .output` → `pnpm build` → `pm2 startOrReload` → smoke test → ghi log (không chạy typecheck — rollback ưu tiên tốc độ, code đã qua PR checks).
 
 **Chạy rollback:**
 
@@ -721,22 +729,20 @@ Nếu domain trước đây trỏ về hosting/dịch vụ khác: không bắt b
 
 **Alerting tối thiểu:** `pm2 install pm2-logrotate` đã setup ở trên; cân nhắc thêm `pm2-server-monit` hoặc dịch vụ uptime monitoring (vd UptimeRobot) ping cả 2 domain nếu cần cảnh báo khi site down — không có sẵn trong repo, phải setup ngoài.
 
-### Disk usage — `.next/cache` phình theo thời gian
+### Disk usage — thư mục build
 
-`next build` giữ lại `.next/cache/webpack` giữa các lần build để tăng tốc (incremental cache) — cache này **tích luỹ vô thời hạn** nếu không dọn, disk VPS có hạn (không như máy dev) nên rủi ro thật: disk đầy → `pnpm install`/`pnpm build` fail giữa chừng → redeploy tương lai cũng fail theo.
-
-`scripts/deploy.sh` đã tự `rm -rf .next` (gồm cả `.next/cache`) trước mỗi lần typecheck/build (xem 4.1) — không cần thao tác tay. Chỉ cần check định kỳ nếu nghi ngờ:
+(Thời Next.js, `next build` giữ cache webpack tích luỹ vô thời hạn trong thư mục build.) Vite/Nitro build lại `.output` từ đầu mỗi lần và `scripts/deploy.sh` xoá `.output` trước khi build (xem 4.1) — không cần thao tác tay. Thư mục build cũ của Next (nếu còn trên VPS) xoá được an toàn. Chỉ cần check định kỳ nếu nghi ngờ:
 
 ```bash
-df -h /                            # % disk đã dùng
-du -sh /var/www/my-app/.next       # size .next hiện tại (prod)
-du -sh /var/www/my-app-beta/.next  # size .next hiện tại (beta)
+df -h /                              # % disk đã dùng
+du -sh /var/www/my-app/.output       # size output hiện tại (prod)
+du -sh /var/www/my-app-beta/.output  # size output hiện tại (beta)
 ```
 
 ### Khi nào rebuild vs reload?
 
 **Rebuild + reload** (lâu ~2 phút, downtime nếu fork mode):
-- Đổi `NEXT_PUBLIC_*` (API_BASE_URL, USE_MOCK_AUTH, ...) — **bake vào bundle lúc build**
+- Đổi `VITE_*` (API_BASE_URL, USE_MOCK_AUTH, ...) — **bake vào bundle lúc build**
 - Đổi code, routes, components
 - Cách nhanh: chạy `scripts/deploy.sh` (đã handle typecheck + build + reload)
 
@@ -745,7 +751,7 @@ du -sh /var/www/my-app-beta/.next  # size .next hiện tại (beta)
 - Sửa `.env`, không thay đổi code
 - Lệnh: `pm2 reload /var/www/ecosystem.config.cjs --only my-app`
 
-⚠️ **Gotcha:** Nếu đổi `NEXT_PUBLIC_*` rồi chỉ reload, app dùng giá trị cũ (cached bundle) → phải rebuild bắt buộc.
+⚠️ **Gotcha:** Nếu đổi `VITE_*` rồi chỉ reload, app dùng giá trị cũ (cached bundle) → phải rebuild bắt buộc.
 
 ## Security checklist
 

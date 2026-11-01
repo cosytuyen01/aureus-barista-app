@@ -1,7 +1,5 @@
-'use client'
-
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import { AppLink } from '@/components/navigation/app-link'
 import { AppHugeIcon, type IconName } from '@/components/general'
 import { cn } from '@/lib/utils'
 
@@ -36,13 +34,13 @@ export function HomeSectionHeader({
       </h2>
       {control ??
         (viewAllHref ? (
-          <Link
+          <AppLink
             href={viewAllHref}
             className="inline-flex items-center gap-0.5 text-sm font-medium text-primary"
           >
             {viewAllLabel}
             <AppHugeIcon icon="ArrowRight01Icon" className="size-4" />
-          </Link>
+          </AppLink>
         ) : null)}
     </div>
   )

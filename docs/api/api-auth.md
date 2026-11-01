@@ -1,11 +1,27 @@
 ---
 report_type: api-documentation
 generated_at: "2026-10-22"
-source: "src/app/api/auth/* (route handlers) + src/modules/auth (constants, auth-cookies, auth-bff, auth-claims, auth-mock)"
+source: "src/modules/auth/server/auth-functions.ts (server functions) + src/modules/auth (constants, auth-cookies.server, auth-bff.server, auth-claims, auth-mock.server)"
 agent_or_skill: api-docs
 ---
 
 # API Documentation: Authentication (Auth)
+
+> **Cập nhật 2026-11-01 — app chạy TanStack Start.** Giao diện không còn gọi route HTTP `/api/auth/*`. Mỗi thao tác bên dưới giờ là một **server function** (`src/modules/auth/server/auth-functions.ts`), gọi qua `authService` (`src/modules/auth/services/auth-service.ts`); URL nội bộ `/_serverFn/…` do framework sinh, không phải contract công khai.
+>
+> | Mục cũ (BFF) | Server function |
+> | --- | --- |
+> | `POST /api/auth/login` | `loginFn({ data: { username, password } })` |
+> | `GET /api/auth/me` | `meFn()` |
+> | `POST /api/auth/refresh` | `refreshFn()` |
+> | `POST /api/auth/logout` | `logoutFn()` |
+> | `POST /api/auth/logout-all` | `logoutAllFn()` |
+> | — | `getSessionFn()`, `getPortalStateFn()` (cổng route) |
+>
+> - Envelope giữ nguyên `{ success, data, errors }`; lỗi kèm thêm `status` (HTTP status cũ) vì server function trả giá trị thay vì response — client dựng lại `ApiRequestError` cùng `kind`.
+> - Cookie `app_refreshToken` / `app_sessionId` giờ có path `/_serverFn`; bản sao ở path cũ `/api/auth` bị xoá khi đăng nhập/đăng xuất.
+> - Cờ mock: `VITE_USE_MOCK_AUTH` (thay `NEXT_PUBLIC_USE_MOCK_AUTH`).
+> - Phần contract với **backend** (`{API_PROXY_TARGET}/auth/*`, bảng chuỗi lỗi upstream, mã lỗi) không đổi. Các mục `/api/auth/*` bên dưới giữ để đối chiếu hành vi.
 
 ## Introduction
 

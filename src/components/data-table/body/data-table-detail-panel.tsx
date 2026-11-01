@@ -1,5 +1,3 @@
-"use client";
-
 import type { Row, RowData } from "@tanstack/react-table";
 
 import { TableCell, TableRow } from "@/components/ui/table";

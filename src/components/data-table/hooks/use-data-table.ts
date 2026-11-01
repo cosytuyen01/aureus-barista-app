@@ -17,11 +17,10 @@ import {
   parseAsArrayOf,
   parseAsInteger,
   parseAsString,
-  type SingleParser,
-  type UseQueryStateOptions,
-  useQueryState,
-  useQueryStates,
-} from "nuqs";
+  type SearchParser,
+  type SearchStateOptions,
+} from "@/lib/url-state/search-schemas";
+import { useSearchState, useSearchStates } from "@/lib/url-state/use-search-state";
 import * as React from "react";
 
 import { useTableCore } from "@/hooks/table/use-table-core";
@@ -41,7 +40,6 @@ const FILTERS_KEY = "filters";
 const JOIN_OPERATOR_KEY = "joinOperator";
 const ARRAY_SEPARATOR = ",";
 const DEBOUNCE_MS = 300;
-const THROTTLE_MS = 50;
 
 interface UseDataTableProps<TData>
   extends Omit<
@@ -71,12 +69,9 @@ interface UseDataTableProps<TData>
   queryKeys?: Partial<QueryKeys>;
   history?: "push" | "replace";
   debounceMs?: number;
-  throttleMs?: number;
   clearOnDefault?: boolean;
   enableAdvancedFilter?: boolean;
   scroll?: boolean;
-  shallow?: boolean;
-  startTransition?: React.TransitionStartFunction;
 }
 
 export function useDataTable<TData>(props: UseDataTableProps<TData>) {
@@ -88,12 +83,9 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     queryKeys,
     history = "replace",
     debounceMs = DEBOUNCE_MS,
-    throttleMs = THROTTLE_MS,
     clearOnDefault = false,
     enableAdvancedFilter = false,
     scroll = false,
-    shallow = true,
-    startTransition,
     ...tableProps
   } = props;
   const pageKey = queryKeys?.page ?? PAGE_KEY;
@@ -102,27 +94,11 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
   const filtersKey = queryKeys?.filters ?? FILTERS_KEY;
   const joinOperatorKey = queryKeys?.joinOperator ?? JOIN_OPERATOR_KEY;
 
-  const queryStateOptions = React.useMemo<
-    Omit<UseQueryStateOptions<string>, "parse">
-  >(
-    () => ({
-      history,
-      scroll,
-      shallow,
-      throttleMs,
-      debounceMs,
-      clearOnDefault,
-      startTransition,
-    }),
-    [
-      history,
-      scroll,
-      shallow,
-      throttleMs,
-      debounceMs,
-      clearOnDefault,
-      startTransition,
-    ],
+  // The router writes the URL in one batched navigation per tick, which
+  // replaces nuqs' `shallow`/`throttleMs`/`startTransition` knobs.
+  const queryStateOptions = React.useMemo<SearchStateOptions>(
+    () => ({ history, scroll, clearOnDefault }),
+    [history, scroll, clearOnDefault],
   );
 
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>(
@@ -151,11 +127,11 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ cần chạy lại khi cờ bật/tắt đổi — đưa `resolvedOnRowSelectionChange` vào deps sẽ chạy lại mỗi render vì nó là giá trị mới (fallback `setRowSelection` ổn định, nhưng override từ caller có thể không).
   }, [tableProps.enableRowSelection]);
 
-  const [page, setPage] = useQueryState(
+  const [page, setPage] = useSearchState(
     pageKey,
     parseAsInteger.withOptions(queryStateOptions).withDefault(1),
   );
-  const [perPage, setPerPage] = useQueryState(
+  const [perPage, setPerPage] = useSearchState(
     perPageKey,
     parseAsInteger
       .withOptions(queryStateOptions)
@@ -189,7 +165,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     );
   }, [columns]);
 
-  const [sorting, setSorting] = useQueryState(
+  const [sorting, setSorting] = useSearchState(
     sortKey,
     getSortingStateParser<TData>(columnIds)
       .withOptions(queryStateOptions)
@@ -218,7 +194,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     if (enableAdvancedFilter) return {};
 
     return filterableColumns.reduce<
-      Record<string, SingleParser<string> | SingleParser<string[]>>
+      Record<string, SearchParser<string> | SearchParser<string[]>>
     >((acc, column) => {
       if (column.meta?.options) {
         acc[column.id ?? ""] = parseAsArrayOf(
@@ -232,7 +208,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     }, {});
   }, [filterableColumns, queryStateOptions, enableAdvancedFilter]);
 
-  const [filterValues, setFilterValues] = useQueryStates(filterParsers);
+  const [filterValues, setFilterValues] = useSearchStates(filterParsers);
 
   const debouncedSetFilterValues = useDebouncedCallback(
     (values: typeof filterValues) => {
@@ -348,7 +324,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
   });
 
   return React.useMemo(
-    () => ({ table, shallow, debounceMs, throttleMs }),
-    [table, shallow, debounceMs, throttleMs],
+    () => ({ table, debounceMs }),
+    [table, debounceMs],
   );
 }

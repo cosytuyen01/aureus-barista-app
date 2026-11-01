@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { IconSvgElement } from "@hugeicons/react"
 import {
@@ -24,8 +22,8 @@ import {
   useStepItem,
 } from "@/components/reui/stepper"
 import { Button } from "@/components/ui/button"
-import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { m } from "@/lib/i18n/messages";
 
 /**
  * Stepper dùng chung cho wizard nhiều bước (đăng ký, xác nhận, duyệt
@@ -350,39 +348,37 @@ function StepMarker({
 
 function StepStatus({ error }: { error?: boolean }) {
   const { state, isLoading } = useStepItem()
-  const copy = useT().dict.common.stepper
-
   if (error) {
     return (
       <Badge size="sm" variant="destructive-light">
-        {copy.statusError}
+        {m["common.stepper.statusError"]()}
       </Badge>
     )
   }
   if (isLoading) {
     return (
       <Badge size="sm" variant="info-light">
-        {copy.statusLoading}
+        {m["common.stepper.statusLoading"]()}
       </Badge>
     )
   }
   if (state === "active") {
     return (
       <Badge size="sm" variant="primary-light">
-        {copy.statusActive}
+        {m["common.stepper.statusActive"]()}
       </Badge>
     )
   }
   if (state === "completed") {
     return (
       <Badge size="sm" variant="success-light">
-        {copy.statusCompleted}
+        {m["common.stepper.statusCompleted"]()}
       </Badge>
     )
   }
   return (
     <Badge size="sm" variant="secondary" className="text-muted-foreground">
-      {copy.statusPending}
+      {m["common.stepper.statusPending"]()}
     </Badge>
   )
 }
@@ -406,8 +402,6 @@ function StepText({
   showStepLabel: boolean
   showStatus: boolean
 }) {
-  const { dict, t } = useT()
-  const copy = dict.common.stepper
   const centered = variant === "centered"
 
   return (
@@ -422,7 +416,7 @@ function StepText({
     >
       {showStepLabel && (
         <span className="text-[0.625rem] leading-4 font-semibold tracking-wide text-muted-foreground uppercase">
-          {t(copy.stepLabel, { step: index + 1 })}
+          {m["common.stepper.stepLabel"]({ step: index + 1 })}
         </span>
       )}
       {(step.title || step.badge) && (
@@ -459,7 +453,7 @@ function StepText({
       )}
       {showStatus && <StepStatus error={step.error} />}
       {step.error && !showStatus && (
-        <span className="sr-only">{copy.statusError}</span>
+        <span className="sr-only">{m["common.stepper.statusError"]()}</span>
       )}
     </span>
   )
@@ -512,8 +506,6 @@ export function AppStepper(props: AppStepperProps) {
   const controls = readOnly ? "none" : controlsProp
   const renderControls = readOnly ? undefined : renderControlsProp
 
-  const { dict, t } = useT()
-  const copy = dict.common.stepper
   const total = steps.length
   const isControlled = value !== undefined
 
@@ -666,21 +658,21 @@ export function AppStepper(props: AppStepperProps) {
       : undefined
 
   const stepLabel = (index: number) => {
-    const base = t(copy.stepLabel, { step: index + 1 })
+    const base = m["common.stepper.stepLabel"]({ step: index + 1 })
     const title = steps[index]?.title
     const label = typeof title === "string" ? `${base}: ${title}` : base
-    return steps[index]?.error ? `${label} (${copy.statusError})` : label
+    return steps[index]?.error ? `${label} (${m["common.stepper.statusError"]()})` : label
   }
 
-  const backLabel = labels?.back ?? copy.back
+  const backLabel = labels?.back ?? m["common.stepper.back"]()
   const nextLabel =
     isLast && canFinish
-      ? (labels?.finish ?? copy.finish)
-      : (labels?.next ?? copy.next)
+      ? (labels?.finish ?? m["common.stepper.finish"]())
+      : (labels?.next ?? m["common.stepper.next"]())
 
   const nav = (
     <StepperNav
-      aria-label={ariaLabel ?? copy.navLabel}
+      aria-label={ariaLabel ?? m["common.stepper.navLabel"]()}
       {...(readOnly ? { role: "list", "aria-orientation": undefined } : {})}
       className={cn(layout.nav, navClassName)}
     >
@@ -916,7 +908,7 @@ export function AppStepper(props: AppStepperProps) {
           </>
         )}
         <p className="sr-only" aria-live="polite">
-          {t(copy.progress, { current, total })}
+          {m["common.stepper.progress"]({ current, total })}
           {typeof steps[current - 1]?.title === "string" &&
             `: ${steps[current - 1]?.title}`}
         </p>

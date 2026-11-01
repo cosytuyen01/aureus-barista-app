@@ -31,8 +31,8 @@ Nguyên tắc cốt lõi: Chỉ activate skill khi nó **thay đổi kết quả
 | `code-review` | Review code sau implementation |
 | `scout` | Tìm file nhanh bằng parallel agents |
 | `docs-seeker` | Tra docs external library (shadcn, MRT...) |
-| `ui-styling` | Khi cần chỉnh shadcn/Radix cụ thể |
-| `web-frameworks` | Khi cần guidance Next.js routing/RSC |
+| `ui-styling` | Khi cần chỉnh shadcn/Base UI cụ thể |
+| `tanstack` | Khi cần guidance TanStack Start: route file, `beforeLoad`/`loader`, server function |
 | `react-best-practices` | Performance optimization |
 | `deploy` / `devops` | Deploy lên Cloudflare/Docker/GCP |
 | `mermaidjs-v11` | Vẽ diagram giải thích architecture |
@@ -55,7 +55,7 @@ Nguyên tắc cốt lõi: Chỉ activate skill khi nó **thay đổi kết quả
 - `threejs`, `remotion` — không phù hợp tech stack
 - `bootstrap` — project đã setup
 - `retro` — chỉ khi có sprint ceremony
-- `tanstack` — project dùng MRT, không TanStack Table/Query
+- `web-frameworks` — skill Next.js; repo đã chuyển sang TanStack Start (dùng `tanstack`)
 - `mintlify` — chưa có docs site
 - `ba` — không có BA workflow trong repo
 - `issue` — quản lý qua task-decomposer
@@ -69,7 +69,7 @@ Nguyên tắc cốt lõi: Chỉ activate skill khi nó **thay đổi kết quả
 ```
 ui-builder          →  luôn activate (structure, pattern, RSC boundary)
   ├─ docs-seeker    →  nếu cần tra shadcn/MRT API
-  ├─ ui-styling     →  nếu tweak shadcn/Radix component
+  ├─ ui-styling     →  nếu tweak shadcn/Base UI component
   └─ an-verify      →  verify sau khi xong
 ```
 
@@ -111,7 +111,7 @@ ui-builder          →  structure
 
 ```
 ui-builder          →  structure
-  └─ web-frameworks →  nếu chạm Next.js routing, nested layout
+  └─ tanstack       →  nếu chạm route file, layout pathless, loader, server function
 ```
 
 ### UI Performance (re-render, lazy load)
@@ -290,7 +290,7 @@ Trong quá trình implement:
   ├── cần shadcn API? → ui-styling
   ├── perf concern? → react-best-practices
   ├── external lib? → docs-seeker
-  └── Next.js config? → web-frameworks
+  └── Route / loader / server function / vite config? → tanstack
 ```
 
 ### `an-plan` — Planning Hub
@@ -638,9 +638,9 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 - Response: { Success, Data: [...], Message, TotalItem } — envelope phân trang PascalCase
 - Columns: username, fullName, roles, isActive, createdAt
 - Features: search keyword, phân trang server-side, sort server theo CreatedAt/FullName/Username
-- Follow module mẫu users: AppContentShell + useUsersTable + DataTable; filter giữ trên URL (nuqs)
-- API base: FE gọi qua BFF /api/proxy (axiosClient tự chèn)
-- Auth: JWT Bearer — BFF inject từ cookie httpOnly
+- Follow module mẫu users: AppContentShell + useUsersTable + DataTable; filter giữ trên URL (`useSearchStates`)
+- API: module đã chuyển dùng server function (`server/<module>-functions.ts`, `callBackend`); module chưa chuyển gọi /api/proxy (axiosClient tự chèn)
+- Auth: JWT Bearer — server đính từ cookie httpOnly
 
 # Tạo form tạo user
 /ui-builder thêm user create form với:
@@ -663,10 +663,10 @@ Yêu cầu:
 - API endpoint: [GET /api/v1/... với query phân trang]
 - Response: [shape — envelope phân trang hay mảng trần]
 - Columns hiển thị: [list]
-- Filters: [list — giữ trên URL qua nuqs]
+- Filters: [list — giữ trên URL qua `useSearchStates`]
 - Features: [list]
 - Follow module mẫu users: AppContentShell + use<X>Table + DataTable
-- Auth: JWT Bearer qua BFF /api/proxy
+- Auth: JWT Bearer — server function (`callBackend`) hoặc proxy /api/proxy đính từ cookie httpOnly
 ```
 
 ### Template: Form từ API Doc
@@ -724,7 +724,7 @@ Module patterns:
 - Screen orchestration-only: users-list-screen.tsx
 - Desktop: useUsersTable + DataTable trong AppContentShell
 - Mobile: UsersListMobile + InfiniteScroller + EmptyState/FilteredEmptyState
-- Filter giữ trên URL qua nuqs (users-filter-schema.ts)
+- Filter giữ trên URL qua `useSearchStates` (users-filter-schema.ts)
 ```
 
 ### Ví dụ: User Create Form

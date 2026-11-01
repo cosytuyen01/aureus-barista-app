@@ -1,5 +1,3 @@
-'use client'
-
 import { memo } from 'react'
 import { Area, AreaChart, ResponsiveContainer } from 'recharts'
 import { AppHugeIcon, type IconName } from '@/components/general'

@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * The data table renderer — the analog of MRT's `MRT_TablePaper`.
  *

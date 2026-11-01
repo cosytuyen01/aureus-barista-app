@@ -1,5 +1,3 @@
-"use client"
-
 import type { ReactNode } from "react"
 
 import { ButtonCancel, ButtonSave } from "@/components/general/app-button"

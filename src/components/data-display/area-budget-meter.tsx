@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Thanh ngân sách diện tích (ha): đã dùng bao nhiêu trên tổng, còn/vượt bao
  * nhiều. Dùng chung cho mọi cặp số liệu tổng → chi tiết.
@@ -11,8 +9,8 @@
 import type { ReactNode } from "react"
 
 import { Skeleton } from "@/components/ui/skeleton"
-import { useT } from "@/lib/i18n/context"
 import { cn } from "@/lib/utils"
+import { m } from "@/lib/i18n/messages";
 
 /** Sai số cộng dồn số thực — 0,07 + 0,005 không được tính là vượt 0,075. */
 const AREA_EPSILON = 1e-6
@@ -81,21 +79,21 @@ export function AreaBudgetMeter({
   loading = false,
   className,
 }: AreaBudgetMeterProps) {
-  const { dict } = useT()
-  const t = dict.common.areaBudget
   const budget = computeAreaBudget(usedHa, totalHa)
   const compact = size === "compact"
 
   const summaryText = [
-    t.summary
-      .replace("{used}", formatArea(budget.usedHa))
-      .replace("{total}", formatArea(budget.totalHa)),
+    m["common.areaBudget.summary"]({
+      used: formatArea(budget.usedHa),
+      total: formatArea(budget.totalHa),
+    }),
     budget.isOver
-      ? (compact ? t.overShort : t.over).replace("{area}", formatArea(budget.overHa))
-      : (compact ? t.remainingShort : t.remaining).replace(
-          "{area}",
-          formatArea(budget.remainingHa)
-        ),
+      ? (compact ? m["common.areaBudget.overShort"] : m["common.areaBudget.over"])({
+          area: formatArea(budget.overHa),
+        })
+      : (compact ? m["common.areaBudget.remainingShort"] : m["common.areaBudget.remaining"])({
+          area: formatArea(budget.remainingHa),
+        }),
   ].join(" · ")
 
   const text = (

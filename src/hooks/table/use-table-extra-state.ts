@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Owns the slice of table state that MRT adds on top of TanStack Table.
  *

@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Draft / applied settings state machine, ported from the reference MRT module's
  * `useAdminTableSettings`.

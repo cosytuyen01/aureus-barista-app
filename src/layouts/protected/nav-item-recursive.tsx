@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { AppLink } from "@/components/navigation/app-link"
 import { usePathname } from "@/lib/navigation"
 import {
   Collapsible,
@@ -19,7 +17,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
-import { useT } from "@/lib/i18n/context"
 import {
   isNavEntryActive,
   isNavLinkActive,
@@ -27,6 +24,7 @@ import {
   type NavEntry,
 } from "@/config/nav"
 import { resolveNavReadiness } from "@/config/nav/nav-readiness"
+import { m, lookupMessage } from "@/lib/i18n/messages";
 
 function NavLinkItem({
   entry,
@@ -38,9 +36,7 @@ function NavLinkItem({
   const pathname = usePathname()
   const active = isNavLinkActive(entry, pathname)
   const readiness = resolveNavReadiness(entry)
-  const { dict } = useT()
-  const nav = dict.nav as Record<string, string>
-  const label = nav[entry.labelKey] ?? entry.labelKey
+  const label = lookupMessage(`nav.${entry.labelKey}`) ?? entry.labelKey
 
   // Mục chưa có màn hình: hiện để thấy lộ trình nhưng không cho bấm vào 404.
   if (readiness === "none") {
@@ -58,7 +54,7 @@ function NavLinkItem({
               <span className="ml-auto size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
             </SidebarMenuButton>
           </TooltipTrigger>
-          <TooltipContent side="right">{nav.readiness_none}</TooltipContent>
+          <TooltipContent side="right">{m["nav.readiness_none"]()}</TooltipContent>
         </Tooltip>
       </SidebarMenuItem>
     )
@@ -74,13 +70,13 @@ function NavLinkItem({
         // AccountNav chi phối đúng màu mục đang active, xem globals.css.
         className="h-9 px-3 text-base data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:hover:bg-sidebar-primary/90"
       >
-        <Link href={entry.path} target={entry.target} title={label}>
+        <AppLink href={entry.path} target={entry.target} title={label}>
           {entry.iconKey && <AppHugeIcon icon={entry.iconKey} />}
           <span className="truncate">{label}</span>
           {readiness !== "done" && (
             <span className="ml-auto size-1.5 shrink-0 rounded-full bg-amber-500" />
           )}
-        </Link>
+        </AppLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
   )
@@ -94,9 +90,6 @@ export function NavItemRecursive({
   onNavigate?: () => void
 }) {
   const pathname = usePathname()
-  const { dict } = useT()
-  const groupNav = dict.nav as Record<string, string>
-
   if (entry.type === "divider") {
     return <li aria-hidden className="my-1 h-px bg-sidebar-border" />
   }
@@ -106,7 +99,7 @@ export function NavItemRecursive({
   }
 
   const active = isNavEntryActive(entry, pathname)
-  const groupLabel = groupNav[entry.labelKey] ?? entry.labelKey
+  const groupLabel = lookupMessage(`nav.${entry.labelKey}`) ?? entry.labelKey
 
   return (
     <Collapsible asChild defaultOpen={active} className="group/collapsible">
@@ -119,7 +112,7 @@ export function NavItemRecursive({
               icon="ArrowRight01Icon"
               className={cn(
                 "ml-auto transition-transform duration-200",
-                "group-data-[state=open]/collapsible:rotate-90"
+                "group-data-[open]/collapsible:rotate-90"
               )}
             />
           </SidebarMenuButton>

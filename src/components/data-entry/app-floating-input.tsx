@@ -1,5 +1,3 @@
-"use client"
-
 import {
   Controller,
   type Control,
@@ -11,7 +9,7 @@ import {
   type FloatingInputProps,
 } from "@/components/data-entry/floating-input"
 import type { IconName } from "@/components/general/app-huge-icon"
-import { resolveErrorMessage, useT } from "@/lib/i18n"
+import { resolveErrorMessage } from "@/lib/i18n"
 
 type AppFloatingInputProps<T extends FieldValues> = {
   name: FieldPath<T>
@@ -45,7 +43,6 @@ export default function AppFloatingInput<T extends FieldValues>({
   labelBackgroundClassName,
   forceLight,
 }: AppFloatingInputProps<T>) {
-  const { dict } = useT()
   return (
     <Controller
       name={name}
@@ -62,7 +59,7 @@ export default function AppFloatingInput<T extends FieldValues>({
           invalid={fieldState.invalid}
           errorMessage={
             fieldState.error?.message && fieldState.error.message.trim()
-              ? resolveErrorMessage(fieldState.error.message, dict)
+              ? resolveErrorMessage(fieldState.error.message)
               : undefined
           }
           className={className}

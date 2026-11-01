@@ -1,5 +1,3 @@
-"use client";
-
 import { memo } from "react";
 import { CheckIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

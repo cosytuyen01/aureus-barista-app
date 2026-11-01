@@ -1,6 +1,5 @@
-"use client"
-
 import {
+  queryOptions,
   useInfiniteQuery,
   useIsMutating,
   useMutation,
@@ -27,6 +26,20 @@ const STALE_TIME = 60 * 1000
 export type PagedUsers = { data: User[]; totalItem: number }
 
 /**
+ * Query options for one page of the list, shared by the hook and the `/users`
+ * route loader so SSR prefetch and the client read the same cache entry.
+ */
+export function usersListQueryOptions(params: UserListParams) {
+  return queryOptions({
+    queryKey: userKeys.listParams(params),
+    queryFn: () => userServices.getList(params),
+    staleTime: STALE_TIME,
+    ...LIST_QUERY_DEFAULTS,
+    retry: 1,
+  })
+}
+
+/**
  * Paginated list — desktop. Service đã kiểm envelope (hỏng thì ném lỗi), hook
  * chỉ đổi tên field sang shape dùng chung.
  */
@@ -38,12 +51,8 @@ export function useGetPaginatedUsers(
     enabled && params.pageNumber != null && params.pageSize != null
 
   return useQuery({
-    queryKey: userKeys.listParams(params),
-    queryFn: () => userServices.getList(params),
+    ...usersListQueryOptions(params),
     select: (resp): PagedUsers => ({ data: resp.Data, totalItem: resp.TotalItem }),
-    staleTime: STALE_TIME,
-    ...LIST_QUERY_DEFAULTS,
-    retry: 1,
     enabled: isEnabled,
   })
 }

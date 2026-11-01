@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { DataGridCellWrapper } from "@/components/data-grid/body/data-grid-cell-wrapper";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -72,14 +70,14 @@ export function CheckboxCell<TData>({
   }, []);
 
   const onCheckboxMouseDown = React.useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
+    (event: React.MouseEvent<HTMLElement>) => {
       event.stopPropagation();
     },
     [],
   );
 
   const onCheckboxDoubleClick = React.useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
+    (event: React.MouseEvent<HTMLElement>) => {
       event.stopPropagation();
     },
     [],

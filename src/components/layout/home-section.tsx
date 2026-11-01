@@ -1,5 +1,3 @@
-'use client'
-
 import type { ReactNode } from 'react'
 import { HomeSectionHeader } from '@/components/layout/home-section-header'
 import type { IconName } from '@/components/general'

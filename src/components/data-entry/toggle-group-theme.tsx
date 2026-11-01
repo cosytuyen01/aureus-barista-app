@@ -1,8 +1,6 @@
-'use client'
-
 import { ToggleGroup, ToggleGroupItem } from '../ui/motion-toggle-group'
 import { SunMediumIcon, MoonIcon, LaptopMinimalIcon } from 'lucide-react'
-import { useTheme } from 'next-themes'
+import { useTheme } from "@/components/theme-provider"
 
 const THEME_OPTIONS = [
     { value: 'light', label: 'Toggle light', Icon: SunMediumIcon },

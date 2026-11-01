@@ -1,5 +1,3 @@
-'use client';
-
 import { useCallback } from 'react';
 
 /** Khoảng chừa tối thiểu tới mép viewport trước khi lật panel sang phía kia. */

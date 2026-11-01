@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Cử chỉ kéo resize cột — thay hoàn toàn `header.getResizeHandler()`.
  *

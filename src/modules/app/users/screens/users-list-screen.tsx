@@ -1,9 +1,7 @@
-"use client"
-
 /**
  * Màn Người dùng — thuần lắp ráp, màn list chuẩn của template:
  *
- *   URL (nuqs)        → pageNumber / pageSize / keyword / sortBy / sortOrder
+ *   URL (search)      → pageNumber / pageSize / keyword / sortBy / sortOrder
  *   useUsersListData  → paginated cho desktop, infinite cho mobile
  *
  * Mọi thay đổi filter đi qua MỘT cửa `handleFiltersChange`: đổi filter nào
@@ -11,14 +9,13 @@
  */
 
 import { useCallback } from "react"
-import { useQueryStates } from "nuqs"
 
 import { ScreenForbidden, ScreenQueryError } from "@/components/feedback"
 import { ROLES } from "@/config/roles"
 import { useBreakpoint } from "@/hooks/use-breakpoint"
 import { useLastPageGuard } from "@/hooks/use-last-page-guard"
 import { useListEmptyState } from "@/hooks/use-list-empty-state"
-import { useT } from "@/lib/i18n"
+import { useSearchStates } from "@/lib/url-state/use-search-state"
 import { useAuthSession } from "@/modules/auth"
 
 import { UserCreateSheet } from "../components/user-create-sheet"
@@ -30,10 +27,10 @@ import {
   usersFilterParsers,
   type UsersFilterPatch,
 } from "../schemas/users-filter-schema"
+import { m } from "@/lib/i18n/messages";
 
 export function UsersListScreen() {
-  const { dict } = useT()
-  const title = dict.users.title
+  const title = m["users.title"]()
   const { session } = useAuthSession()
   // Ma trận tạo user (`CREATABLE_ROLES`) phủ đúng tập vai trò được xem màn này,
   // nên ai vào được cũng có nút Thêm — form tự lọc vai trò được chọn.
@@ -41,7 +38,7 @@ export function UsersListScreen() {
   // `ProtectedShell` chỉ vẽ trang sau khi mount, nên `isMobile` đã đúng ngay
   // render đầu — không bắn nhầm nhánh paginated trên mobile.
   const { isMobile } = useBreakpoint()
-  const [filters, setFilters] = useQueryStates(usersFilterParsers, {
+  const [filters, setFilters] = useSearchStates(usersFilterParsers, {
     history: "replace",
   })
 

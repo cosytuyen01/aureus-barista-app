@@ -1,68 +1,76 @@
 ---
 report_type: codebase-summary
 status: current
-last_updated: 2026-10-22
+last_updated: 2026-11-01
 ---
 
 # Codebase Summary
 
-Template Next.js khởi điểm, sinh lại từ cây `src/` thật ngày 2026-10-22. Một codebase Next.js 16 (App Router) + React 19 + TypeScript 5 (strict): landing công khai `/`, đăng nhập `/auth/login`, App Portal (`/dashboard`, `/users`) và Dev Portal (`/monitoring`, `/feature-flags`, `/ui-kit/*`) — chạy được hoàn toàn bằng mock (`NEXT_PUBLIC_USE_MOCK_AUTH` + `NEXT_PUBLIC_USE_MOCK` mặc định `true`).
+Template khởi điểm chạy **TanStack Start** (TanStack Router file-based, SSR, Vite 8 + Nitro) + React 19 + TypeScript 5 (strict), cập nhật theo cây `src/` thật ngày 2026-11-01 sau khi bỏ Next.js. Landing công khai `/`, đăng nhập `/auth/login/`, App Portal (`/dashboard/`, `/users/`) và Dev Portal (`/monitoring/`, `/feature-flags/`, `/ui-kit/*/`) trên một origin — chạy được hoàn toàn bằng mock (`VITE_USE_MOCK_AUTH` + `VITE_USE_MOCK` mặc định `true`).
 
 ## Cây thư mục `src/` (2 cấp)
 
 ```text
 src/
-├── app/                # Next.js App Router — route groups + BFF route handlers
-│   ├── (landing)/      # Trang công khai `/` — landing tối giản
-│   ├── (public)/       # `/auth/login` — màn đăng nhập công khai
-│   ├── api/            # BFF: api/auth/{login,logout,logout-all,me,refresh} + api/proxy/[...path]
-│   ├── app/            # App Portal (cần đăng nhập): dashboard/, users/ + layout kiểm phiên
-│   ├── dev/            # Dev Portal (chỉ Admin): monitoring/, feature-flags/, ui-kit/* + layout kiểm quyền
-│   ├── providers/      # table-localization-bridge.tsx — đồng bộ nhãn bảng với i18n
-│   ├── layout.tsx      # Root layout: fonts + providers + Toaster
-│   ├── providers.tsx   # QueryClient → NuqsAdapter → LocaleProvider → theme
-│   ├── globals.css     # Tailwind v4 + design tokens oklch
-│   └── icon.svg        # Favicon
+├── routes/             # Route file-based (TanStack Router) — sinh src/routeTree.gen.ts
+│   ├── __root.tsx      # Document: head/meta, font, theme init script, RootProviders, Toaster
+│   ├── _landing.tsx    # Layout landing (LandingShell + footer); _landing.index.tsx = `/`
+│   ├── auth.login.tsx  # `/auth/login/` — validateSearch lọc `redirect`, đã đăng nhập thì chuyển portal
+│   ├── _app.tsx        # App Portal (layout pathless): beforeLoad gate + ProtectedShell; _app.{dashboard,users}.tsx
+│   ├── _dev.tsx        # Dev Portal (chỉ Admin); _dev.{monitoring,feature-flags,ui-kit.*}.tsx
+│   ├── app.$.tsx, dev.$.tsx  # `/app/*`, `/dev/*` → redirect path sạch
+│   ├── $.tsx           # URL lạ: chưa đăng nhập → login, đã đăng nhập → 404
+│   ├── api.proxy.$.ts  # Server route proxy cho module chưa có server function
+│   ├── robots[.]txt.ts, sitemap[.]xml.ts  # Server route SEO
+│   └── -components/dev/  # Showcase + màn chỉ route dev dùng (tiền tố `-` = không thành route)
+├── router.tsx          # getRouter(): QueryClient (server: mỗi request; client: singleton), trailingSlash "always"
+├── start.ts            # Request middleware: 308 thêm `/`, CSRF cho server function
+├── providers/          # root-providers.tsx (Locale → Theme → Tooltip), table-localization-bridge.tsx
+├── styles/             # globals.css — Tailwind v4 + design tokens oklch
 ├── modules/            # Đơn vị code chính, chia theo domain
-│   ├── auth/           # Đăng nhập, phiên, cookie app_*, BFF helpers, mock users
+│   ├── auth/           # Đăng nhập, phiên, cookie app_*, server function, cổng portal, mock users
 │   ├── landing/        # Nội dung trang chủ
 │   └── app/            # Module nghiệp vụ sau đăng nhập
 │       ├── dashboard/  # Màn chào trung tính (screens/dashboard-screen.tsx)
 │       └── users/      # Module mẫu đầy đủ — khuôn để nhân bản module mới
 ├── components/         # UI dùng chung, chia category
-│   ├── ui/             # Primitives shadcn base-nova (48 file)
+│   ├── ui/             # Primitives shadcn (base-mira) bọc Base UI; slot.tsx, overlay-events.tsx
 │   ├── data-display/   # AppAvatar, AppBadge, AppStepper, AppTree, BadgeStatus, EmptyState…
 │   ├── data-entry/     # AppInput, AppRadioGroup, AppSlider, AppCommand, FormField, SearchInput…
 │   ├── data-table/     # Bảng "tự chứa" (toolbar/filter/pagination/excel) — dùng cho list admin
 │   ├── data-grid/      # Lưới ô (spreadsheet-like) + undo/redo
 │   ├── table/          # Chrome bảng dùng chung: settings, excel, visibility, density
-│   ├── feedback/       # AppDialog, AppSheet, AppSkeleton, ScreenQueryError, ScreenForbidden…
+│   ├── feedback/       # AppDialog, AppSheet, AppSkeleton, ScreenQueryError, RouterProgressBar…
 │   ├── general/        # AppButton, AppHeading, ActionsButton, AppTitle…
 │   ├── layout/         # AppCard, AppContentShell, AppToolBar, MobilePageShell, ChartCard…
-│   ├── navigation/     # NavMenuBar
+│   ├── navigation/     # AppLink (href chuỗi → Router Link), NavMenuBar
 │   ├── illustrations/  # Empty/error/loading states vẽ sẵn
 │   ├── reui/           # Widget port từ registry reui
 │   ├── shadcn-space/   # Widget port từ registry shadcn-space
 │   ├── dev/            # Tooling dev-only (agentation)
-│   └── examples/       # Ví dụ compose cho registry shadcn
+│   ├── examples/       # Ví dụ compose cho registry shadcn
+│   └── theme-provider.tsx  # Theme light/dark/system in-repo (thay next-themes) + phím `d`
 ├── lib/                # Hạ tầng dùng chung
-│   ├── api/            # axios dual instance, ApiRequestError, handleApiError, rawApi
+│   ├── api/            # axios, backend-client.server (server function → backend), server-fn-call, ApiRequestError
 │   ├── auth/           # Giải mã claims, login-redirect chống open-redirect, public routes
 │   ├── configs/        # Token class admin: admin-grid-tokens, admin-page-styles, admin-typography
-│   ├── i18n/           # LocaleProvider, useT, từ điển vi/en, script kiểm parity
+│   ├── i18n/           # m/lookupMessage, useLocale/switchLocale, parity test (chuỗi ở messages/)
 │   ├── mock/           # createMockStore, simulateLatency, query-rows (filter engine)
 │   ├── monitoring/     # reportError — điểm cắm monitoring duy nhất
-│   ├── query/          # query-client dùng chung, CACHE_DURATIONS, LIST_QUERY_DEFAULTS
+│   ├── query/          # query-client (browser singleton + server factory), CACHE_DURATIONS
+│   ├── seo/            # pageTitle, createPageHead — head cho từng route
 │   ├── table/          # admin-grid-surface, table-settings-kit, export, localization vi/en
+│   └── navigation.ts   # Gateway điều hướng (useRouter/usePathname/useSearchParams/useParams) trên TanStack Router
 ├── hooks/              # Hooks dùng chung
 │   ├── table/          # use-table-core, use-table-settings, use-table-prefs…
 │   └── data-grid/      # use-data-grid (+ undo/redo), use-data-grid-store
 ├── config/             # Cấu hình app
 │   ├── nav/            # Cấu hình menu từng portal (app/dev/landing) + nav-readiness
-│   ├── env.ts          # Điểm đọc biến môi trường duy nhất
+│   ├── env.ts          # Biến công khai (VITE_*) — an toàn cho trình duyệt
+│   ├── env.server.ts   # Biến server-only (API_PROXY_TARGET, DEV_SECRET)
 │   ├── roles.ts        # Vai trò Admin/User + CREATABLE_ROLES
 │   ├── portal-access.ts# hasPortalAccess — quyền vào portal theo vai trò
-│   ├── routes.ts       # APP_ROUTES — URL các trang đã có page.tsx
+│   ├── routes.ts       # APP_ROUTES — URL các trang đã có route
 │   ├── site.ts         # Tên, mô tả, URL — điểm đổi branding
 │   └── appearance.ts   # Kiểu sidebar + brand color (data-attribute + localStorage)
 ├── layouts/            # Shell bố cục
@@ -72,26 +80,28 @@ src/
 ├── store/              # Zustand singleton cấp app
 │   ├── appearance-store.ts    # Kiểu sidebar + brand (ghi data-* trên <html>)
 │   └── modal-flags.ts         # Helper cờ mở/đóng modal cho store module
-├── types/              # Type dùng chung: table.ts, data-table.ts, data-grid.ts, pagination.ts
-└── proxy.ts            # Cổng Edge: chặn route chưa đăng nhập, phân portal, chặn dev portal
+└── types/              # Type dùng chung: table.ts, data-table.ts, data-grid.ts, pagination.ts
 ```
 
 ## Entry file quan trọng
 
 | File | Vai trò |
 | --- | --- |
-| `src/app/layout.tsx` + `src/app/providers.tsx` | Root layout + chuỗi providers (Query → Nuqs → Locale → Theme) |
-| `src/proxy.ts` | Cổng Edge: redirect `/auth/login` khi chưa có phiên; dev portal chỉ `Admin` |
-| `src/config/env.ts` | `APP_AUTH_USE_MOCK`, `APP_USE_MOCK`, `APP_ENV`, `APP_SHOW_ERROR_DETAILS`, `APP_API_TARGET` |
+| `src/routes/__root.tsx` + `src/providers/root-providers.tsx` | Document + chuỗi providers (QueryClient do router cấp → Locale → Theme → Tooltip) |
+| `src/router.tsx` | `getRouter()`, QueryClient theo request, error/not-found mặc định |
+| `src/start.ts` | 308 thêm `/` cuối; CSRF middleware cho server function |
+| `src/modules/auth/lib/portal-gate.ts` | `resolvePortalGate` — cổng `beforeLoad` của `_app`/`_dev` |
+| `src/modules/auth/server/auth-functions.ts` | `loginFn`, `refreshFn`, `logoutFn`, `logoutAllFn`, `meFn`, `getSessionFn`, `getPortalStateFn` |
+| `src/config/env.ts` / `env.server.ts` | `APP_AUTH_USE_MOCK`, `APP_USE_MOCK`, `APP_ENV`, `APP_SHOW_ERROR_DETAILS`, `APP_API_BASE_URL` / `APP_API_TARGET`, `APP_DEV_SECRET` |
 | `src/config/roles.ts` | `ROLES`, `pickPrimaryRole`, `CREATABLE_ROLES` (Admin tạo Admin/User) |
 | `src/config/portal-access.ts` | `hasPortalAccess(roles, portal)` — app mở cho mọi vai trò, dev chỉ `Admin` |
 | `src/config/routes.ts` | `APP_ROUTES` + `routeWithQuery` — code điều hướng không viết tay URL |
 | `src/config/site.ts` | Branding: tên, mô tả, URL — một chỗ duy nhất |
 | `src/config/nav/` | Menu từng portal; thêm trang mới phải khai vào đây |
-| `src/modules/auth/constants.ts` | Tên cookie `app_accessToken` / `app_refreshToken` / `app_authState` / `app_sessionId` |
-| `src/modules/auth/server/auth-session.ts` | `getServerSession` — phiên phía server cho layout |
-| `src/lib/api/axios.ts` | axios public/client + refresh rotation |
-| `src/lib/query/query-client.ts` | Query client dùng chung, `CACHE_DURATIONS`, retry theo `ApiErrorKind` |
+| `src/modules/auth/constants.ts` | Tên cookie `app_*`, path hẹp `REFRESH_COOKIE_PATH = "/_serverFn"`, `authKeys` |
+| `src/lib/api/axios.ts` | axios client (module chưa chuyển) qua `/api/proxy` + refresh rotation |
+| `src/lib/api/backend-client.server.ts` | `callBackend` cho server function; helper forward dùng chung với proxy route |
+| `src/lib/query/query-client.ts` | `createBrowserQueryClient` (singleton), `createServerQueryClient`, `CACHE_DURATIONS` |
 | `src/modules/app/users/services/index.ts` | Barrel chọn mock/API theo `APP_USE_MOCK` — khuôn cutover backend |
 | `src/modules/app/users/hooks/user-keys.ts` | Khuôn cấu trúc query key (`root`/`lists`/`listParams`/`infinite`) |
 
@@ -99,39 +109,43 @@ src/
 
 | URL | File | Ghi chú |
 | --- | --- | --- |
-| `/` | `src/app/(landing)/page.tsx` | Landing tối giản, công khai |
-| `/auth/login` | `src/app/(public)/auth/login/page.tsx` | Công khai; đăng nhập xong về `/dashboard` |
-| `/dashboard` | `src/app/app/dashboard/page.tsx` | Màn chào — `src/modules/app/dashboard/screens/dashboard-screen.tsx` |
-| `/users` | `src/app/app/users/page.tsx` | List + tạo user (module `users`, mock mặc định) |
-| `/monitoring` | `src/app/dev/monitoring/page.tsx` | Dev Portal, chỉ `Admin` |
-| `/feature-flags` | `src/app/dev/feature-flags/page.tsx` | Dev Portal, chỉ `Admin`; bảng quyền theo vai trò |
-| `/ui-kit/{stepper,radio-group,slider,tree,error-states}` | `src/app/dev/ui-kit/*/page.tsx` | Showcase component + trạng thái lỗi mẫu |
+| `/` | `src/routes/_landing.index.tsx` | Landing tối giản, công khai; canonical + JSON-LD |
+| `/auth/login/` | `src/routes/auth.login.tsx` | Công khai; đăng nhập xong về `redirect` hợp lệ hoặc `/dashboard/` |
+| `/dashboard/` | `src/routes/_app.dashboard.tsx` | Màn chào — `src/modules/app/dashboard/screens/dashboard-screen.tsx` |
+| `/users/` | `src/routes/_app.users.tsx` | List + tạo user (module `users`, mock mặc định); loader prefetch trang 1 |
+| `/monitoring/` | `src/routes/_dev.monitoring.tsx` | Dev Portal, chỉ `Admin`; chế độ dữ liệu + `NODE_ENV` |
+| `/feature-flags/` | `src/routes/_dev.feature-flags.tsx` | Dev Portal, chỉ `Admin`; bảng quyền theo vai trò |
+| `/ui-kit/{stepper,radio-group,slider,tree,error-states}/` | `src/routes/_dev.ui-kit.*.tsx` | Showcase component + trạng thái lỗi mẫu |
+| `/robots.txt`, `/sitemap.xml` | `src/routes/robots[.]txt.ts`, `src/routes/sitemap[.]xml.ts` | Sitemap chỉ liệt kê trang công khai |
+| `/api/proxy/*` | `src/routes/api.proxy.$.ts` | Proxy dữ liệu cho module chưa chuyển sang server function |
 
-BFF route handlers: `src/app/api/auth/{login,logout,logout-all,me,refresh}/route.ts` và `src/app/api/proxy/[...path]/route.ts`.
+URL không có `/` cuối nhận 308 sang bản có `/` (`src/start.ts`). `/app/*` và `/dev/*` chỉ còn redirect về path sạch.
 
 ## Cấu trúc module chuẩn (khuôn `src/modules/app/users/`)
 
 | Thư mục | Vai trò |
 | --- | --- |
-| `screens/` | Màn ghép cuối (orchestration) — page chỉ import screen qua barrel |
+| `screens/` | Màn ghép cuối (orchestration) — route file chỉ import screen |
 | `components/` | UI module-scoped: list desktop/mobile, sheet + form |
-| `hooks/` | Query/mutation hooks + `user-keys.ts` (query key) |
+| `hooks/` | Query/mutation hooks + `user-keys.ts` (query key) + `usersListQueryOptions` cho loader |
 | `services/` | Contract `IUserService` + adapter API; `index.ts` là điểm duy nhất chọn mock/API theo `APP_USE_MOCK` |
+| `server/` | Server function của module (`user-functions.ts`) — input kiểm bằng zod, gọi `callBackend` |
 | `mocks/` | Mock service + dữ liệu demo |
 | `schemas/` | Zod schema (form + filter) |
 | `stores/` | Zustand module-scoped (`users-store.ts`, cờ modal qua `modal-flags`) |
 | `types/` | Type + interface service |
 | `lib/` | Helper nội bộ module (columns, format) |
 
-Auth có thêm `providers/` (AuthSessionProvider) và `server/` (auth-session) vì chứa provider tree-scoped và helper server-only.
+Auth có thêm `providers/` (AuthSessionProvider) và `server/` (server function, cookie store `*.server.ts`).
 
 ## Cấu hình chính
 
-- **Env** (`.env.example`, đọc tại `src/config/env.ts`): `NEXT_PUBLIC_APP_ENV` (development/staging/production, fail-closed về production), `NEXT_PUBLIC_USE_MOCK_AUTH`, `NEXT_PUBLIC_USE_MOCK` (mặc định `true`), `NEXT_PUBLIC_API_BASE_URL` (mặc định `/api/proxy`), `API_PROXY_TARGET`, `JWT_SECRET` (ký token mock), `REFRESH_TOKEN_MAX_AGE_DAYS`.
-- **Next config**: `trailingSlash: true`; `.svg` qua `@svgr/webpack` (webpack + turbopack); `images.remotePatterns` rỗng — chỉ dùng ảnh trong `public/`; tự bỏ TLS verify chỉ khi dev (`NODE_TLS_REJECT_UNAUTHORIZED=0`).
-- **i18n**: locale qua cookie `NEXT_LOCALE`, mặc định `vi`; từ điển `src/lib/i18n/dictionaries/{vi,en}/`; parity kiểm bằng `node src/lib/i18n/verify-dictionary-parity.mjs`.
-- **CI**: `.github/workflows/pr-check.yml` chạy `pnpm lint` + `pnpm typecheck` + `pnpm build` trên PR vào `main`/`staging`.
-- **Deploy**: `.github/workflows/deploy-vps-{prod,beta}.yml` → `scripts/deploy.sh` (PM2 + Nginx); tham số theo `docs/deployment-guide.md`.
+- **Env** (`.env.example`): công khai đọc tại `src/config/env.ts` — `VITE_APP_ENV` (development/staging/production, fail-closed về production), `VITE_USE_MOCK_AUTH`, `VITE_USE_MOCK` (mặc định `true`), `VITE_API_BASE_URL` (mặc định `/api/proxy`); server-only — `API_PROXY_TARGET`, `DEV_SECRET` (`src/config/env.server.ts`), `JWT_SECRET` (ký token mock), `REFRESH_TOKEN_MAX_AGE_DAYS`. Biến `VITE_*` được nhúng lúc build.
+- **Vite** (`vite.config.ts`): port 3005; plugin `tanstackStart`, `nitro`, `@vitejs/plugin-react`, `vite-plugin-svgr` (`import Icon from "./x.svg?react"`), `@tailwindcss/vite`.
+- **TLS dev**: `backend-client.server.ts` bỏ TLS verify chỉ khi không phải production (`NODE_TLS_REJECT_UNAUTHORIZED=0`).
+- **i18n**: Paraglide JS; locale mặc định `vi`, cookie `PARAGLIDE_LOCALE`; chuỗi `messages/{vi,en}.json`; parity kiểm trong `pnpm test`.
+- **CI**: `.github/workflows/pr-check.yml` chạy lint, typecheck, build, unit test + parity, và contract suite trên production build (mock) cho PR vào `main`/`staging`.
+- **Deploy**: `.github/workflows/deploy-vps-{prod,beta}.yml` → `scripts/deploy.sh` (PM2 + Nginx, chạy `.output/server/index.mjs`); mẫu PM2 `scripts/ecosystem.config.example.cjs`; tham số theo `docs/deployment-guide.md`.
 
 ## Lệnh thường dùng
 
@@ -140,7 +154,10 @@ pnpm install       # cài phụ thuộc (pnpm 10+, Node 24)
 pnpm dev           # dev server :3005
 pnpm typecheck     # tsc --noEmit — bắt buộc sạch trước commit
 pnpm lint          # eslint
+pnpm test          # vitest
+pnpm test:e2e      # playwright contract (CONTRACT_BASE_URL để đổi đích)
 pnpm format        # prettier
-pnpm build         # production build
-node src/lib/i18n/verify-dictionary-parity.mjs  # kiểm parity từ điển vi/en
+pnpm build         # production build → .output/
+pnpm start         # node .output/server/index.mjs
+pnpm i18n:compile  # biên dịch messages/ ra src/paraglide/
 ```

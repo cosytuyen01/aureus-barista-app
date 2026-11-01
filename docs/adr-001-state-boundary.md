@@ -11,8 +11,10 @@ last_updated: 2026-10-22
 
 ## 1. Bối cảnh
 
-- App là Next.js App Router trộn server components + client components; server
-  data cần cache, dedupe và invalidate có kỷ luật.
+- App chạy TanStack Start: SSR mọi route, dữ liệu server qua route loader và
+  server function; server data cần cache, dedupe và invalidate có kỷ luật.
+  QueryClient do router sở hữu (`src/router.tsx`): mỗi request một instance
+  trên server, một instance mỗi tab trên trình duyệt.
 - Codebase đã hình thành các tầng state thực tế (TanStack Query, Zustand, React
   Context, local state), nhưng nếu không chốt boundary dễ sinh tầng state thứ 5
   hoặc đặt state sai tầng.
@@ -24,7 +26,7 @@ last_updated: 2026-10-22
 | Server data | TanStack Query | `src/lib/query/` (query client dùng chung), `src/modules/*/hooks/` | `use-users-query.ts`, `authKeys` của auth |
 | Global UI state | Zustand singleton | `src/store/` | `appearance-store.ts`, `modal-flags.ts` (helper dùng chung) |
 | Module-scoped state | Zustand singleton + hook selector `useXxxContext` | `src/modules/*/stores/` | `src/modules/app/users/stores/users-store.ts` |
-| Tree-scoped provider | React Context | `src/lib/i18n/context.tsx` (`LocaleProvider`), `src/modules/auth/providers/` (`AuthSessionProvider`) | locale, auth session |
+| Tree-scoped provider | React Context | `src/modules/auth/providers/` (`AuthSessionProvider`) | auth session (locale nay là store ngoài của Paraglide, đọc qua `useLocale`) |
 | Local state | `useState` / `useReducer` | trong component | form draft, tab đang mở |
 
 > `src/context/` **không tồn tại** trong codebase và không dùng. Provider

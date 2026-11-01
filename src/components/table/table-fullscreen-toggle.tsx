@@ -1,5 +1,3 @@
-"use client";
-
 import type { RowData } from "@tanstack/react-table";
 import { Maximize, Minimize } from "lucide-react";
 import * as React from "react";

@@ -1,14 +1,12 @@
-"use client"
-
 import { useRef, type ReactNode } from "react"
 
 import { useInfiniteScroll } from "@/components/data-table/hooks/use-infinite-scroll"
 import { Scroller } from "@/components/ui/scroller"
 import { Spinner } from "@/components/ui/spinner"
-import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { EmptyState } from "./empty-state"
+import { m } from "@/lib/i18n/messages";
 
 interface InfiniteScrollerProps {
   /** Số item đang hiển thị — quyết định empty state VÀ mốc "tự lấp đầy". */
@@ -58,7 +56,6 @@ export function InfiniteScroller({
   children,
   emptyState,
 }: InfiniteScrollerProps) {
-  const { dict } = useT()
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useInfiniteScroll({
@@ -75,11 +72,11 @@ export function InfiniteScroller({
   const footer = isFetchingNextPage ? (
     <p className="flex items-center justify-center gap-2 py-3 text-xs text-muted-foreground">
       <Spinner className="size-3.5" />
-      {dict.common.tableModeToggle.loading}
+      {m["common.tableModeToggle.loading"]()}
     </p>
   ) : isFetchNextPageError ? (
     <p className="py-3 text-center text-xs text-destructive">
-      {dict.common.loadMoreError}
+      {m["common.loadMoreError"]()}
     </p>
   ) : !hasNextPage && itemCount > 0 && endLabel ? (
     <p className="py-3 text-center text-xs text-muted-foreground">{endLabel}</p>
@@ -96,7 +93,7 @@ export function InfiniteScroller({
         ? (emptyState ?? (
             <EmptyState
               variant="list"
-              title={dict.common.noData}
+              title={m["common.noData"]()}
               className="rounded-lg border border-dashed bg-card px-4"
             />
           ))

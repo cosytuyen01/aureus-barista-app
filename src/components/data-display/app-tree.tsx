@@ -1,5 +1,3 @@
-"use client"
-
 import {
   useCallback,
   useId,
@@ -30,10 +28,10 @@ import { AppHugeIcon, type IconName } from "@/components/general"
 import { Tree, TreeItem, TreeItemLabel } from "@/components/reui/tree"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import AppAvatar from "./app-avatar"
+import { m } from "@/lib/i18n/messages";
 
 /**
  * Cây phân cấp dùng chung (sơ đồ tổ chức, cây quyền, vùng làm việc → hạng mục,
@@ -183,7 +181,7 @@ const GUIDES_CLASS =
 const GUIDE_MASK_CLASS =
   "relative before:absolute before:inset-x-0 before:-inset-y-0.5 before:-z-10 before:bg-background"
 const INDETERMINATE_CLASS =
-  "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground data-[state=indeterminate]:[&_svg]:hidden data-[state=indeterminate]:before:absolute data-[state=indeterminate]:before:h-0.5 data-[state=indeterminate]:before:w-2 data-[state=indeterminate]:before:rounded-full data-[state=indeterminate]:before:bg-current"
+  "data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground data-indeterminate:[&_svg]:hidden data-indeterminate:before:absolute data-indeterminate:before:h-0.5 data-indeterminate:before:w-2 data-indeterminate:before:rounded-full data-indeterminate:before:bg-current"
 
 /** Mỗi code point → đúng 1 ký tự để vị trí khớp trên chuỗi đã chuẩn hoá trùng với chuỗi gốc. */
 function foldChar(char: string): string {
@@ -355,8 +353,6 @@ function AppTreeView<TData>({
   className,
   treeClassName,
 }: AppTreeProps<TData>) {
-  const { dict, t } = useT()
-  const copy = dict.common.tree
   const baseId = useId()
   const labelId = `${baseId}-label`
   const selectable = selectionMode !== "none"
@@ -675,7 +671,7 @@ function AppTreeView<TData>({
       className={cn("flex min-w-0 flex-col gap-2.5", className)}
     >
       <span id={labelId} className="sr-only">
-        {ariaLabel ?? copy.navLabel}
+        {ariaLabel ?? m["common.tree.navLabel"]()}
       </span>
 
       {(searchable || showExpandControls) && (
@@ -683,7 +679,7 @@ function AppTreeView<TData>({
           {searchable && (
             <SearchInput
               className="w-full min-w-0 flex-1"
-              placeholder={searchPlaceholder ?? copy.searchPlaceholder}
+              placeholder={searchPlaceholder ?? m["common.tree.searchPlaceholder"]()}
               defaultValue={searchValue}
               debounceTime={200}
               onChange={handleSearchChange}
@@ -695,8 +691,8 @@ function AppTreeView<TData>({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={copy.expandAll}
-                title={copy.expandAll}
+                aria-label={m["common.tree.expandAll"]()}
+                title={m["common.tree.expandAll"]()}
                 disabled={isEmpty}
                 onClick={() => setAllExpanded(true)}
               >
@@ -711,8 +707,8 @@ function AppTreeView<TData>({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={copy.collapseAll}
-                title={copy.collapseAll}
+                aria-label={m["common.tree.collapseAll"]()}
+                title={m["common.tree.collapseAll"]()}
                 disabled={isEmpty}
                 onClick={() => setAllExpanded(false)}
               >
@@ -753,12 +749,12 @@ function AppTreeView<TData>({
       {(isEmpty || noMatches) && (
         <p className="px-2 py-6 text-center text-sm leading-5 text-muted-foreground">
           {isEmpty
-            ? (emptyText ?? copy.empty)
-            : t(copy.noResults, { query: rawQuery })}
+            ? (emptyText ?? m["common.tree.empty"]())
+            : m["common.tree.noResults"]({ query: rawQuery })}
         </p>
       )}
       <p className="sr-only" aria-live="polite">
-        {filter ? t(copy.resultCount, { count: filter.matched.size }) : ""}
+        {filter ? m["common.tree.resultCount"]({ count: filter.matched.size }) : ""}
       </p>
     </div>
   )

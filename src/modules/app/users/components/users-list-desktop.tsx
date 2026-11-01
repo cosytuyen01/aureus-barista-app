@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Bảng Người dùng — bản desktop, chế độ paginated (phân trang + sort phía
  * server). Toolbar ở `actions` của shell,
@@ -18,8 +16,6 @@ import {
 import { FilteredEmptyState } from "@/components/data-display"
 import SearchInput from "@/components/data-entry/search-input"
 import { DataTable } from "@/components/data-table/data-table"
-import { useT } from "@/lib/i18n"
-
 import { useUsersTable } from "../hooks/use-users-table"
 import type {
   UserSortField,
@@ -28,6 +24,7 @@ import type {
 } from "../schemas/users-filter-schema"
 import { useUsersContext } from "../stores/users-store"
 import type { User } from "../types/user"
+import { m } from "@/lib/i18n/messages";
 
 interface UsersListDesktopProps {
   items: User[]
@@ -61,8 +58,6 @@ export function UsersListDesktop({
   onFiltersChange,
   onClearFilters,
 }: UsersListDesktopProps) {
-  const { dict } = useT()
-  const d = dict.users
   const openModal = useUsersContext((s) => s.openModal)
 
   const handleKeywordChange = useCallback(
@@ -91,7 +86,7 @@ export function UsersListDesktop({
   // `DataTable topToolbar`: `useUsersTable` tắt `enableTopToolbar` nên
   // `DataTable` sẽ bỏ qua cả thanh (mất tìm kiếm + Thêm).
   return (
-    <AppContentShell title={d.title} isTableShell>
+    <AppContentShell title={m["users.title"]()} isTableShell>
       <DataTable
         table={table}
         emptyState={
@@ -106,7 +101,7 @@ export function UsersListDesktop({
               <SearchInput
                 value={keyword}
                 onChange={handleKeywordChange}
-                placeholder={d.search.placeholder}
+                placeholder={m["users.search.placeholder"]()}
                 className="w-80"
               />
             </AppToolBarFilters>
@@ -120,7 +115,7 @@ export function UsersListDesktop({
                 disabled={isLoading}
                 onClick={() => openModal("CREATE")}
               >
-                {d.actions.add}
+                {m["users.actions.add"]()}
               </ButtonAdd>
             </AppToolBarActions>
           </AppToolBar>

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { DataGridCellWrapper } from "@/components/data-grid/body/data-grid-cell-wrapper";
 import { Badge } from "@/components/ui/badge";
@@ -128,7 +126,7 @@ export function SelectCell<TData>({
             align="start"
             alignOffset={-8}
             sideOffset={-8}
-            className="min-w-[calc(var(--radix-select-trigger-width)+16px)]"
+            className="min-w-[calc(var(--anchor-width)+16px)]"
           >
             <SelectGroup>
               {options.map((option) => (

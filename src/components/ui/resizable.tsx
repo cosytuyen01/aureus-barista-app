@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Wrapper mỏng quanh `react-resizable-panels` v4.
  *

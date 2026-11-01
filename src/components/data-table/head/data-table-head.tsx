@@ -1,5 +1,3 @@
-"use client";
-
 import { flexRender, type Header, type RowData } from "@tanstack/react-table";
 
 import { DataTableColumnResizer } from "@/components/data-table/head/data-table-column-resizer";

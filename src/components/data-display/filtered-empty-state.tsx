@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Rỗng do bộ lọc — khác "chưa có dữ liệu": không mời thêm mới mà mời gỡ lọc.
  *
@@ -12,9 +10,8 @@
 import { FilterX } from "lucide-react"
 
 import { ButtonApp } from "@/components/general/app-button"
-import { useT } from "@/lib/i18n"
-
 import { EmptyState } from "./empty-state"
+import { m } from "@/lib/i18n/messages";
 
 interface FilteredEmptyStateProps {
   /** Bỏ trống thì không có nút — vd bộ lọc không gỡ được từ màn này. */
@@ -33,13 +30,11 @@ export function FilteredEmptyState({
   surface,
   className,
 }: FilteredEmptyStateProps) {
-  const { dict } = useT()
-
   return (
     <EmptyState
       variant="search"
-      title={title ?? dict.common.filteredEmpty.title}
-      description={description ?? dict.common.filteredEmpty.description}
+      title={title ?? m["common.filteredEmpty.title"]()}
+      description={description ?? m["common.filteredEmpty.description"]()}
       action={
         onClearFilters ? (
           <ButtonApp
@@ -48,7 +43,7 @@ export function FilteredEmptyState({
             icon={FilterX}
             onClick={onClearFilters}
           >
-            {dict.common.clearFilters}
+            {m["common.clearFilters"]()}
           </ButtonApp>
         ) : null
       }

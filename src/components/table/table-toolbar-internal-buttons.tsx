@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * The built-in toolbar action cluster, mirroring MRT's
  * `enableToolbarInternalActions`. Each button is individually gated by the

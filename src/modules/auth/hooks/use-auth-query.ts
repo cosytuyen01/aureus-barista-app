@@ -1,9 +1,6 @@
-"use client"
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "@/lib/navigation"
 import notify from "@/components/feedback/app-notify"
-import { useT } from "@/lib/i18n"
 import { authKeys } from "../constants"
 import { authService } from "../services/auth-service"
 import {
@@ -17,6 +14,7 @@ import type {
   UserProfile,
 } from "../types"
 import { APP_ROUTES } from "@/config/routes"
+import { m } from "@/lib/i18n/messages";
 
 const PROFILE_STALE_TIME = 5 * 60 * 1000
 
@@ -70,14 +68,11 @@ export function useLogin() {
 export function useLogout() {
   const queryClient = useQueryClient()
   const router = useRouter()
-  const { dict } = useT()
-  const d = dict.auth.session
-
   return useMutation<void, Error, void>({
     mutationKey: [...authKeys.all, "LOGOUT"],
     mutationFn: () => authService.logout(),
-    onSuccess: () => notify.info({ title: d.loggedOut }),
-    onError: () => notify.error({ title: d.logoutFailed }),
+    onSuccess: () => notify.info({ title: m["auth.session.loggedOut"]() }),
+    onError: () => notify.error({ title: m["auth.session.logoutFailed"]() }),
     // Dùng onSettled: đăng xuất phía client phải xảy ra kể cả khi route lỗi.
     onSettled: () => {
       clearSession()

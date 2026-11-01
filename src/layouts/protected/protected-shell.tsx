@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useState, type ReactNode } from "react"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import type { NavSection } from "@/config/nav"

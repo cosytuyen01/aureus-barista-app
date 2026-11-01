@@ -45,7 +45,7 @@ function ToggleGroup({
     const globalId = React.useId()
 
     // For single type, we manage value in local state so clicking the active
-    // item cannot deselect it (Radix would otherwise set value to "").
+    // item cannot deselect it (the group would otherwise report "").
     const isSingle = props.type === 'single'
 
     const singleProps = props as React.ComponentProps<typeof BaseToggleGroup> & {
@@ -90,7 +90,6 @@ function ToggleGroup({
                     value={singleValue}
                     onValueChange={handleSingleValueChange}
                     disabled={singleProps.disabled}
-                    rovingFocus={singleProps.rovingFocus}
                     orientation={singleProps.orientation}
                     dir={singleProps.dir}
                     loop={singleProps.loop}
@@ -130,14 +129,14 @@ function ToggleGroupItem({ ref, className, children, buttonProps, spanProps, ...
         if (!node) return
 
         const observer = new MutationObserver(() => {
-            setIsActive(node.getAttribute('data-state') === 'on')
+            setIsActive(node.hasAttribute('data-pressed'))
         })
 
         observer.observe(node, {
             attributes: true,
-            attributeFilter: ['data-state']
+            attributeFilter: ['data-pressed']
         })
-        setIsActive(node.getAttribute('data-state') === 'on')
+        setIsActive(node.hasAttribute('data-pressed'))
 
         return () => observer.disconnect()
     }, [])
@@ -147,7 +146,7 @@ function ToggleGroupItem({ ref, className, children, buttonProps, spanProps, ...
             ref={itemRef}
             {...props}
             asChild
-            className={cn('relative hover:bg-transparent data-[state=on]:bg-transparent', className)}
+            className={cn('relative hover:bg-transparent data-pressed:bg-transparent', className)}
         >
             <motion.button
                 data-slot='toggle-group-item'

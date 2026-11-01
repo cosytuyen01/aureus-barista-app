@@ -1,5 +1,3 @@
-"use client"
-
 import { memo } from "react"
 import { HeaderPanelButton } from "./header-panel-button"
 import { NOTIFICATION_COUNT, NotificationPanel } from "./notification-panel"

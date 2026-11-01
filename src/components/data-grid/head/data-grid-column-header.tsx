@@ -1,5 +1,3 @@
-"use client";
-
 import type {
   ColumnSort,
   Header,
@@ -105,7 +103,7 @@ export function DataGridColumnHeader<TData, TValue>({
   }, [column]);
 
   const onTriggerPointerDown = React.useCallback(
-    (event: React.PointerEvent<HTMLButtonElement>) => {
+    (event: Parameters<NonNullable<typeof onPointerDown>>[0]) => {
       onPointerDown?.(event);
       if (event.defaultPrevented) return;
 
@@ -122,7 +120,7 @@ export function DataGridColumnHeader<TData, TValue>({
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           className={cn(
-            "flex size-full items-center justify-between gap-2 p-2 text-sm hover:bg-accent/40 data-[state=open]:bg-accent/40 [&_svg]:size-4",
+            "flex size-full items-center justify-between gap-2 p-2 text-sm hover:bg-accent/40 data-popup-open:bg-accent/40 [&_svg]:size-4",
             isAnyColumnResizing && "pointer-events-none",
             className,
           )}

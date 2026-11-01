@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Cuộn vô hạn cho `DataTableContainer`.
  *

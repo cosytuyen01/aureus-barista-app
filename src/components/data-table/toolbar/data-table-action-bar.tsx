@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Thanh thao tác hàng loạt, hiện khi có dòng được chọn.
  *

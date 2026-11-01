@@ -1,5 +1,3 @@
-"use client"
-
 import {
   Card,
   CardContent,
@@ -11,19 +9,19 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { APP_LOGO } from "@/config/assets"
 import { siteConfig } from "@/config/site"
-import { useT } from "@/lib/i18n/context"
 import { cn } from "@/lib/utils"
-import { useTheme } from "next-themes"
-import Link from "next/link"
-import { type ReactNode, useEffect, useMemo, useState } from "react"
-import dynamic from "next/dynamic"
+import { useTheme } from "@/components/theme-provider"
+import { ClientOnly, Link } from "@tanstack/react-router"
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 
-const ResizeImage = dynamic(
-  () => import("@/components/data-display/resize-image"),
-  {
-    ssr: false,
-  }
-)
+const ResizeImage = lazy(() => import("@/components/data-display/resize-image"))
 
 interface FormCardProps {
   title: string
@@ -50,8 +48,6 @@ export default function FormCard({
   footer,
   children,
 }: FormCardProps) {
-  const { dict } = useT()
-  const content = dict.auth
   const { resolvedTheme } = useTheme()
 
   const defaultLogo = useMemo(() => {
@@ -75,13 +71,17 @@ export default function FormCard({
       <CardHeader className="space-y-1 px-5 text-center sm:px-6 md:px-8">
         {showLogo && (
           <Link
-            href="/"
+            to="/"
             className={cn("mx-auto hidden w-55 lg:block", logoClassName)}
           >
-            <ResizeImage
-              src={logo || defaultLogo}
-              alt={`${siteConfig.name} Logo`}
-            />
+            <ClientOnly>
+              <Suspense fallback={null}>
+                <ResizeImage
+                  src={logo || defaultLogo}
+                  alt={`${siteConfig.name} Logo`}
+                />
+              </Suspense>
+            </ClientOnly>
           </Link>
         )}
         {eyebrow && (

@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Danh sách người dùng — bản mobile, chế độ infinite. Tiêu đề + toolbar
  * (tìm kiếm, sắp xếp) đứng yên, chỉ `InfiniteScroller` cuộn và tự tải trang kế
@@ -27,7 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useT } from "@/lib/i18n"
 import { RoleBadge } from "@/components/data-display/role-badge"
 
 import { formatUserDate } from "../lib/user-format"
@@ -38,6 +35,7 @@ import type {
 } from "../schemas/users-filter-schema"
 import { useUsersContext } from "../stores/users-store"
 import type { User } from "../types/user"
+import { m, lookupMessage } from "@/lib/i18n/messages";
 
 interface UsersListMobileProps {
   items: User[]
@@ -83,8 +81,6 @@ export function UsersListMobile({
   onFiltersChange,
   onClearFilters,
 }: UsersListMobileProps) {
-  const { dict } = useT()
-  const d = dict.users
   const openModal = useUsersContext((s) => s.openModal)
 
   const handleKeywordChange = useCallback(
@@ -100,12 +96,12 @@ export function UsersListMobile({
   return (
     <MobilePageShell
       fillHeight
-      title={d.title}
+      title={m["users.title"]()}
       actions={
         <>
           <RefreshButton loading={isFetching} onClick={onRefetch} />
           <ButtonAdd disabled={isLoading} onClick={() => openModal("CREATE")}>
-            {d.actions.add}
+            {m["users.actions.add"]()}
           </ButtonAdd>
         </>
       }
@@ -115,7 +111,7 @@ export function UsersListMobile({
           <SearchInput
             value={keyword}
             onChange={handleKeywordChange}
-            placeholder={d.search.placeholder}
+            placeholder={m["users.search.placeholder"]()}
             className="w-auto min-w-0 flex-1"
           />
           <Select
@@ -124,14 +120,14 @@ export function UsersListMobile({
           >
             <SelectTrigger
               className="h-9 w-36 shrink-0"
-              aria-label={d.sort.label}
+              aria-label={m["users.sort.label"]()}
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {SORT_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
-                  {d.sort[opt.key]}
+                  {lookupMessage(`users.sort.${opt.key}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -147,9 +143,10 @@ export function UsersListMobile({
             isFetchingNextPage={isFetchingNextPage}
             isFetchNextPageError={isFetchNextPageError}
             onFetchMore={onFetchMore}
-            endLabel={d.loaded
-              .replace("{fetched}", String(items.length))
-              .replace("{total}", String(totalItem))}
+            endLabel={m["users.loaded"]({
+              fetched: String(items.length),
+              total: String(totalItem),
+            })}
             emptyState={
               onClearFilters ? (
                 <FilteredEmptyState
@@ -159,7 +156,7 @@ export function UsersListMobile({
               ) : (
                 <EmptyState
                   variant="list"
-                  title={d.empty.none}
+                  title={m["users.empty.none"]()}
                   surface="dashed"
                 />
               )
@@ -186,7 +183,7 @@ export function UsersListMobile({
                   meta={formatUserDate(user.CreatedAt)}
                   trailing={
                     <BadgeStatus status={user.IsActive ? "ACTIVE" : "INACTIVE"}>
-                      {user.IsActive ? d.status.active : d.status.inactive}
+                      {user.IsActive ? m["users.status.active"]() : m["users.status.inactive"]()}
                     </BadgeStatus>
                   }
                 />

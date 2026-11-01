@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Makes the table instance ambient.
  *

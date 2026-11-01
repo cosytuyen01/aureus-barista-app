@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Nội dung ô header: nút sắp xếp cạnh tiêu đề + dropdown ghim/ẩn (nếu có).
  *
@@ -152,7 +150,7 @@ export function DataTableHeadMenu<TData extends RowData>({
       {(canPin || canHide) && (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
-            className="absolute top-1/2 right-1 shrink-0 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent/60 focus:outline-none data-[state=open]:bg-accent/60 [&_svg]:size-3"
+            className="absolute top-1/2 right-1 shrink-0 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent/60 focus:outline-none data-popup-open:bg-accent/60 [&_svg]:size-3"
           >
             <ChevronDownIcon />
           </DropdownMenuTrigger>

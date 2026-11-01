@@ -1,10 +1,8 @@
-"use client"
-
 import { useMemo } from "react"
 
 import { creatableRoles } from "@/config/roles"
 import { useAuthSession } from "@/modules/auth"
-import { useT } from "@/lib/i18n"
+import { lookupMessage } from "@/lib/i18n/messages";
 
 export interface CreatableRoleOption {
   value: string
@@ -23,22 +21,20 @@ export interface UseCreatableRolesReturn {
  * Vai trò được phép tạo theo ma trận `creatableRoles` (theo `primaryRole`).
  * `value` là mã từ ma trận — BE so khớp chính xác `code`.
  *
- * Nhãn lấy từ `dict.roles.labels` nên không cần gọi API. Ma trận chỉ là hào quân
+ * Nhãn lấy từ message `roles.labels.*` nên không cần gọi API. Ma trận chỉ là hào quân
  * cho UX (ẩn lựa chọn vô nghĩa); backend vẫn là nơi thực thi quyền.
  */
 export function useCreatableRoles(): UseCreatableRolesReturn {
   const { session } = useAuthSession()
-  const { dict } = useT()
   const allowed = creatableRoles(session.primaryRole)
-  const labels = dict.roles.labels as Record<string, string | undefined>
 
   const options = useMemo<CreatableRoleOption[]>(
     () =>
       allowed.map((code) => ({
         value: code,
-        label: labels[code] ?? code,
+        label: lookupMessage(`roles.labels.${code}`) ?? code,
       })),
-    [allowed, labels]
+    [allowed]
   )
 
   return {

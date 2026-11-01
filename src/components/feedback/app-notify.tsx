@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * App notify family — toast trên nền sonner (`toast.custom`).
  *
@@ -7,7 +5,7 @@
  *                         lỗi thu gọn, copy, CTA, thanh đếm ngược. Dùng được ngoài toast.
  * AppNotifyProgressCard — biến thể tiến độ (upload/import) cập nhật theo id.
  * notify.*              — API imperative, gọi được ngoài React (hook, service).
- * configureAppNotify    — nạp label i18n một lần; call site không phải truyền dict.
+ * configureAppNotify    — nạp label i18n một lần; call site không phải truyền message.
  *
  * Màu tone đọc token `success` / `destructive` / `warning` / `info` của
  * globals.css — `*-foreground` ở dự án này là màu chữ trên nền nhạt nên chữ
@@ -42,8 +40,8 @@ import {
   resolveUserFacingApiMessage,
 } from "@/lib/api/format-api-error-message"
 import { ApiRequestError, type ApiErrorDetail } from "@/lib/api/handle-api"
-import { useT } from "@/lib/i18n/context"
 import { cn } from "@/lib/utils"
+import { m } from "@/lib/i18n/messages";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -959,27 +957,23 @@ export function notifyErrorFromException(
 // ─── Locale bridge ───────────────────────────────────────────────────────────
 
 /**
- * Nạp label từ dictionary vào config. Đặt trong `LocaleProvider` (providers.tsx).
+ * Nạp label từ message Paraglide vào config. Đặt trong `RootProviders`, dưới
+ * nhánh key theo locale để chạy lại khi đổi ngôn ngữ.
  *
  * Gọi ngay trong thân component chứ không qua `useEffect`: toast bắn trong lần
  * render đầu của cây con sẽ đọc label trước khi effect kịp chạy.
  */
 export function AppNotifyLocaleBridge() {
-  const { dict } = useT()
-  const common = dict?.common
-
-  if (common?.toastDismissSuccess) {
-    configureAppNotify({
-      labels: {
-        dismiss: common.toastDismissSuccess,
-        copy: common.toastCopyLabel,
-        copied: common.toastCopied,
-        errorDetails: common.toastErrorDetailLabel,
-        retry: common.errorRetry,
-        cancel: common.cancel,
-      },
-    })
-  }
+  configureAppNotify({
+    labels: {
+      dismiss: m["common.toastDismissSuccess"](),
+      copy: m["common.toastCopyLabel"](),
+      copied: m["common.toastCopied"](),
+      errorDetails: m["common.toastErrorDetailLabel"](),
+      retry: m["common.errorRetry"](),
+      cancel: m["common.cancel"](),
+    },
+  })
 
   return null
 }

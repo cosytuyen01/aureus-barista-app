@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Top toolbar — replaces the old `data-table-toolbar.tsx` /
  * `data-table-advanced-toolbar.tsx` pair.

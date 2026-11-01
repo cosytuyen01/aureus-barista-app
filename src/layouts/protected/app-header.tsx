@@ -1,5 +1,3 @@
-"use client"
-
 import { memo, useRef } from "react"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"

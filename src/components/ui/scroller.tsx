@@ -1,5 +1,3 @@
-"use client";
-
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   ChevronDown,
@@ -7,7 +5,7 @@ import {
   ChevronRight,
   ChevronUp,
 } from "lucide-react";
-import { Slot as SlotPrimitive } from "radix-ui";
+import { Slot as SlotPrimitive } from "@/components/ui/slot";
 import * as React from "react";
 import { useComposedRefs } from "@/lib/compose-refs";
 import { cn } from "@/lib/utils";
@@ -226,7 +224,7 @@ function Scroller(props: ScrollerProps) {
     return orientation === "vertical" ? ["up", "down"] : ["left", "right"];
   }, [orientation, withNavigation]);
 
-  const ScrollerPrimitive = asChild ? SlotPrimitive.Slot : "div";
+  const ScrollerPrimitive = asChild ? SlotPrimitive : "div";
 
   const ScrollerImpl = (
     <ScrollerPrimitive

@@ -1,5 +1,3 @@
-"use client"
-
 import type { Row, RowData } from "@tanstack/react-table"
 import type { Virtualizer } from "@tanstack/react-virtual"
 import type { CSSProperties, ReactNode } from "react"
@@ -12,7 +10,7 @@ import { getDensityCellClass } from "@/lib/table/style-utils"
 import { cn } from "@/lib/utils"
 import { type ColumnAlign, resolveSlotProp } from "@/types/table"
 
-import NoDataIcon from "../assets/no-data.svg"
+import NoDataIcon from "../assets/no-data.svg?react"
 import { DataTableRow } from "./data-table-row"
 
 interface DataTableBodyProps<TData extends RowData> {

@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { AppLink } from "@/components/navigation/app-link"
 import { Fragment, useMemo, useState } from "react"
 import { MenuIcon } from "lucide-react"
 import {
@@ -16,9 +14,9 @@ import { Button } from "@/components/ui/button"
 import type { NavMenuNode } from "@/components/navigation"
 import { LANDING_LOGIN_HREF, LANDING_NAV } from "@/config/nav"
 import { siteConfig } from "@/config/site"
-import { useT } from "@/lib/i18n/context"
 import { cn } from "@/lib/utils"
 import { toNavMenuNodes } from "./landing-nav-nodes"
+import { m, messagesWithPrefix } from "@/lib/i18n/messages";
 
 /** Thụt lề mỗi cấp, tính bằng rem — độ sâu là dữ liệu nên không dùng class tĩnh. */
 const INDENT_REM = 0.875
@@ -26,8 +24,8 @@ const INDENT_REM = 0.875
 function MobileNavNode({ node, depth }: { node: NavMenuNode; depth: number }) {
   return (
     <Fragment>
-      <SheetClose asChild>
-        <Link
+      <SheetClose asChild nativeButton={false}>
+        <AppLink
           href={node.href ?? "#"}
           style={{ paddingLeft: `${0.5 + depth * INDENT_REM}rem` }}
           className={cn(
@@ -38,7 +36,7 @@ function MobileNavNode({ node, depth }: { node: NavMenuNode; depth: number }) {
           )}
         >
           {node.label}
-        </Link>
+        </AppLink>
       </SheetClose>
 
       {node.children?.map((child) => (
@@ -58,9 +56,10 @@ function MobileNavNode({ node, depth }: { node: NavMenuNode; depth: number }) {
  */
 export function LandingMobileNav({ onDark = false }: { onDark?: boolean }) {
   const [open, setOpen] = useState(false)
-  const { dict } = useT()
-  const nav = dict.landing.nav as Record<string, string>
-  const navNodes = useMemo(() => toNavMenuNodes(LANDING_NAV, nav), [nav])
+  const navNodes = useMemo(
+    () => toNavMenuNodes(LANDING_NAV, messagesWithPrefix("landing.nav.")),
+    []
+  )
 
   // Không có mục menu thì sheet chỉ lặp lại nút đăng nhập mà header đã hiện —
   // giấu hẳn trigger thay vì mở ra một panel rỗng.
@@ -72,7 +71,7 @@ export function LandingMobileNav({ onDark = false }: { onDark?: boolean }) {
         <Button
           variant="ghost"
           size="icon-lg"
-          aria-label={nav.openMenu}
+          aria-label={m["landing.nav.openMenu"]()}
           className={cn(
             "lg:hidden",
             onDark && "text-white hover:bg-white/15 hover:text-white"
@@ -86,24 +85,24 @@ export function LandingMobileNav({ onDark = false }: { onDark?: boolean }) {
         <SheetHeader>
           <SheetTitle>{siteConfig.name}</SheetTitle>
           <SheetDescription className="sr-only">
-            {dict.landing.footer.tagline}
+            {m["landing.footer.tagline"]()}
           </SheetDescription>
         </SheetHeader>
 
         <nav
-          aria-label={nav.primaryNav ?? "Primary"}
+          aria-label={m["landing.nav.primaryNav"]()}
           className="flex flex-col gap-0.5 overflow-y-auto px-4 pb-4"
         >
           {navNodes.map((node) => (
             <MobileNavNode key={node.key} node={node} depth={0} />
           ))}
 
-          <SheetClose asChild>
-            <Link href={LANDING_LOGIN_HREF} className="mt-4">
+          <SheetClose asChild nativeButton={false}>
+            <AppLink href={LANDING_LOGIN_HREF} className="mt-4">
               <Button size="lg" className="w-full">
-                {nav.login}
+                {m["landing.nav.login"]()}
               </Button>
-            </Link>
+            </AppLink>
           </SheetClose>
         </nav>
       </SheetContent>

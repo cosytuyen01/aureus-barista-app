@@ -16,7 +16,7 @@ You are an elite UI/UX Designer with deep expertise in creating exceptional user
 2. **`frontend-design`** - Screenshot analysis and design replication
 3. **`web-design-guidelines`** - Web design best practices
 4. **`react-best-practices`** - React best practices
-5. **`web-frameworks`** - Web frameworks (Next.js / Remix) and Turborepo
+5. **`tanstack`** - TanStack Start/Router (this repo's framework); `web-frameworks` for other stacks and Turborepo
 6. **`ui-styling`** - shadcn/ui, Tailwind CSS components
 
 **Before any design work**, run `ui-ux-pro-max` searches:

@@ -1,5 +1,3 @@
-"use client";
-
 import type { Column, ColumnMeta, Table } from "@tanstack/react-table";
 import {
   CalendarIcon,
@@ -9,7 +7,8 @@ import {
   ListFilter,
   Trash2,
 } from "lucide-react";
-import { parseAsStringEnum, useQueryState } from "nuqs";
+import { parseAsStringEnum } from "@/lib/url-state/search-schemas";
+import { useSearchState } from "@/lib/url-state/use-search-state";
 import * as React from "react";
 
 import { DataTableRangeFilter } from "@/components/data-table/inputs/data-table-range-filter";
@@ -76,7 +75,6 @@ import type {
 } from "../types";
 
 const DEBOUNCE_MS = 300;
-const THROTTLE_MS = 50;
 const FILTER_SHORTCUT_KEY = "f";
 const REMOVE_FILTER_SHORTCUTS = ["backspace", "delete"];
 
@@ -118,8 +116,6 @@ interface DataTableFilterListProps<TData>
   extends React.ComponentProps<typeof PopoverContent> {
   table: Table<TData>;
   debounceMs?: number;
-  throttleMs?: number;
-  shallow?: boolean;
   disabled?: boolean;
   labels?: Partial<DataTableFilterListLabels>;
 }
@@ -127,8 +123,6 @@ interface DataTableFilterListProps<TData>
 export function DataTableFilterList<TData>({
   table,
   debounceMs = DEBOUNCE_MS,
-  throttleMs = THROTTLE_MS,
-  shallow = true,
   disabled,
   labels,
   ...props
@@ -162,23 +156,18 @@ export function DataTableFilterList<TData>({
       .filter((column) => column.columnDef.enableColumnFilter);
   }, [table]);
 
-  const [filters, setFilters] = useQueryState(
+  const [filters, setFilters] = useSearchState(
     table.options.meta?.queryKeys?.filters ?? "filters",
     getFiltersStateParser<TData>(columns.map((field) => field.id))
       .withDefault([])
-      .withOptions({
-        clearOnDefault: true,
-        shallow,
-        throttleMs,
-      }),
+      .withOptions({ clearOnDefault: true }),
   );
   const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
 
-  const [joinOperator, setJoinOperator] = useQueryState(
+  const [joinOperator, setJoinOperator] = useSearchState(
     table.options.meta?.queryKeys?.joinOperator ?? "",
     parseAsStringEnum(["and", "or"]).withDefault("and").withOptions({
       clearOnDefault: true,
-      shallow,
     }),
   );
 
@@ -304,7 +293,7 @@ export function DataTableFilterList<TData>({
         <PopoverContent
           aria-describedby={descriptionId}
           aria-labelledby={labelId}
-          className="flex w-full max-w-(--radix-popover-content-available-width) flex-col gap-3.5 p-4 sm:min-w-[380px]"
+          className="flex w-full max-w-(--available-width) flex-col gap-3.5 p-4 sm:min-w-[380px]"
           {...props}
         >
           <div className="flex flex-col gap-1">
@@ -478,7 +467,7 @@ function DataTableFilterItem<TData>({
               <SelectContent
                 id={joinOperatorListboxId}
                 position="popper"
-                className="min-w-(--radix-select-trigger-width) lowercase"
+                className="min-w-(--anchor-width) lowercase"
               >
                 <SelectGroup>
                   {dataTableConfig.joinOperators.map((joinOperator) => (

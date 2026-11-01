@@ -4,7 +4,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form"
-import { resolveErrorMessage, useT } from "@/lib/i18n"
+import { resolveErrorMessage } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Textarea } from "@/components/ui/textarea" // Hàng chính chủ Shadcn
 import {
@@ -41,7 +41,6 @@ const TextAreaApp = <TFieldValues extends FieldValues>({
   disabled = false,
   showResize = false,
 }: Props<TFieldValues>) => {
-  const { dict } = useT()
   return (
     <Controller
       name={name}
@@ -96,8 +95,7 @@ const TextAreaApp = <TFieldValues extends FieldValues>({
                       fieldState.error && {
                         ...fieldState.error,
                         message: resolveErrorMessage(
-                          fieldState.error.message,
-                          dict
+                          fieldState.error.message
                         ),
                       },
                     ]}

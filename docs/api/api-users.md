@@ -9,7 +9,7 @@ agent_or_skill: api-docs
 
 ## Introduction
 
-Quản lý người dùng của ứng dụng — danh sách user (phân trang server-side) và tạo user mới. Đây là contract mà module mẫu `src/modules/app/users/` đang gọi; mock bám đúng hình dạng dữ liệu này nên tắt `NEXT_PUBLIC_USE_MOCK` là đổi nguồn chứ không đổi hình dạng.
+Quản lý người dùng của ứng dụng — danh sách user (phân trang server-side) và tạo user mới. Đây là contract mà module mẫu `src/modules/app/users/` đang gọi; mock bám đúng hình dạng dữ liệu này nên tắt `VITE_USE_MOCK` là đổi nguồn chứ không đổi hình dạng.
 
 ## General Information
 

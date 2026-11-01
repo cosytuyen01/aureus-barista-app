@@ -1,5 +1,5 @@
 import { type ReactNode } from "react"
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 import { APP_LOGO } from "@/config/assets"
 import { siteConfig } from "@/config/site"
 
@@ -29,7 +29,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
 
         <div className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-center gap-5 px-5 py-10 max-lg:justify-start max-lg:pt-14 max-lg:pb-8 sm:px-10 sm:max-lg:pt-16 lg:justify-center lg:overflow-y-auto lg:p-8">
           <Link
-            href="/"
+            to="/"
             className="w-56 shrink-0 sm:w-64 lg:hidden"
             aria-label={siteConfig.name}
           >

@@ -1,6 +1,4 @@
-"use client";
-
-import { Slot as SlotPrimitive } from "radix-ui";
+import { Slot as SlotPrimitive } from "@/components/ui/slot";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -194,7 +192,7 @@ function ActionBar(props: ActionBarProps) {
 
   if (!portalContainer || !open) return null;
 
-  const RootPrimitive = asChild ? SlotPrimitive.Slot : "div";
+  const RootPrimitive = asChild ? SlotPrimitive : "div";
 
   return (
     <ActionBarContext.Provider value={contextValue}>
@@ -239,7 +237,7 @@ function ActionBar(props: ActionBarProps) {
 function ActionBarSelection(props: DivProps) {
   const { className, asChild, ...selectionProps } = props;
 
-  const SelectionPrimitive = asChild ? SlotPrimitive.Slot : "div";
+  const SelectionPrimitive = asChild ? SlotPrimitive : "div";
 
   return (
     <SelectionPrimitive
@@ -392,7 +390,7 @@ function ActionBarGroup(props: DivProps) {
     ],
   );
 
-  const GroupPrimitive = asChild ? SlotPrimitive.Slot : "div";
+  const GroupPrimitive = asChild ? SlotPrimitive : "div";
 
   return (
     <FocusContext.Provider value={focusContextValue}>
@@ -610,7 +608,7 @@ function ActionBarClose(props: ActionBarCloseProps) {
     [onOpenChange, onClick],
   );
 
-  const ClosePrimitive = asChild ? SlotPrimitive.Slot : "button";
+  const ClosePrimitive = asChild ? SlotPrimitive : "button";
 
   return (
     <ClosePrimitive
@@ -641,7 +639,7 @@ function ActionBarSeparator(props: ActionBarSeparatorProps) {
   const context = useActionBarContext(SEPARATOR_NAME);
   const orientation = orientationProp ?? context.orientation;
 
-  const SeparatorPrimitive = asChild ? SlotPrimitive.Slot : "div";
+  const SeparatorPrimitive = asChild ? SlotPrimitive : "div";
 
   return (
     <SeparatorPrimitive

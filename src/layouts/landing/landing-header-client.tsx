@@ -1,6 +1,4 @@
-"use client"
-
-import Link from "next/link"
+import { AppLink } from "@/components/navigation/app-link"
 import { usePathname } from "@/lib/navigation"
 import { useCallback, useMemo } from "react"
 import AppLogo from "@/layouts/protected/app-logo"
@@ -71,7 +69,7 @@ export function LandingHeaderClient({
         )}
 
         <div className="flex items-center gap-2">
-          <Link href={LANDING_LOGIN_HREF}>
+          <AppLink href={LANDING_LOGIN_HREF}>
             <ButtonApp
               isGradient
               variant={transparent ? "outline" : "default"}
@@ -83,7 +81,7 @@ export function LandingHeaderClient({
             >
               {nav.login}
             </ButtonApp>
-          </Link>
+          </AppLink>
           <LandingMobileNav onDark={transparent} />
         </div>
       </LandingContainer>

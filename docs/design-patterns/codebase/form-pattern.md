@@ -2,7 +2,7 @@
 
 > **Áp dụng một phần**
 > Ví dụ `investors` trỏ tới module đã bị xoá. Mẫu form đang chạy: `src/modules/app/users/components/user-create-form.tsx` (react-hook-form + zodResolver, form tự gọi mutation và tự đóng modal) + `user-create-sheet.tsx` (wrapper `FormSheet`).
-> Primitive hiện có: `InputApp`, `TextAreaApp`, `SectionStack`, `StatusSwitch`, `AppDialog`. `AdminSheet` **không tồn tại** — sheet primitive hiện nay là `FormSheet` (`src/components/feedback/form-sheet.tsx`); mục 10-11 mô tả hệ filter sheet của repo cũ (`AdminFilters`, các FormSelect variant) — template hiện lọc trên URL (nuqs) + `SearchInput`, xem module mẫu `users`.
+> Primitive hiện có: `InputApp`, `TextAreaApp`, `SectionStack`, `StatusSwitch`, `AppDialog`. `AdminSheet` **không tồn tại** — sheet primitive hiện nay là `FormSheet` (`src/components/feedback/form-sheet.tsx`); mục 10-11 mô tả hệ filter sheet của repo cũ (`AdminFilters`, các FormSelect variant) — template hiện lọc trên URL (`useSearchStates`) + `SearchInput`, xem module mẫu `users`.
 
 
 ## Mục lục
@@ -94,11 +94,11 @@ async function onSubmit(data: EntitySchema) {
       { id: editEntityData.id, payload: { ...data } },
       {
         onSuccess: () => {
-          notify.success({ title: d.toastUpdateSuccess });
+          notify.success({ title: m["<entity>.toastUpdateSuccess"]() });
           closeModal("EDIT");
         },
         onError: () => {
-          notify.error({ title: d.toastUpdateError });
+          notify.error({ title: m["<entity>.toastUpdateError"]() });
         },
       },
     );
@@ -107,11 +107,11 @@ async function onSubmit(data: EntitySchema) {
       { ...data },
       {
         onSuccess: () => {
-          notify.success({ title: d.toastCreateSuccess });
+          notify.success({ title: m["<entity>.toastCreateSuccess"]() });
           closeModal("CREATE");
         },
         onError: () => {
-          notify.error({ title: d.toastCreateError });
+          notify.error({ title: m["<entity>.toastCreateError"]() });
         },
       },
     );
@@ -155,8 +155,8 @@ Save button **không có `disabled`** — `isPending` từ mutation tự disable
   onClose={closeModal}
   isSaving={isSaving}
   formId={FORM_ID}
-  saveLabel={dict.common.save}
-  title={d.title}
+  saveLabel={m["common.save"]()}
+  title={m["<entity>.title"]()}
 >
   <EntityForm />
 </FormSheet>
@@ -183,7 +183,7 @@ Luôn ưu tiên dùng **specialized select component** có sẵn thay vì tự g
   control={form.control}
   render={({ field }) => (
     <Field>
-      <FieldLabel>{d.role}</FieldLabel>
+      <FieldLabel>{m["users.form.role"]()}</FieldLabel>
       <AppRadioGroup
         variant="card"
         value={field.value}
@@ -238,7 +238,7 @@ const { loadWards } = useEntityLookups();
   control={form.control}
   render={({ field }) => (
     <Field>
-      <FieldLabel>{d.provinceId}</FieldLabel>
+      <FieldLabel>{m["<entity>.provinceId"]()}</FieldLabel>
       <ParentSelect
         {...field}
         value={field.value ?? undefined}
@@ -260,7 +260,7 @@ const { loadWards } = useEntityLookups();
   control={form.control}
   render={({ field }) => (
     <Field>
-      <FieldLabel>{d.wardId}</FieldLabel>
+      <FieldLabel>{m["<entity>.wardId"]()}</FieldLabel>
       <ChildSelect
         {...field}
         value={field.value ?? undefined}
@@ -290,15 +290,15 @@ Dùng `AppDialog` cho form ít field — layout đơn giản:
 <AppDialog
   open={open}
   onOpenChange={(v) => { if (!v) handleClose(); }}
-  title={isEdit ? d.editSheetTitle : d.createSheetTitle}
+  title={isEdit ? m["<entity>.editSheetTitle"]() : m["<entity>.createSheetTitle"]()}
   size="md"
   footer={
     <>
       <ButtonApp type="button" variant="outline" onClick={handleClose}>
-        {dict.common.cancel}
+        {m["common.cancel"]()}
       </ButtonApp>
       <ButtonApp type="submit" form={FORM_ID} loading={isLoading}>
-        {dict.common.save}
+        {m["common.save"]()}
       </ButtonApp>
     </>
   }
@@ -316,7 +316,7 @@ Dùng `FormSheet` cho form nhiều field — cần Section layout:
 <FormSheet
   open={open}
   onClose={() => { if (!isSaving) closeModal(); }}
-  title={isEdit ? d.editSheetTitle : d.createSheetTitle}
+  title={isEdit ? m["<entity>.editSheetTitle"]() : m["<entity>.createSheetTitle"]()}
   isSaving={isSaving}
   formId={FORM_ID}
   variant="wide"
@@ -337,7 +337,7 @@ Save button **không có `disabled`** — `isPending` từ mutation tự disable
 
 // Dialog — tương tự
 <ButtonApp type="submit" form={FORM_ID} loading={isLoading}>
-  {dict.common.save}
+  {m["common.save"]()}
 </ButtonApp>
 ```
 
@@ -378,9 +378,6 @@ Sheet **không nhận props** — đọc tất cả từ store context. Mount/un
 ```typescript
 // components/user-create-sheet.tsx — mẫu chạy của module users
 const UserCreateSheetBase = ({ onCreated }: UserCreateSheetProps) => {
-  const { dict } = useT();
-  const d = dict.users.form;
-
   const modals = useUsersContext((s) => s.modals);
   const closeModal = useUsersContext((s) => s.closeModal);
   const { isCreating } = usePendingUser();
@@ -393,9 +390,9 @@ const UserCreateSheetBase = ({ onCreated }: UserCreateSheetProps) => {
       onClose={closeModal}
       isSaving={isCreating}
       formId={USER_CREATE_FORM_ID}
-      saveLabel={dict.common.save}
-      title={d.title}
-      description={d.description}
+      saveLabel={m["common.save"]()}
+      title={m["users.form.title"]()}
+      description={m["users.form.description"]()}
       variant="wide"
     >
       <UserCreateForm onCreated={onCreated} />
@@ -446,8 +443,6 @@ interface Props {
 
 const <Entity>FilterForm = ({ defaultValues = {} }: Props) => {
   const { formId, setOpen, onApply } = useAdminFiltersContext();
-  const { dict } = useT();
-  const d = dict.<entity>;
 
   const form = useForm<<Entity>FilterSchema>({
     resolver: zodResolver(<entity>FilterSchema) as any,
@@ -468,17 +463,17 @@ const <Entity>FilterForm = ({ defaultValues = {} }: Props) => {
         <OrganizationInternalFormSelect
           name="organizationId"
           control={control as never}
-          label={d.organizationId}
+          label={m["<entity>.organizationId"]()}
         />
         <EmployeeStatusFormSelect
           name="staffStatusId"
           control={control as never}
-          label={d.status}
+          label={m["<entity>.status"]()}
         />
         <DepartmentsFormSelect
           name="departmentId"
           control={control as never}
-          label={d.departmentId}
+          label={m["<entity>.departmentId"]()}
         />
         <SelectActiveFormSelect
           name="isActive"
@@ -590,7 +585,7 @@ Khi filter quá đơn giản (1 filter duy nhất, vd: chỉ `isActive`), không
 - Không cần form validation
 - Không cần defaultValues → user đổi trực tiếp trên toolbar
 
-Hiện trạng: variant này theo repo cũ; template hiện filter trên URL qua nuqs (mẫu `users-filter-schema.ts` + `users-list-screen.tsx`). Khi thêm filter mới > 2 fields → cân nhắc giữ trên URL thay vì sheet.
+Hiện trạng: variant này theo repo cũ; template hiện filter trên URL qua `useSearchStates` (mẫu `users-filter-schema.ts` + `users-list-screen.tsx`). Khi thêm filter mới > 2 fields → cân nhắc giữ trên URL thay vì sheet.
 
 ---
 
@@ -612,8 +607,8 @@ return (
     // ← Quan trọng: FormSheet tự chặn đóng (bấm ngoài, Esc, nút) khi isSaving
     isSaving={isCreating}
     formId={USER_CREATE_FORM_ID}
-    saveLabel={dict.common.save}
-    title={d.title}
+    saveLabel={m["common.save"]()}
+    title={m["<entity>.title"]()}
   >
     <UserCreateForm />
   </FormSheet>

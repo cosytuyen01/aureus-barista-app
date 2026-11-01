@@ -1,5 +1,3 @@
-"use client"
-
 import { Spinner } from "@/components/ui/spinner"
 import { APP_LOGO } from "@/config/assets"
 import { siteConfig } from "@/config/site"

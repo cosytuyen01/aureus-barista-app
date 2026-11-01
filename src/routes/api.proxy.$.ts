@@ -1,0 +1,73 @@
+import { createFileRoute } from "@tanstack/react-router"
+
+import {
+  applyBackendAuth,
+  fetchUpstream,
+  filterForwardHeaders,
+  isBinaryContentType,
+  resolveTargetUrl,
+  SKIP_HEADERS,
+} from "@/lib/api/backend-client.server"
+
+/**
+ * Generic proxy for modules not yet on server functions:
+ * `/api/proxy/<path>` → `API_PROXY_TARGET/<path>` (`/dev/*` → `<api root>/dev/*`),
+ * with the caller's Bearer token taken from the httpOnly cookie.
+ */
+async function proxyRequest(request: Request, splat: string | undefined): Promise<Response> {
+  const segments = (splat ?? "").split("/").filter(Boolean)
+  const targetUrl = resolveTargetUrl(segments, new URL(request.url).search)
+
+  const headers = filterForwardHeaders(request.headers)
+  applyBackendAuth(headers, segments)
+
+  let body: BodyInit | undefined
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    body = (request.headers.get("content-type") ?? "").includes("multipart/form-data")
+      ? await request.arrayBuffer()
+      : await request.text()
+  }
+
+  let upstream: Response
+  try {
+    upstream = await fetchUpstream(targetUrl, request.method, headers, body)
+  } catch (err) {
+    console.error("[api/proxy] Failed to reach backend:", targetUrl, err)
+    return Response.json(
+      {
+        success: false,
+        errors: [{ code: "NETWORK_ERROR", message: "Không thể kết nối đến server" }],
+      },
+      { status: 502 }
+    )
+  }
+
+  const responseHeaders = new Headers()
+  upstream.headers.forEach((value, key) => {
+    if (!SKIP_HEADERS.has(key.toLowerCase())) responseHeaders.set(key, value)
+  })
+
+  const status = upstream.status
+  // Response rejects a body for 204/205/304.
+  if (status === 204 || status === 205 || status === 304) {
+    responseHeaders.delete("content-length")
+    return new Response(null, { status, headers: responseHeaders })
+  }
+
+  const payload = isBinaryContentType(upstream.headers.get("content-type") ?? "")
+    ? await upstream.arrayBuffer()
+    : await upstream.text()
+  return new Response(payload, { status, headers: responseHeaders })
+}
+
+export const Route = createFileRoute("/api/proxy/$")({
+  server: {
+    handlers: {
+      GET: ({ request, params }) => proxyRequest(request, params._splat),
+      POST: ({ request, params }) => proxyRequest(request, params._splat),
+      PUT: ({ request, params }) => proxyRequest(request, params._splat),
+      PATCH: ({ request, params }) => proxyRequest(request, params._splat),
+      DELETE: ({ request, params }) => proxyRequest(request, params._splat),
+    },
+  },
+})

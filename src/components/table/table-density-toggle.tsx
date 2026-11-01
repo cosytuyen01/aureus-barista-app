@@ -1,5 +1,3 @@
-"use client";
-
 import type { RowData } from "@tanstack/react-table";
 import { Rows2, Rows3, Rows4 } from "lucide-react";
 

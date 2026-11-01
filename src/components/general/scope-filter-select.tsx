@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Bộ lọc phạm vi trên thanh thao tác — "Tất cả" cho tới khi người dùng chọn.
  *

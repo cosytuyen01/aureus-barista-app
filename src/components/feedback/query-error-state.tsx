@@ -1,5 +1,3 @@
-"use client"
-
 import { Fragment, useCallback, useState } from "react"
 import { Check, Copy, RotateCw } from "lucide-react"
 
@@ -8,9 +6,9 @@ import { MobilePageShell } from "@/components/layout/mobile-page-shell"
 import { Button } from "@/components/ui/button"
 import { APP_SHOW_ERROR_DETAILS } from "@/config/env"
 import { ApiRequestError, type ApiErrorKind } from "@/lib/api/handle-api"
-import { useT } from "@/lib/i18n/context"
 import { useRetryFailedQueries } from "@/lib/query/use-retry-failed-queries"
 import { cn } from "@/lib/utils"
+import { m } from "@/lib/i18n/messages";
 
 /** Thử lại không đổi được kết quả — ẩn nút thay vì hứa hão. */
 const NON_RETRYABLE_KINDS: ReadonlySet<ApiErrorKind> = new Set([
@@ -49,9 +47,7 @@ export function QueryErrorState({
   description,
   className,
 }: QueryErrorStateProps) {
-  const { dict } = useT()
   const apiError = ApiRequestError.fromUnknown(error)
-  const copy = dict.errors.kinds[apiError.kind]
   const { retry: retryFailedQueries, isRetrying } = useRetryFailedQueries()
 
   const pending = !onRetry && isRetrying
@@ -63,14 +59,14 @@ export function QueryErrorState({
     <div role="alert" className={className}>
       <EmptyState
         variant="error"
-        title={title ?? copy.title}
-        description={description ?? copy.description}
+        title={title ?? m[`errors.kinds.${apiError.kind}.title` as const]()}
+        description={description ?? m[`errors.kinds.${apiError.kind}.description` as const]()}
         action={
           <div className="flex flex-col items-center gap-5">
             {canRetry && (
               <Button variant="outline" size="lg" disabled={pending} onClick={handleRetry}>
                 <RotateCw className={cn(pending && "animate-spin")} />
-                {pending ? dict.errors.retrying : dict.errors.retry}
+                {pending ? m["errors.retrying"]() : m["errors.retry"]()}
               </Button>
             )}
             {showDetails ? (
@@ -109,13 +105,12 @@ export function ScreenQueryError({ title, description, className, ...state }: Sc
 }
 
 function ErrorReference({ traceId }: { traceId: string }) {
-  const { dict } = useT()
 
   return (
     <div className="flex max-w-sm flex-col items-center gap-1.5 text-xs leading-5 text-muted-foreground">
-      <p>{dict.errors.referenceHint}</p>
+      <p>{m["errors.referenceHint"]()}</p>
       <div className="flex items-center gap-1.5">
-        <span>{dict.errors.reference}:</span>
+        <span>{m["errors.reference"]()}:</span>
         <code className="break-all rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
           {traceId}
         </code>
@@ -126,7 +121,6 @@ function ErrorReference({ traceId }: { traceId: string }) {
 }
 
 function ErrorTechnicalDetails({ error }: { error: ApiRequestError }) {
-  const { dict } = useT()
   const stack = (error.cause instanceof Error ? error.cause : error).stack
   const rows: Array<[label: string, value: string | number | undefined]> = [
     ["kind", error.kind],
@@ -146,7 +140,7 @@ function ErrorTechnicalDetails({ error }: { error: ApiRequestError }) {
     <div className="w-[min(36rem,85vw)] rounded-md border border-dashed bg-muted/40 text-left">
       <div className="flex items-center justify-between gap-3 py-1.5 pr-1.5 pl-3">
         <span className="text-xs font-medium text-muted-foreground">
-          {dict.errors.technicalDetails}
+          {m["errors.technicalDetails"]()}
         </span>
         <CopyButton text={report} />
       </div>
@@ -170,7 +164,6 @@ function ErrorTechnicalDetails({ error }: { error: ApiRequestError }) {
 }
 
 function CopyButton({ text }: { text: string }) {
-  const { dict } = useT()
   const [copied, setCopied] = useState(false)
 
   const handleCopy = useCallback(async () => {
@@ -183,7 +176,7 @@ function CopyButton({ text }: { text: string }) {
     }
   }, [text])
 
-  const label = copied ? dict.errors.copied : dict.errors.copy
+  const label = copied ? m["errors.copied"]() : m["errors.copy"]()
 
   return (
     <Button variant="ghost" size="icon-xs" onClick={handleCopy} aria-label={label} title={label}>

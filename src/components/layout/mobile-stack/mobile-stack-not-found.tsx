@@ -1,5 +1,3 @@
-"use client"
-
 import { EmptyState } from "@/components/data-display"
 import { Button } from "@/components/ui/button"
 

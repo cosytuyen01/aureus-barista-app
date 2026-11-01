@@ -1,13 +1,17 @@
-"use client";
+import { ClientOnly } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 
-import dynamic from "next/dynamic";
-
-const Agentation = dynamic(
-  () => import("agentation").then((mod) => mod.Agentation),
-  { ssr: false },
+const Agentation = lazy(() =>
+  import("agentation").then((mod) => ({ default: mod.Agentation })),
 );
 
 export function AgentationDev() {
   if (process.env.NODE_ENV !== "development") return null;
-  return <Agentation />;
+  return (
+    <ClientOnly>
+      <Suspense fallback={null}>
+        <Agentation />
+      </Suspense>
+    </ClientOnly>
+  );
 }

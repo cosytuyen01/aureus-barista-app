@@ -1,5 +1,3 @@
-"use client"
-
 import { memo, useState } from "react"
 import type { VariantProps } from "class-variance-authority"
 import { AppTooltip } from "@/components/data-display"

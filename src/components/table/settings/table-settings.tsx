@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Toolbar entry point for the settings sheet — trigger plus sheet, so a screen
  * mounts one component.

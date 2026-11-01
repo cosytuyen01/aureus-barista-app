@@ -1,7 +1,5 @@
-"use client"
-
 /**
- * Cấp đang xem của một màn mobile đào sâu, giữ trên URL qua nuqs — F5 không mất
+ * Cấp đang xem của một màn mobile đào sâu, giữ trên URL (`useSearchStates`) — F5 không mất
  * chỗ, Back phần cứng lùi đúng một cấp, gửi link được. Khai báo cấp bằng
  * `defineMobileStack` (`src/lib/url-state/mobile-stack.ts`) ở cấp module:
  *
@@ -18,7 +16,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo } from "react"
-import { useQueryStates } from "nuqs"
+import { useSearchStates } from "@/lib/url-state/use-search-state"
 
 import { useRouter } from "@/lib/navigation"
 import {
@@ -54,13 +52,13 @@ export function useMobileStack<K extends StackKey>(
   def: MobileStackDef<K>
 ): MobileStack<K> {
   const router = useRouter()
-  const [values, setValues] = useQueryStates(def.parsers, { history: "push" })
+  const [values, setValues] = useSearchStates(def.parsers, { history: "push" })
   const read = values as Record<K, string | null>
-  // nuqs suy kiểu patch qua `Values<…>` — với `K` generic TS không tự rút gọn được.
+  // Kiểu patch suy qua map parser — với `K` generic TS không tự rút gọn được.
   const write = setValues as unknown as (
     patch: Partial<Record<K, string | null>>,
     options: { history: StackHistory }
-  ) => Promise<URLSearchParams>
+  ) => Promise<void>
 
   const path = useMemo(() => {
     const out: MobileStackLevel<K>[] = []
@@ -70,7 +68,7 @@ export function useMobileStack<K extends StackKey>(
       out.push({ key, id })
     }
     return out
-    // `read` đổi identity mỗi khi nuqs trả object mới — đúng lúc cần tính lại.
+    // `read` đổi identity mỗi khi URL đổi — đúng lúc cần tính lại.
   }, [def.levels, read])
 
   const depth = path.length
@@ -84,9 +82,8 @@ export function useMobileStack<K extends StackKey>(
   )
 
   // Đổi cấp → trả vị trí cuộn của khung đó (filter không nằm trong `path` nên
-  // đổi filter không chạy lại). Khung tính từ state nuqs chứ không từ
-  // `window.location`: nuqs ghi URL sau một nhịp throttle, lúc layout effect
-  // chạy URL có thể chưa đổi.
+  // đổi filter không chạy lại). Khung tính từ state đã parse chứ không từ
+  // `window.location`, để không phụ thuộc lúc trình duyệt cập nhật URL.
   useLayoutEffect(() => {
     const patch = clearFrom(0) as Partial<Record<K, string | null>>
     for (const level of path) patch[level.key] = level.id

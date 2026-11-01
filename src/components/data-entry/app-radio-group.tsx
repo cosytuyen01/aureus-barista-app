@@ -1,5 +1,3 @@
-"use client"
-
 import { useId, type ReactNode } from "react"
 import type { IconSvgElement } from "@hugeicons/react"
 import { HelpCircleIcon } from "@hugeicons/core-free-icons"
@@ -22,8 +20,8 @@ import {
   FieldTitle,
 } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { m } from "@/lib/i18n/messages";
 
 /**
  * Nhóm lựa chọn một-trong-nhiều dùng chung (phương thức, hình thức
@@ -127,14 +125,12 @@ interface OptionIds {
 }
 
 function OptionHint({ hint }: { hint: ReactNode }) {
-  const copy = useT().dict.common.radioGroup
-
   return (
     <AppTooltip text={hint} side="right">
       <span
         role="img"
         tabIndex={0}
-        aria-label={copy.hintLabel}
+        aria-label={m["common.radioGroup.hintLabel"]()}
         className="inline-flex shrink-0 rounded-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         <AppHugeIcon icon={HelpCircleIcon} size={14} strokeWidth={2} />
@@ -216,7 +212,6 @@ export function AppRadioGroup<V extends string = string>({
   "aria-label": ariaLabel,
 }: AppRadioGroupProps<V>) {
   const baseId = useId()
-  const copy = useT().dict.common.radioGroup
   const labelId = `${baseId}-label`
   const descriptionId = `${baseId}-description`
   const errorId = `${baseId}-error`
@@ -369,7 +364,7 @@ export function AppRadioGroup<V extends string = string>({
 
   const group =
     options.length === 0 ? (
-      <p className="py-2 text-xs text-muted-foreground">{emptyText ?? copy.empty}</p>
+      <p className="py-2 text-xs text-muted-foreground">{emptyText ?? m["common.radioGroup.empty"]()}</p>
     ) : (
       <RadioGroup
         value={value === undefined ? undefined : (value ?? "")}

@@ -1,5 +1,3 @@
-'use client';
-
 /**
  * Nội dung panel thông báo — dùng chung cho popover ở header (desktop) và sheet
  * đáy ở bottom nav (mobile), để khi có nguồn dữ liệu thật chỉ phải sửa một chỗ.

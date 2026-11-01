@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * localStorage persistence for table preferences.
  *

@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Một hàng dữ liệu, tách riêng và bọc `React.memo`.
  *

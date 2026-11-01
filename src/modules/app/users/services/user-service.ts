@@ -1,7 +1,8 @@
-import axiosClient from "@/lib/api/axios"
-import { ApiRequestError } from "@/lib/api/handle-api"
-import { assertPagedEnvelope, rawApi } from "@/lib/api/raw-api"
+import { toApiRequestError } from "@/lib/api/handle-api"
+import { assertPagedEnvelope } from "@/lib/api/raw-api"
+import { callServerFn } from "@/lib/api/server-fn-call"
 
+import { createUserFn, listUsersFn } from "../server/user-functions"
 import type {
   User,
   UserCreatePayload,
@@ -10,49 +11,31 @@ import type {
 } from "../types/user"
 import type { IUserService } from "../types/user-service"
 
-const BASE = "/users"
-const AUTH_USERS = "/auth/users"
-
 /** Khoá i18n — UI hiện qua `resolveErrorMessage`. */
 const ERRORS = {
   LIST: "users.error.list",
   CREATE: "users.error.create",
 } as const
 
-function buildListParams(
-  params: UserListParams
-): Record<string, string | number> {
-  const query: Record<string, string | number> = {
-    pageNumber: Math.max(1, params.pageNumber),
-    pageSize: Math.min(100, Math.max(1, params.pageSize)),
-  }
-  if (params.keyword) query["keyword"] = params.keyword
-  if (params.sortBy) {
-    query["sortBy"] = params.sortBy
-    query["sortOrder"] = params.sortOrder ?? "desc"
-  }
-  return query
-}
-
+/** API adapter: server functions call the backend with the session cookie. */
 export const userService: IUserService = {
   async getList(params: UserListParams): Promise<UserListRawResponse> {
-    const resp = await axiosClient
-      .get(BASE, { params: buildListParams(params) })
-      .catch((e) => {
-        throw ApiRequestError.fromUnknown(e).withMessage(ERRORS.LIST)
-      })
+    const resp = await callServerFn(
+      () => listUsersFn({ data: params }),
+      "GET /users"
+    ).catch((e) => {
+      throw toApiRequestError(e).withMessage(ERRORS.LIST)
+    })
     return assertPagedEnvelope<User>(resp, ERRORS.LIST)
   },
 
   async create(payload: UserCreatePayload): Promise<{ userId: string }> {
-    return rawApi<{ userId: string }>(
-      axiosClient.post(AUTH_USERS, {
-        username: payload.username,
-        password: payload.password,
-        fullName: payload.fullName,
-        roles: [payload.role],
-      }),
-      ERRORS.CREATE
-    )
+    return callServerFn(
+      () => createUserFn({ data: payload }),
+      "POST /auth/users"
+    ).catch((e) => {
+      const apiError = toApiRequestError(e)
+      throw apiError.message ? apiError : apiError.withMessage(ERRORS.CREATE)
+    })
   },
 }

@@ -1,6 +1,7 @@
-import { parseAsStringLiteral } from "nuqs"
-
-import { paginationParsers } from "@/lib/url-state/nuqs-parsers"
+import {
+  paginationParsers,
+  parseAsStringLiteral,
+} from "@/lib/url-state/search-schemas"
 
 import {
   USER_SORT_FIELDS,
@@ -12,7 +13,7 @@ export { USER_SORT_FIELDS }
 export type { UserSortField, UserSortOrder }
 
 /**
- * Bộ lọc màn Người dùng trên URL (nuqs) — dùng `paginationParsers()` chung,
+ * Bộ lọc màn Người dùng trên URL — dùng `paginationParsers()` chung,
  * chỉ siết `sortBy` về đúng 3 field BE sort được (mặc định `CreatedAt`) để giá
  * trị lạ trên URL không lọt vào query.
  */

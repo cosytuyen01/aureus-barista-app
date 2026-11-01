@@ -12,7 +12,7 @@ Tool/skill activation, token budget, code quality standards. **Activate only whe
 |------------|----------|---------------|------|
 | Component/page UI | `ui-builder` | `ui-styling` (shadcn), `frontend-design` (mockup) | `project-organization`, `bootstrap` |
 | State/data logic | `ui-builder` | `react-best-practices` (perf), `docs-seeker` (external API) | `chrome-devtools`, `ui-styling` |
-| Layout/navigation | `ui-builder` | `web-frameworks` (Next.js routing) | `project-organization` |
+| Layout/navigation | `ui-builder` | `tanstack` (Start/Router routing) | `project-organization` |
 | Bug fix | *(none)* | `chrome-devtools` (UI bug), `docs-seeker` (lib issue) | All others |
 | Hotfix/trivial | *(none)* | — | All |
 
@@ -186,9 +186,9 @@ Follow **ADR-001** (`docs/adr-001-state-boundary.md`):
 
 ## i18n
 
-- User-facing strings through dictionary in `@/lib/i18n` (VI/EN under `src/lib/i18n/dictionaries/`). No hardcoded Vietnamese/English when key exists for same concept.
-- Locale state driven by `LocaleProvider` + `NEXT_LOCALE` cookie. `LanguageSwitcher` = canonical UI affordance.
-- Add new copy: update both `vi` and `en` dictionaries in same change.
+- User-facing strings through `@/lib/i18n` messages (`m["key"]()`; VI/EN in `messages/{vi,en}.json`). No hardcoded Vietnamese/English when key exists for same concept.
+- Locale state driven by Paraglide (`PARAGLIDE_LOCALE` cookie, `useLocale`/`switchLocale`). `LanguageSwitcher` = canonical UI affordance.
+- Add new copy: update both `messages/vi.json` and `messages/en.json` in same change.
 
 ## Pre-commit/Push
 

@@ -1,5 +1,3 @@
-"use client"
-
 import type { ComponentProps } from "react"
 import { AppContentShell } from "@/components/layout/app-content-shell"
 import { PageBackground } from "@/components/layout/page-background"

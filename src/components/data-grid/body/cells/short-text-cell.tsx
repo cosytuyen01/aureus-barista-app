@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { DataGridCellWrapper } from "@/components/data-grid/body/data-grid-cell-wrapper";
 import { cn } from "@/lib/utils";

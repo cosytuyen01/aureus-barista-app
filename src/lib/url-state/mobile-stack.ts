@@ -1,4 +1,4 @@
-import { createParser } from "nuqs"
+import { createSearchParser } from "./search-schemas"
 
 import { rememberScroll } from "./scroll-memory"
 
@@ -26,7 +26,7 @@ export type StackValues = Partial<Record<StackKey, string | null>>
 /** GUID của BE và mã mock (`TO-01`); chặn `/`, `..`, chuỗi quá dài trước khi id đi vào path API. */
 const ENTITY_ID = /^[A-Za-z0-9_-]{1,64}$/
 
-export const parseAsEntityId = createParser({
+export const parseAsEntityId = createSearchParser<string>({
   parse: (raw: string) => (ENTITY_ID.test(raw) ? raw : null),
   serialize: (id: string) => id,
 })
@@ -46,8 +46,8 @@ export type MobileStackDef<K extends StackKey> = ReturnType<
 >
 
 /**
- * URL chuẩn hoá — so được dù nuqs ghi param theo thứ tự khác, và dù link viết
- * `/users?…` trong khi trình duyệt hiện `/users/?…` (`trailingSlash` của Next).
+ * URL chuẩn hoá — so được dù param được ghi theo thứ tự khác, và dù link viết
+ * `/users?…` trong khi trình duyệt hiện `/users/?…` (URL trang có `/` cuối).
  */
 function frameOf(pathname: string, params: URLSearchParams): string {
   const path = pathname.replace(/\/+$/, "") || "/"

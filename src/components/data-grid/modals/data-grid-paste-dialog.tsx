@@ -1,5 +1,3 @@
-"use client";
-
 import type { TableMeta } from "@tanstack/react-table";
 import * as React from "react";
 import { Button } from "@/components/ui/button";

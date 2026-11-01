@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Tay kéo resize cột.
  *

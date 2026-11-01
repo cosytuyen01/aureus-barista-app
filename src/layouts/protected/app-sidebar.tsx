@@ -1,6 +1,3 @@
-"use client"
-
-import Link from "next/link"
 import {
   Sidebar,
   SidebarContent,
@@ -16,11 +13,11 @@ import {
 } from "@/components/ui/sidebar"
 import { AppHugeIcon } from "@/components/general"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { useT } from "@/lib/i18n/context"
 import type { NavSection } from "@/config/nav"
 import { siteConfig } from "@/config/site"
 import AppLogo from "./app-logo"
 import { NavItemRecursive } from "./nav-item-recursive"
+import { lookupMessage } from "@/lib/i18n/messages";
 
 interface AppSidebarProps {
   navSections: NavSection[]
@@ -33,9 +30,6 @@ interface AppSidebarProps {
 const AppSidebar = ({ navSections }: AppSidebarProps) => {
   const { open, toggleSidebar } = useSidebar()
   const isMobile = useIsMobile()
-  const { dict } = useT()
-  const sections = dict.navSections as Record<string, string>
-
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -57,7 +51,7 @@ const AppSidebar = ({ navSections }: AppSidebarProps) => {
           <SidebarGroup key={section.key} className="py-2">
             {section.labelKey && (
               <SidebarGroupLabel className="pl-0 text-sm">
-                {sections[section.labelKey] ?? section.labelKey}
+                {lookupMessage(`navSections.${section.labelKey}`) ?? section.labelKey}
               </SidebarGroupLabel>
             )}
             <SidebarGroupContent>
@@ -78,13 +72,14 @@ const AppSidebar = ({ navSections }: AppSidebarProps) => {
       <SidebarFooter className="border-t px-4 py-2.5 group-data-[collapsible=icon]:hidden">
         <span className="text-xs leading-4 text-muted-foreground">
           Copyright ©{" "}
-          <Link
+          <a
             href={siteConfig.copyright.url}
+            rel="noopener noreferrer"
             title={siteConfig.copyright.name}
             className="text-primary hover:underline"
           >
             {siteConfig.copyright.name}
-          </Link>
+          </a>
         </span>
       </SidebarFooter>
     </Sidebar>

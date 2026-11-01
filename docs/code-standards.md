@@ -1,7 +1,7 @@
 ---
 report_type: generic-doc
 status: current
-last_updated: 2026-10-22
+last_updated: 2026-11-01
 ---
 
 # Code Standards
@@ -28,12 +28,22 @@ Lưu ý `src/context/` không tồn tại — Context thật nằm ở i18n + au
   `screens/`, `hooks/`, `services/`, `stores/`, `mocks/`, `schemas/`, `types/`,
   `lib/` (tham khảo module mẫu `src/modules/app/users/`).
 - **`services/index.ts` là điểm chọn mock/API duy nhất của module** — chọn theo
-  `APP_USE_MOCK` (`@/config/env`). Riêng auth đổi mock ở route BFF qua
-  `APP_AUTH_USE_MOCK`. Caller chỉ phụ thuộc interface `IXxxService` ở `types/`.
+  `APP_USE_MOCK` (`@/config/env`). Riêng auth đổi mock trong server function
+  (`src/modules/auth/server/auth-functions.ts`) qua `APP_AUTH_USE_MOCK`.
+- Code chạy phía server: `createServerFn` trong `server/` của module (input
+  kiểm bằng zod, mỗi handler tự kiểm phiên) và file `*.server.ts` cho helper
+  server-only — import protection của TanStack Start chặn client import chúng. Caller chỉ phụ thuộc interface `IXxxService` ở `types/`.
 - **Không tạo parallel "v2"/"enhanced"** — update file hiện tại.
 - **Không tạo parallel button/card/input/table systems** — dùng `src/components/ui`
-  (shadcn base-nova) + wrappers trong thư mục category tương ứng (`data-display/`,
-  `data-entry/`, `feedback/`, `layout/`, `general/`).
+  (shadcn base-mira trên Base UI) + wrappers trong thư mục category tương ứng
+  (`data-display/`, `data-entry/`, `feedback/`, `layout/`, `general/`).
+- Wrapper `ui/` giữ API kiểu Radix để call site không đổi: `asChild` (→ prop
+  `render` của Base UI qua `asChildProps` trong `ui/slot.tsx`), `onOpenChange(open)`
+  một tham số, `onSelect`/`onEscapeKeyDown`/`onOpenAutoFocus` (`ui/overlay-events.tsx`),
+  `delayDuration`. Màn hình không import `@base-ui/react` trực tiếp. `asChild` lên
+  phần tử không phải `<button>` (vd link) cần thêm `nativeButton={false}`.
+- Trạng thái trong class Tailwind dùng thuộc tính của Base UI (`data-open`,
+  `data-checked`, `data-pressed`, `data-popup-open`), không phải `data-state`.
 - Bảng danh sách admin dùng `DataTable` (`src/components/data-table/`) + hooks
   `src/hooks/table/` + tokens `src/lib/configs/admin-grid-tokens.ts`; không đưa
   vào hệ bảng thứ hai.
@@ -56,24 +66,28 @@ Lưu ý `src/context/` không tồn tại — Context thật nằm ở i18n + au
   Không tự vẽ UI lỗi riêng, không hiện `error.message` thô cho người dùng.
 - Thiếu quyền: `ScreenForbidden` (`src/components/feedback/screen-forbidden.tsx`).
 - Chi tiết kỹ thuật của lỗi (status, endpoint, stack) chỉ hiện khi
-  `APP_SHOW_ERROR_DETAILS` (theo `NEXT_PUBLIC_APP_ENV`, mặc định ẩn ở production).
+  `APP_SHOW_ERROR_DETAILS` (theo `VITE_APP_ENV`, mặc định ẩn ở production).
   Xem mẫu mọi loại lỗi ở Dev Portal `/ui-kit/error-states`.
 - QueryClient (`src/lib/query/query-client.ts`): chỉ retry `server`/`network`,
   tối đa 2 lần; 4xx không retry. `QueryCache`/`MutationCache.onError` gọi
   `reportError` (`src/lib/monitoring/report-error.ts`) — điểm duy nhất để cắm
   monitoring sau này; không tự log lỗi query trong component.
 - Refetch nền hỏng khi cache còn dữ liệu → báo nhẹ (toast chung ở
-  `src/app/providers.tsx`), không chặn màn.
-- Bug render trong App Portal → `src/app/app/error.tsx` (giữ shell); root layout
-  sập → `src/app/global-error.tsx`.
+  `src/providers/root-providers.tsx`), không chặn màn.
+- Bug render trong App Portal → `errorComponent` của `src/routes/_app.tsx` (giữ
+  shell); route khác → `defaultErrorComponent` trong `src/router.tsx`.
+- Lỗi từ server function: `toApiRequestError` (`src/lib/api/handle-api.ts`) đổi
+  về `ApiRequestError` cùng `kind` như đường axios; gọi qua `callServerFn`
+  (`src/lib/api/server-fn-call.ts`) để 401 tự refresh rồi thử lại.
 
 ## i18n
 
-- User-facing strings **phải** qua `@/lib/i18n` (`useT`/`getDictionary`); locale
-  theo `LocaleProvider` + cookie `NEXT_LOCALE`; switcher chuẩn là
+- User-facing strings **phải** qua `@/lib/i18n`: `m["key"]()` (key tĩnh, có
+  kiểm kiểu) hoặc `lookupMessage(key)` (key ghép lúc chạy). Locale theo cookie
+  `PARAGLIDE_LOCALE` (`useLocale`/`switchLocale`); switcher chuẩn là
   `LanguageSwitcher` (`src/lib/i18n/language-switcher.tsx`).
-- Thêm copy mới: cập nhật cả `vi` và `en` dictionary trong cùng change. Kiểm
-  parity: `node src/lib/i18n/verify-dictionary-parity.mjs`.
+- Thêm copy mới: cập nhật cả `messages/vi.json` và `messages/en.json` trong
+  cùng change; `pnpm test` chạy parity test.
 
 ## Components
 
@@ -119,14 +133,17 @@ Lưu ý `src/context/` không tồn tại — Context thật nằm ở i18n + au
 
 ### ESLint
 
-- Flat config `eslint.config.mjs`: `eslint-config-next/core-web-vitals` +
-  `eslint-config-next/typescript`.
+- Flat config `eslint.config.mjs`: `typescript-eslint`, `eslint-plugin-react`,
+  `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y` — liệt kê rule tường
+  minh, đúng bộ rule và mức độ của preset `eslint-config-next` cũ trừ các rule
+  `@next/next/*` (chỉ dành cho Next) và `import/no-anonymous-default-export`.
 - `@typescript-eslint/no-explicit-any: warn`, `react/no-unescaped-entities: warn`.
 - Override có chủ đích cho `data-table`/`data-grid`/`table` + `src/hooks/{table,data-grid}`
   (port nguyên trạng từ tablecn, không có eslint upstream): tắt một số rule
   `react-hooks/*` và `@typescript-eslint/no-empty-object-type`. Không mở rộng
   danh sách tắt.
-- Global ignores: `.next/**`, `out/**`, `build/**`, `next-env.d.ts`, `.claude/**`.
+- Global ignores: `src/routeTree.gen.ts` (sinh tự động), `.output/**`,
+  `.tanstack/**`, `.nitro/**`, `.claude/**`.
 
 ### Prettier
 
@@ -135,10 +152,12 @@ Lưu ý `src/context/` không tồn tại — Context thật nằm ở i18n + au
 
 ## Pre-commit / Pre-push
 
-- `pnpm lint` + `pnpm typecheck` trước commit.
+- `pnpm lint` + `pnpm typecheck` + `pnpm test` trước commit; `pnpm test:e2e`
+  trước push khi đổi route, auth hay head.
 - Conventional Commits; message mô tả thay đổi, không reference AI.
 - **Không commit `.env`, secret, key**; không commit artifact sinh ra
-  (`.next`, `tsconfig.tsbuildinfo`).
+  (`.output`, `.tanstack`, `.nitro`, `tsconfig.tsbuildinfo`). `src/routeTree.gen.ts`
+  thì commit (router cần nó để typecheck).
 
 ## UI standards (anti-AI-look)
 
@@ -163,5 +182,5 @@ Ngăn giao diện "AI-generated look". Chi tiết đầy đủ:
 | --- | --- |
 | Build/typecheck fail vì TS error | `pnpm typecheck` xem lỗi; `catch (error)` phải cast |
 | Lint warn `react-hooks` ở thư mục table | Override có chủ đích (port tablecn) — không fix |
-| Dictionary parity fail | `node src/lib/i18n/verify-dictionary-parity.mjs` |
+| Messages parity fail | `pnpm test src/lib/i18n/messages-parity.test.ts` |
 | Thiếu chuỗi UI sau khi thêm key | Kiểm tra đã thêm cả `vi` và `en` trong cùng change |

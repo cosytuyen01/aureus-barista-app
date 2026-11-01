@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Kẹp URL `pageNumber` về trang cuối khi trang hiện tại trống dù còn dữ liệu ở
  * trang khác — xảy ra khi vừa xoá/điều chỉnh bản ghi ở trang cuối và danh sách
@@ -8,7 +6,7 @@
  *
  * Hợp đồng:
  *  - Chỉ ghi URL khi tải xong, còn dữ liệu, đang ở trang > 1.
- *  - Caller truyền setter đã lo merge filter khác (vd nuqs `setFilters`).
+ *  - Caller truyền setter đã lo merge filter khác (vd `setFilters` của `useSearchStates`).
  */
 
 import { useEffect } from "react"

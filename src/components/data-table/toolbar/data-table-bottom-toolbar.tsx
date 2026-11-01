@@ -1,5 +1,3 @@
-"use client";
-
 import type { RowData } from "@tanstack/react-table";
 
 import { DataTableInfiniteStatus } from "@/components/data-table/toolbar/data-table-infinite-status";

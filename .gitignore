@@ -13,8 +13,8 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# build output
+/.output/
 /out/
 dist/
 bin/
@@ -48,7 +48,6 @@ yarn.lock
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # flutter
 .dart_tool
@@ -109,3 +108,10 @@ plans/*
 # Playwright output
 /test-results/
 /playwright-report/
+
+# Paraglide compiled messages (generated from messages/*.json)
+/src/paraglide/
+
+# TanStack Start / Vite / Nitro output
+/.tanstack/
+/.nitro/

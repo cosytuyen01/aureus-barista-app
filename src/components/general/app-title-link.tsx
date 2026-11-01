@@ -15,9 +15,6 @@ import AppTitle, { type TitleProps } from "./app-title"
  * ngoài, `aria-label`/`title`… gắn vào button. Button kế thừa `overflow`,
  * `text-overflow`, `white-space` của thẻ ngoài nên `truncate` ở `className` vẫn
  * cắt chữ có dấu "…".
- *
- * Không dùng `AppTitle asChild`: nhánh đó lấy `Slot` từ `radix-ui` (namespace,
- * không phải component) nên render lỗi.
  */
 
 const VARIANT_CLASS = {

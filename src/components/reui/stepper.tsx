@@ -1,5 +1,3 @@
-"use client"
-
 import type { HTMLAttributes, ReactElement } from "react"
 import {
   Children,
@@ -13,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { Slot } from "radix-ui"
+import { Slot } from "@/components/ui/slot"
 
 import { cn } from "cn"
 

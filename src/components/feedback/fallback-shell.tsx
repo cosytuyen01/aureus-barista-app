@@ -1,7 +1,5 @@
-"use client";
-
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/navigation/app-link";
 import { useRouter } from "@/lib/navigation";
 
 import { ErrorGenericIllustration } from "@/components/illustrations/error-generic";
@@ -9,7 +7,7 @@ import { NotFoundIllustration } from "@/components/illustrations/not-found";
 import { ServerErrorIllustration } from "@/components/illustrations/server-error";
 import { APP_LOGO } from "@/config/assets";
 import { siteConfig } from "@/config/site";
-import { useT } from "@/lib/i18n/context";
+import { m } from "@/lib/i18n/messages";
 
 type FallbackVariant = "not-found" | "error" | "critical";
 
@@ -156,8 +154,6 @@ export function FallbackShell({
   primaryAction: primaryActionProp,
   secondaryAction: secondaryActionProp,
 }: FallbackShellProps) {
-  const { dict } = useT();
-  const c = dict.common;
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -173,34 +169,34 @@ export function FallbackShell({
   const title =
     titleProp ??
     (variant === "not-found"
-      ? c.notFoundTitle
+      ? m["common.notFoundTitle"]()
       : variant === "error"
-        ? c.errorTitle
+        ? m["common.errorTitle"]()
         : variant === "critical"
-          ? c.criticalErrorTitle
+          ? m["common.criticalErrorTitle"]()
           : cfg.title);
   const description =
     descriptionProp ??
     (variant === "not-found"
-      ? c.notFoundDescription
+      ? m["common.notFoundDescription"]()
       : variant === "error"
-        ? c.errorDescription
+        ? m["common.errorDescription"]()
         : variant === "critical"
-          ? c.criticalErrorDescription
+          ? m["common.criticalErrorDescription"]()
           : cfg.description);
   const secondary = secondaryActionProp
     ? { label: secondaryActionProp.label, href: secondaryActionProp.href }
     : variant === "not-found"
-      ? { label: c.notFoundDashboard, href: cfg.secondaryHref }
+      ? { label: m["common.notFoundDashboard"](), href: cfg.secondaryHref }
       : variant === "error"
-        ? { label: c.notFoundLogin, href: cfg.secondaryHref }
+        ? { label: m["common.notFoundLogin"](), href: cfg.secondaryHref }
         : { label: cfg.secondaryLabel, href: cfg.secondaryHref };
   const primaryLabel =
     primaryActionProp?.label ??
     (variant === "not-found"
-      ? c.back
+      ? m["common.back"]()
       : variant === "error" || variant === "critical"
-        ? c.errorRetry
+        ? m["common.errorRetry"]()
         : cfg.primaryLabel);
 
   const handleBack = useCallback(() => {
@@ -303,13 +299,13 @@ export function FallbackShell({
             {primaryLabel}
           </button>
 
-          <Link
+          <AppLink
             href={secondary.href}
             className="inline-flex h-12 items-center justify-center rounded-lg border-2 border-border bg-card px-8 text-base font-medium text-foreground shadow-sm transition-all duration-300 hover:scale-105 hover:bg-muted active:scale-95"
           >
             <SvgIcon d={cfg.secondaryIcon} className="w-5 h-5 mr-2" />
             {secondary.label}
-          </Link>
+          </AppLink>
         </div>
 
         <div
@@ -317,14 +313,14 @@ export function FallbackShell({
             }`}
         >
           <p className="text-sm text-muted-foreground">
-            <Link
+            <a
               href={siteConfig.copyright.url}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className={`${cfg.contactColor} hover:underline`}
             >
               {siteConfig.copyright.name}
-            </Link>
+            </a>
           </p>
         </div>
       </div>

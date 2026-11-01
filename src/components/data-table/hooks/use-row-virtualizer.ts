@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Row virtualizer cho `DataTableBody` — parity `heavyGrid` của useAdminTable.
  *

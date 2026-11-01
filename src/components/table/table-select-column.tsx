@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Cột chọn dòng, dùng chung cho mọi renderer bảng.
  *
@@ -114,7 +112,7 @@ function TableSelectCheckbox({
           aria-label={rowAriaLabel}
           className={cn(
             "relative border-muted-foreground/60 transition-[shadow,border,opacity] hover:border-primary/60",
-            "opacity-0 group-hover:opacity-100 data-[state=checked]:opacity-100",
+            "opacity-0 group-hover:opacity-100 data-checked:opacity-100",
             className,
           )}
           checked={checked}

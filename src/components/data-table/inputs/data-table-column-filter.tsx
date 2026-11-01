@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Renders the filter control a column asks for via `meta.variant`.
  *

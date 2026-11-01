@@ -4,25 +4,16 @@
  * Template chạy được không cần backend: `APP_USE_MOCK` mặc định bật. Mock bám
  * đúng contract trong `docs/api/api-auth.md` và `docs/api/api-users.md`, nên tắt
  * cờ này là đổi nguồn dữ liệu chứ không đổi hình dạng dữ liệu.
+ *
+ * Browser-safe values only; server-only variables live in `env.server.ts`.
  */
 
-export const APP_API_TARGET = (process.env.API_PROXY_TARGET ?? "").replace(
-  /\/$/,
-  ""
-)
-
-export const APP_DEV_SECRET = (
-  process.env.DEV_SECRET ??
-  process.env.NEXT_PUBLIC_DEV_SECRET ??
-  ""
-).trim()
-
 export const APP_AUTH_USE_MOCK =
-  (process.env.NEXT_PUBLIC_USE_MOCK_AUTH ?? "true").trim() !== "false"
+  (import.meta.env.VITE_USE_MOCK_AUTH ?? "true").trim() !== "false"
 
 export type AppEnv = "development" | "staging" | "production"
 
-const RAW_APP_ENV = process.env.NEXT_PUBLIC_APP_ENV?.trim()
+const RAW_APP_ENV = import.meta.env.VITE_APP_ENV?.trim()
 
 /**
  * Môi trường triển khai — KHÁC `NODE_ENV`: build staging cũng chạy `next build`
@@ -48,4 +39,9 @@ export const APP_SHOW_ERROR_DETAILS = APP_ENV !== "production"
  * mock/API ở barrel `services/index.ts`.
  */
 export const APP_USE_MOCK =
-  (process.env.NEXT_PUBLIC_USE_MOCK ?? "true").trim() !== "false"
+  (import.meta.env.VITE_USE_MOCK ?? "true").trim() !== "false"
+
+/** Base path of the generic data proxy that axios calls go through. */
+export const APP_API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? "/api/proxy"
+).trim()

@@ -4,6 +4,7 @@ import {
   redirectToLogin,
 } from "@/modules/auth/services/auth-session-refresh"
 import { clearSession } from "@/modules/auth/lib/auth-token"
+import { APP_API_BASE_URL } from "@/config/env"
 import { ApiRequestError } from "@/lib/api/handle-api"
 
 // ============================================================================
@@ -31,17 +32,11 @@ axiosClient.interceptors.request.use((config) => {
   // 1. Tự động chèn /api/proxy. Nếu URL người dùng truyền vào chưa có prefix "/api/"
   // (ví dụ: '/zones/tree') thì hệ thống tự động chèn proxy vào trước
   if (config.url && !config.url.startsWith("/api/")) {
-    const proxyBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/proxy"
-    config.url = `${proxyBase}${config.url.startsWith("/") ? "" : "/"}${config.url}`
+    config.url = `${APP_API_BASE_URL}${config.url.startsWith("/") ? "" : "/"}${config.url}`
   }
 
-  // 2. TỰ ĐỘNG chèn Header dev nếu URL chứa path '/dev/'
-  if (config.url?.includes("/dev/")) {
-    const secret = process.env.NEXT_PUBLIC_DEV_SECRET?.trim()
-    if (secret) {
-      config.headers["X-Dev-Secret"] = secret
-    }
-  }
+  // `/dev/*` needs `X-Dev-Secret`; the proxy route adds it on the server, so
+  // the secret never reaches the browser.
   return config
 })
 
@@ -51,19 +46,13 @@ axiosClient.interceptors.response.use(
     const originalRequest = error.config
     const status = error.response?.status
 
-    // Chặn vòng lặp vô hạn nếu chính API refresh-token bị lỗi
-    if (originalRequest.url?.includes("/api/auth/refresh")) {
-      clearSession()
-      redirectToLogin()
-      return Promise.reject(error)
-    }
-
     if (status === 401 && !originalRequest._retry) {
       // Đánh dấu request này đã được retry
       originalRequest._retry = true
 
-      // refreshAccessToken đã được implement pattern `refreshInFlight` (promise caching)
-      // nên nếu nhiều API gọi đồng thời, nó chỉ gọi fetch('/api/auth/refresh') 1 lần.
+      // Refresh is a server function (`refreshFn`), never an axios request, so
+      // this interceptor cannot loop on it. `refreshInFlight` collapses
+      // concurrent 401s into one refresh call.
       const refreshed = await refreshAccessToken()
 
       if (!refreshed) {

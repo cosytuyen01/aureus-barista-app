@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * command-app.tsx
  *

@@ -1,4 +1,4 @@
-import { createParser } from "nuqs/server";
+import { createSearchParser } from "@/lib/url-state/search-schemas";
 import { z } from "zod";
 
 import { dataTableConfig } from "../config";
@@ -22,7 +22,7 @@ export const getSortingStateParser = <TData>(
       : new Set(columnIds)
     : null;
 
-  return createParser({
+  return createSearchParser({
     parse: (value) => {
       try {
         const parsed = JSON.parse(value);
@@ -77,7 +77,7 @@ export const getFiltersStateParser = <TData>(
       : new Set(columnIds)
     : null;
 
-  return createParser({
+  return createSearchParser({
     parse: (value) => {
       try {
         const parsed = JSON.parse(value);

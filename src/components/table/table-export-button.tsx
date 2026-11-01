@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Nút xuất Excel đứng riêng trên toolbar.
  *

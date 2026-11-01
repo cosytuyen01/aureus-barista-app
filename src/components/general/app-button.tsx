@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * App button family.
  *
@@ -28,7 +26,7 @@ import {
   Send,
   type LucideIcon,
 } from "lucide-react"
-import { useT } from "@/lib/i18n"
+import { m } from "@/lib/i18n/messages";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -61,7 +59,7 @@ export interface ButtonAppProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   confirmDescription?: React.ReactNode
   /** Nhãn nút confirm. Mặc định "Xác nhận". */
   confirmLabel?: string
-  /** Nhãn nút huỷ. Mặc định dict.common.cancel / "Huỷ bỏ". */
+  /** Nhãn nút huỷ. Mặc định `m["common.cancel"]()`. */
   cancelLabel?: string
   asChild?: boolean
   /** Văn bản loading trong dialog. Mặc định "Đang xử lý...". */
@@ -165,7 +163,6 @@ export function ButtonApp({
   confirmLoadingText,
   ...props
 }: ButtonAppProps & ButtonVariantProps) {
-  const { dict } = useT()
   const isIconSize = size?.includes("icon")
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [confirmPending, setConfirmPending] = useState(false)
@@ -245,7 +242,7 @@ export function ButtonApp({
           title={confirmTitle ?? "Xác nhận thao tác?"}
           description={confirmDescription}
           confirmLabel={confirmLabel ?? "Xác nhận"}
-          cancelLabel={cancelLabel ?? dict.common.cancel ?? "Huỷ bỏ"}
+          cancelLabel={cancelLabel ?? m["common.cancel"]() ?? "Huỷ bỏ"}
           isLoading={confirmPending}
           loadingText={confirmLoadingText ?? loadingText}
           onConfirm={runConfirm}
@@ -295,11 +292,10 @@ export const ButtonAddRow = ({
 export const ButtonCancel = ({
   ...props
 }: ButtonAppProps & ButtonVariantProps) => {
-  const { dict } = useT()
 
   return (
     <ButtonApp type="button" variant="outline" {...props}>
-      {dict.common.cancel ?? "Huỷ bỏ"}
+      {m["common.cancel"]()}
     </ButtonApp>
   )
 }

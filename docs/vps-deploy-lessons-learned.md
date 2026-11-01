@@ -1,6 +1,8 @@
 # Kiến thức Deploy VPS — Ghi chú tổng hợp (dễ hiểu)
 
 > Doc này giải thích **tại sao** các lỗi xảy ra trong quá trình setup VPS + SSL, không phải hướng dẫn thao tác (xem [`deployment-vps-ubuntu.md`](deployment-vps-ubuntu.md) cho runbook). Mục đích: hiểu bản chất để tự debug được lần sau, không cần hỏi lại.
+>
+> App đã chuyển từ Next.js sang TanStack Start (2026-11-01). Mục 2–4 ghi lại sự cố **thời Next.js** — giữ làm lịch sử, không còn xảy ra với `.output/server/index.mjs`. Mục 5 đã cập nhật cho `VITE_*`.
 
 ---
 
@@ -52,14 +54,16 @@ Node cài qua `nvm` nằm ở `~/.nvm/versions/node/vXX/bin/` — chỗ này ch�
 
 ---
 
-## 5. `NEXT_PUBLIC_*` vs biến môi trường thường — khác nhau chỗ nào?
+## 5. `VITE_*` vs biến môi trường thường — khác nhau chỗ nào?
 
 | Loại biến | Khi nào được đọc | Đổi giá trị cần làm gì |
 |---|---|---|
-| `NEXT_PUBLIC_*` | **Lúc build** — giá trị bị "đóng cứng" (bake) vào file JS gửi cho trình duyệt | Phải `pnpm build` lại — chỉ restart/reload **không đủ**, code cũ vẫn chạy |
-| Biến thường (`JWT_SECRET`, `PORT`, ...) | **Lúc chạy** (runtime), server đọc mỗi khi cần | Chỉ cần restart/reload process, không cần build lại |
+| `VITE_*` (trước đây `NEXT_PUBLIC_*`) | **Lúc build** — giá trị bị "đóng cứng" (bake) vào file JS gửi cho trình duyệt | Phải `pnpm build` lại — chỉ restart/reload **không đủ**, code cũ vẫn chạy |
+| Biến thường (`JWT_SECRET`, `API_PROXY_TARGET`, `PORT`, ...) | **Lúc chạy** (runtime), server đọc từ môi trường của process | Chỉ cần restart/reload process, không cần build lại |
 
-**Bài học:** Trước khi hỏi "sao đổi `.env` không thấy tác dụng", tự hỏi: biến đó có tiền tố `NEXT_PUBLIC_` không?
+Khác thời Next.js: Node server của Nitro **không tự đọc file `.env`**. Biến thường phải vào môi trường process — PM2 `node_args: "--env-file=.env"` hoặc khai trong `env` của ecosystem.
+
+**Bài học:** Trước khi hỏi "sao đổi `.env` không thấy tác dụng", tự hỏi: biến đó có tiền tố `VITE_` không (phải build lại), và process có thật sự nạp file `.env` không (phải `--env-file`)?
 
 ---
 

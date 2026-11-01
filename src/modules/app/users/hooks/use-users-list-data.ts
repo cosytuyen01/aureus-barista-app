@@ -1,5 +1,3 @@
-"use client"
-
 import {
   useListDataAdapter,
   type ListData,

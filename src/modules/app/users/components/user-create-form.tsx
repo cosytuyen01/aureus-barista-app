@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -12,7 +10,7 @@ import {
 import { InputApp } from "@/components/data-entry"
 import { FieldError } from "@/components/ui/field"
 import { ROLES } from "@/config/roles"
-import { resolveErrorMessage, useT } from "@/lib/i18n"
+import { resolveErrorMessage } from "@/lib/i18n"
 
 import {
   userCreateSchema,
@@ -22,6 +20,7 @@ import { useCreateUser } from "../hooks/use-users-query"
 import { useCreatableRoles } from "../hooks/use-creatable-roles"
 import { useUsersContext } from "../stores/users-store"
 import type { CreatedUser } from "../types/user"
+import { m, lookupMessage } from "@/lib/i18n/messages";
 
 export const USER_CREATE_FORM_ID = "user-create-form"
 
@@ -43,9 +42,6 @@ interface UserCreateFormProps {
 }
 
 export function UserCreateForm({ onCreated }: UserCreateFormProps) {
-  const { dict } = useT()
-  const d = dict.users.form
-
   const closeModal = useUsersContext((s) => s.closeModal)
   const createUser = useCreateUser()
   const {
@@ -72,9 +68,8 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
   // Schema trả MÃ lỗi (`username`, `usernameFormat`…) làm `message` — tra sang
   // câu i18n đúng loại lỗi thay vì mỗi field một câu cố định.
   const fieldError = (name: keyof UserCreateFormValues) => {
-    const key = form.formState.errors[name]?.message as
-      keyof typeof d.errors | undefined
-    return key ? <FieldError>{d.errors[key]}</FieldError> : null
+    const key = form.formState.errors[name]?.message
+    return key ? <FieldError>{lookupMessage(`users.form.errors.${key}`)}</FieldError> : null
   }
 
   const control = form.control
@@ -88,7 +83,7 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
         password: values.password,
         role: values.role,
       })
-      notify.success({ title: d.created })
+      notify.success({ title: m["users.form.created"]() })
       closeModal()
       onCreated?.({ userId, fullName, role: values.role })
     } catch {
@@ -105,8 +100,8 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
       <InputApp
         name="fullName"
         control={control}
-        label={d.fullName}
-        placeholder={d.placeholders.fullName}
+        label={m["users.form.fullName"]()}
+        placeholder={m["users.form.placeholders.fullName"]()}
         icon="UserIcon"
         autoComplete="off"
         required
@@ -118,8 +113,8 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
           <InputApp
             name="username"
             control={control}
-            label={d.username}
-            placeholder={d.placeholders.username}
+            label={m["users.form.username"]()}
+            placeholder={m["users.form.placeholders.username"]()}
             icon="UserAccountIcon"
             autoComplete="off"
             required
@@ -131,8 +126,8 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
             name="password"
             control={control}
             type="password"
-            label={d.password}
-            placeholder={d.placeholders.password}
+            label={m["users.form.password"]()}
+            placeholder={m["users.form.placeholders.password"]()}
             icon="LockPasswordIcon"
             autoComplete="new-password"
             required
@@ -143,17 +138,17 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
 
       {!canCreate ? (
         <p className="rounded-md border border-dashed bg-muted/30 p-3 text-sm text-muted-foreground">
-          {d.noRoleAvailable}
+          {m["users.form.noRoleAvailable"]()}
         </p>
       ) : rolesError ? (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-          <p>{d.rolesLoadError}</p>
+          <p>{m["users.form.rolesLoadError"]()}</p>
           <button
             type="button"
             onClick={() => refetch()}
             className="mt-1 text-xs underline-offset-4 hover:underline"
           >
-            {dict.common.errorRetry}
+            {m["common.errorRetry"]()}
           </button>
         </div>
       ) : (
@@ -170,8 +165,8 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
                 label: o.label,
                 tone: ROLE_TONE[o.value],
               }))}
-              aria-label={d.role}
-              error={fieldState.error ? d.errors.role : undefined}
+              aria-label={m["users.form.role"]()}
+              error={fieldState.error ? m["users.form.errors.role"]() : undefined}
               disabled={rolesLoading || options.length === 0}
             />
           )}
@@ -181,7 +176,7 @@ export function UserCreateForm({ onCreated }: UserCreateFormProps) {
       {createUser.error && (
         <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
           <p>
-            {resolveErrorMessage((createUser.error as Error).message, dict)}
+            {resolveErrorMessage((createUser.error as Error).message)}
           </p>
           {(createUser.error as { traceId?: string })?.traceId && (
             <p className="mt-1 font-mono text-xs opacity-70">

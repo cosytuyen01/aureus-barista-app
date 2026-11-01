@@ -57,12 +57,12 @@
  * cuộn vô hạn, xuất CSV, schema filter nâng cao). Đã xác nhận qua grep: không
  * file nào trong nhóm này được data-grid hay bất kỳ chỗ nào khác import.
  *
- * ─── Đồng bộ URL (nuqs + zod) ───────────────────────────────────────────────
+ * ─── Đồng bộ URL (router search + zod) ──────────────────────────────────────
  *
  * `useDataTable`, `getFiltersStateParser`, `getSortingStateParser`,
  * `DataTableFilterList`, `DataTableFilterMenu` KHÔNG export ở đây — xem
- * `./url-state.ts`. Barrel này cố tình không chạm `nuqs`/`zod` để consumer chỉ
- * cần bảng state cục bộ không bị buộc cài/cấu hình `nuqs`.
+ * `./url-state.ts`. Barrel này cố tình không chạm URL state/`zod` để consumer
+ * chỉ cần bảng state cục bộ không kéo theo router.
  */
 
 // ─── Localization ────────────────────────────────────────────────────────────

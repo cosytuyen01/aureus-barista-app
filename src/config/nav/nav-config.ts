@@ -85,7 +85,7 @@ export function collectNavPaths(sections: readonly NavSection[]): string[] {
 // ─── Trạng thái active ───────────────────────────────────────────────────────
 
 export function isNavLinkActive(link: NavLink, pathname: string): boolean {
-  // `trailingSlash: true` (next.config) → pathname có thể là `/users/`.
+  // Pages live at slashed URLs, so the pathname may be `/users/`.
   if (link.pathMatch === 'exact') return pathname.replace(/(.)\/+$/, '$1') === link.path;
   return pathname === link.path || pathname.startsWith(`${link.path}/`);
 }

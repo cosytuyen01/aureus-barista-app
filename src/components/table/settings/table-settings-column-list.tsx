@@ -1,5 +1,3 @@
-"use client";
-
 import { Pin, RotateCcw } from "lucide-react";
 import * as React from "react";
 

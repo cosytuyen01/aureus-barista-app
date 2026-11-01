@@ -1,5 +1,3 @@
-"use client"
-
 import { useMemo } from "react"
 import type { SortingState, Updater } from "@tanstack/react-table"
 

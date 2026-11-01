@@ -43,44 +43,9 @@ export function isSafeRedirectPath(path: string): boolean {
   return true;
 }
 
-export function getPortSuffix(host: string): string {
-  const colon = host.lastIndexOf(':');
-  if (colon === -1) return '';
-  const port = host.slice(colon + 1);
-  return /^\d+$/.test(port) ? host.slice(colon) : '';
-}
-
-export function getRootDomain(host: string): string {
-  if (host.includes('localhost')) return 'localhost';
-  const hostWithoutPort = host.split(':')[0] ?? host;
-  const parts = hostWithoutPort.split('.');
-  return parts.slice(-2).join('.');
-}
-
-/**
- * Hosts where portal routing uses path rewrite on one origin (no app./dev. hop).
- * Includes Vercel preview URLs and custom apex domains.
- */
-export function isSingleOriginHost(host: string): boolean {
-  const hostWithoutPort = (host.split(':')[0] ?? host).toLowerCase();
-  if (
-    hostWithoutPort.endsWith('.vercel.app') ||
-    hostWithoutPort.endsWith('.vercel.sh')
-  ) {
-    return true;
-  }
-  // Apex / custom single-domain deploys — cookies must stay on the same host.
-  return !hostWithoutPort.startsWith('app.') && !hostWithoutPort.startsWith('dev.');
-}
-
-export function getPortalFromHost(host: string): Portal {
-  const hostWithoutPort = host.split(':')[0] ?? host;
-  return hostWithoutPort.startsWith('dev.') ? 'dev' : 'app';
-}
-
 export function resolveTargetPortal(
   roles: readonly string[],
-  preferredPortal: Portal
+  preferredPortal: Portal = 'app',
 ): Portal | null {
   if (hasPortalAccess(roles, preferredPortal)) return preferredPortal;
   if (hasPortalAccess(roles, 'app')) return 'app';
@@ -92,44 +57,19 @@ export function getDefaultPathForPortal(portal: Portal): string {
   return portal === 'dev' ? '/monitoring' : '/dashboard';
 }
 
-export function buildPortalOrigin(
-  portal: Portal,
-  rootDomain: string,
-  protocol: string,
-  portSuffix: string,
-  sourceHost?: string,
-): string {
-  if (sourceHost && isSingleOriginHost(sourceHost)) {
-    const hostWithoutPort = sourceHost.split(':')[0] ?? sourceHost;
-    return `${protocol}//${hostWithoutPort}${getPortSuffix(sourceHost)}`;
-  }
-  const subdomain = portal === 'dev' ? 'dev' : 'app';
-  return `${protocol}//${subdomain}.${rootDomain}${portSuffix}`;
-}
-
-/** Full URL for an already-authenticated user leaving `/auth/login`. */
-export function buildAuthenticatedLoginRedirectUrl(options: {
+/**
+ * Where a signed-in user opening `/auth/login` goes: the sanitised `redirect`
+ * parameter, else the home of the first portal the roles allow. Always a
+ * same-origin path; the app runs on a single origin.
+ */
+export function resolveSignedInRedirectPath(options: {
   roles: readonly string[];
-  host: string;
-  protocol: string;
-  redirectParam: string | null;
+  redirectParam: string | null | undefined;
 }): string | null {
-  const { roles, host, protocol, redirectParam } = options;
-  const targetPortal = resolveTargetPortal(roles, getPortalFromHost(host));
+  const targetPortal = resolveTargetPortal(options.roles);
   if (!targetPortal) return null;
 
-  const path =
-    redirectParam && isSafeRedirectPath(redirectParam)
-      ? redirectParam
-      : getDefaultPathForPortal(targetPortal);
-
-  const origin = buildPortalOrigin(
-    targetPortal,
-    getRootDomain(host),
-    protocol,
-    getPortSuffix(host),
-    host,
-  );
-
-  return new URL(path, origin).toString();
+  return options.redirectParam && isSafeRedirectPath(options.redirectParam)
+    ? options.redirectParam
+    : getDefaultPathForPortal(targetPortal);
 }

@@ -1,9 +1,7 @@
-"use client"
-
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes } from "react"
 import { createContext, Fragment, useContext } from "react"
 import type { ItemInstance } from "@headless-tree/core"
-import { Slot } from "radix-ui"
+import { Slot } from "@/components/ui/slot"
 
 import { cn } from "cn"
 import { HugeiconsIcon } from "@hugeicons/react"

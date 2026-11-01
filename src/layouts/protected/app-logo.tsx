@@ -1,7 +1,4 @@
-"use client"
-
-import Image from "next/image"
-import Link from "next/link"
+import { AppLink } from "@/components/navigation/app-link"
 import { memo } from "react"
 import { APP_LOGO } from "@/config/assets"
 import { siteConfig } from "@/config/site"
@@ -37,18 +34,19 @@ const AppLogo = ({
   const onDark = tone === "onDark"
 
   return (
-    <Link
+    <AppLink
       href={href}
       aria-label={siteConfig.name}
       className="inline-flex items-center gap-2"
     >
-      <Image
+      <img
         src={APP_LOGO.icon}
         alt={siteConfig.name}
         width={36}
         height={36}
+        decoding="async"
+        fetchPriority="high"
         className={cn("h-9 w-9 shrink-0 object-contain", className)}
-        priority
       />
       {!compact && (
         <span
@@ -60,7 +58,7 @@ const AppLogo = ({
           {siteConfig.name}
         </span>
       )}
-    </Link>
+    </AppLink>
   )
 }
 

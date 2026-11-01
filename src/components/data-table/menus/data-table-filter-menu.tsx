@@ -1,8 +1,6 @@
-"use client";
-
 import type { Column, Table } from "@tanstack/react-table";
 import { BadgeCheck, CalendarIcon, ListFilter, Text, X } from "lucide-react";
-import { useQueryState } from "nuqs";
+import { useSearchState } from "@/lib/url-state/use-search-state";
 import * as React from "react";
 
 import { DataTableRangeFilter } from "@/components/data-table/inputs/data-table-range-filter";
@@ -45,7 +43,6 @@ import { getFiltersStateParser } from "../lib/parsers";
 import type { ExtendedColumnFilter, FilterOperator } from "../types";
 
 const DEBOUNCE_MS = 300;
-const THROTTLE_MS = 50;
 const FILTER_SHORTCUT_KEY = "f";
 const REMOVE_FILTER_SHORTCUTS = ["backspace", "delete"];
 
@@ -75,8 +72,6 @@ interface DataTableFilterMenuProps<TData>
   extends React.ComponentProps<typeof PopoverContent> {
   table: Table<TData>;
   debounceMs?: number;
-  throttleMs?: number;
-  shallow?: boolean;
   disabled?: boolean;
   labels?: Partial<DataTableFilterMenuLabels>;
 }
@@ -84,8 +79,6 @@ interface DataTableFilterMenuProps<TData>
 export function DataTableFilterMenu<TData>({
   table,
   debounceMs = DEBOUNCE_MS,
-  throttleMs = THROTTLE_MS,
-  shallow = true,
   disabled,
   labels,
   className,
@@ -155,15 +148,11 @@ export function DataTableFilterMenu<TData>({
     [inputValue, selectedColumn],
   );
 
-  const [filters, setFilters] = useQueryState(
+  const [filters, setFilters] = useSearchState(
     table.options.meta?.queryKeys?.filters ?? "filters",
     getFiltersStateParser<TData>(columns.map((field) => field.id))
       .withDefault([])
-      .withOptions({
-        clearOnDefault: true,
-        shallow,
-        throttleMs,
-      }),
+      .withOptions({ clearOnDefault: true }),
   );
   const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
 
@@ -311,7 +300,7 @@ export function DataTableFilterMenu<TData>({
         </PopoverTrigger>
         <PopoverContent
           className={cn(
-            "w-full max-w-(--radix-popover-content-available-width) p-0",
+            "w-full max-w-(--available-width) p-0",
             className,
           )}
           {...props}

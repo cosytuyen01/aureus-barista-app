@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * Bản ghi đang mở trên desktop (sheet chi tiết, dòng đang chọn) giữ trên URL
  * bằng CÙNG khoá với cấp đào sâu mobile (`?user=`) — link
@@ -16,7 +14,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react"
-import { useQueryState } from "nuqs"
+import { useSearchState } from "@/lib/url-state/use-search-state"
 
 import { useRouter } from "@/lib/navigation"
 import {
@@ -41,7 +39,7 @@ export function useDetailParam(
   { history = "push" }: { history?: "push" | "replace" } = {}
 ): DetailParam {
   const router = useRouter()
-  const [id, setId] = useQueryState(key, parseAsEntityId)
+  const [id, setId] = useSearchState(key, parseAsEntityId)
 
   const open = useCallback(
     (next: string, mode?: "push" | "replace") => {
