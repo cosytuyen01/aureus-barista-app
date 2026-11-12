@@ -8,9 +8,9 @@ import { ProtectedShell } from "@/layouts/protected/protected-shell"
 import { ApiRequestError } from "@/lib/api/handle-api"
 import { m } from "@/lib/i18n/messages"
 import { reportError } from "@/lib/monitoring/report-error"
-import { SessionRestorer } from "@/modules/auth/components/session-restorer"
-import { resolvePortalGate } from "@/modules/auth/lib/portal-gate"
-import { AuthSessionProvider } from "@/modules/auth/providers/auth-session-provider"
+import { SessionRestorer } from "@/features/auth/components/session-restorer"
+import { resolvePortalGate } from "@/features/auth/lib/portal-gate"
+import { AuthSessionProvider } from "@/features/auth/providers/auth-session-provider"
 
 /** App Portal: every signed-in role. Pathless, so URLs stay `/dashboard`, `/users`. */
 export const Route = createFileRoute("/_app")({

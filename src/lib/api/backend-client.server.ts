@@ -2,7 +2,7 @@ import { getCookie } from "@tanstack/react-start/server"
 
 import { APP_API_TARGET, APP_DEV_SECRET } from "@/config/env.server"
 import type { ServerErrorPayload, ServerResult } from "@/lib/api/handle-api"
-import { AUTH_COOKIE_NAME } from "@/modules/auth/constants"
+import { AUTH_COOKIE_NAME } from "@/features/auth/constants"
 
 // Self-signed / IP-only backend certificates in development only; production
 // keeps TLS verification. Set NODE_TLS_REJECT_UNAUTHORIZED=1 to opt out locally.
@@ -71,14 +71,16 @@ function applyMethodOverride(headers: Headers, method: string): void {
 /**
  * Sends the real verb first (e.g. PUT when `Allow: GET, PUT`). Only a 405
  * retries as POST with ASP.NET method-override headers, then with `_method`.
+ * `signal` cancels the backend call when the caller no longer waits for it.
  */
 export async function fetchUpstream(
   targetUrl: string,
   method: string,
   headers: Headers,
-  body: BodyInit | undefined
+  body: BodyInit | undefined,
+  signal?: AbortSignal
 ): Promise<Response> {
-  const direct = await fetch(targetUrl, { method, headers, body })
+  const direct = await fetch(targetUrl, { method, headers, body, signal })
   if (!MAY_NEED_OVERRIDE.has(method) || direct.status !== 405) return direct
 
   const overrideHeaders = new Headers(headers)
@@ -87,11 +89,12 @@ export async function fetchUpstream(
     method: "POST",
     headers: overrideHeaders,
     body,
+    signal,
   })
   if (tunneled.status !== 405) return tunneled
 
   const withQuery = `${targetUrl}${targetUrl.includes("?") ? "&" : "?"}_method=${method}`
-  return fetch(withQuery, { method: "POST", headers: overrideHeaders, body })
+  return fetch(withQuery, { method: "POST", headers: overrideHeaders, body, signal })
 }
 
 /** Bearer token from the httpOnly cookie plus the dev secret for `/dev/*`. */

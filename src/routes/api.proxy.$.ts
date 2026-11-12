@@ -21,8 +21,10 @@ async function proxyRequest(request: Request, splat: string | undefined): Promis
   const headers = filterForwardHeaders(request.headers)
   applyBackendAuth(headers, segments)
 
+  const isRead = request.method === "GET" || request.method === "HEAD"
+
   let body: BodyInit | undefined
-  if (request.method !== "GET" && request.method !== "HEAD") {
+  if (!isRead) {
     body = (request.headers.get("content-type") ?? "").includes("multipart/form-data")
       ? await request.arrayBuffer()
       : await request.text()
@@ -30,8 +32,18 @@ async function proxyRequest(request: Request, splat: string | undefined): Promis
 
   let upstream: Response
   try {
-    upstream = await fetchUpstream(targetUrl, request.method, headers, body)
+    // Reads stop when the caller leaves; a write already holds its whole body
+    // and still reaches the backend, so it is never cut off half-way.
+    upstream = await fetchUpstream(
+      targetUrl,
+      request.method,
+      headers,
+      body,
+      isRead ? request.signal : undefined
+    )
   } catch (err) {
+    // The caller left, the backend is fine: `src/server.ts` answers quietly.
+    if (request.signal.aborted) throw err
     console.error("[api/proxy] Failed to reach backend:", targetUrl, err)
     return Response.json(
       {

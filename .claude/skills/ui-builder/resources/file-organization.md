@@ -24,7 +24,7 @@ src/
 Each business domain has its own module:
 
 ```
-src/modules/
+src/features/
   auth/
     components/       ← login-form, auth-input, auth-checkbox
     hooks/            ← use-login-form
@@ -53,7 +53,7 @@ src/modules/
 ### Module index.ts Pattern
 
 ```typescript
-// src/modules/auth/index.ts
+// src/features/auth/index.ts
 export { LoginForm } from "./components/login-form";
 export { useLoginForm } from "./hooks/use-login-form";
 export type { LoginValues, LoginErrors } from "./types";
@@ -100,7 +100,7 @@ src/components/
 // Only @/ alias — no ~features, ~components etc.
 import { Button } from "@/components/ui/button";
 import { AppCard } from "@/components/ui/app-card";
-import { useLoginForm } from "@/modules/auth/hooks/use-login-form";
+import { useLoginForm } from "@/features/auth/hooks/use-login-form";
 import { useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 ```

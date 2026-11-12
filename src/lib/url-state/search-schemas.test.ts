@@ -20,7 +20,9 @@ describe("encodeSearch (nuqs renderQueryString)", () => {
     [{ keyword: "a+b&c#d" }, "?keyword=a%2Bb%26c%23d"],
     [{ keyword: "100%" }, "?keyword=100%25"],
     [{ keyword: `q"'<>\`` }, "?keyword=q%22%27%3C%3E%60"],
-    [{ keyword: "Nguyễn" }, "?keyword=Nguyễn"],
+    // Percent-encoded where nuqs kept "Nguyễn": the browser shows and sends the
+    // same URL either way, and the server must rebuild the request URL exactly.
+    [{ keyword: "Nguyễn" }, "?keyword=Nguy%E1%BB%85n"],
     [{ status: "active,inactive" }, "?status=active,inactive"],
     [{ "a&b": "1" }, "?a%26b=1"],
     [{ pageNumber: 2, sortOrder: "asc" }, "?pageNumber=2&sortOrder=asc"],
@@ -47,6 +49,11 @@ describe("decodeSearch", () => {
       status: "x,y",
     }
     expect(decodeSearch(encodeSearch(search))).toEqual(search)
+  })
+
+  it("rebuilds a percent-encoded request search byte for byte", () => {
+    const raw = "?keyword=%C4%91i%E1%BB%81u&pageSize=50"
+    expect(encodeSearch(decodeSearch(raw))).toBe(raw)
   })
 
   it("keeps the first value of a repeated key (URLSearchParams.get)", () => {

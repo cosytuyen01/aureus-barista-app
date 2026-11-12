@@ -1,0 +1,10 @@
+{
+  "imageSizes": [16,32,48,64,96,128,256,384],
+  "deviceSizes": [640,750,828,1080,1200,1920,2048,3840],
+  "images": {
+    "/images/avatar-1.webp": [1600,1600],
+    "/images/avatar-2.webp": [1600,1600],
+    "/images/bg-page.png": [720,1280],
+    "/images/no-image.jpg": [360,360]
+  }
+}

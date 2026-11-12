@@ -22,7 +22,9 @@ export default defineConfig({
       strategy: ["cookie", "baseLocale"],
     }),
     tanstackStart(),
-    nitro(),
+    // Pre-compressed gzip/brotli copies of public assets, served by Accept-Encoding;
+    // the Node server does not compress responses on its own.
+    nitro({ compressPublicAssets: true }),
     viteReact(),
     // `import Icon from "./icon.svg?react"` → React component (types: vite-plugin-svgr/client).
     svgr(),

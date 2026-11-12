@@ -33,7 +33,7 @@ Kết quả được đọc bởi developer đã giao việc; báo cáo phải �
 
 ## 2. Phạm vi
 **Đọc:** `docs/api/api-users.md`
-**Chỉ được sửa:** `src/modules/app/users/components/user-create-sheet.tsx` cùng các type, schema, mapper mà nó phụ thuộc trực tiếp cho các request field này.
+**Chỉ được sửa:** `src/features/app/users/components/user-create-sheet.tsx` cùng các type, schema, mapper mà nó phụ thuộc trực tiếp cho các request field này.
 **Ghi vào báo cáo thay vì sửa:** mọi file hoặc hành vi khác có vẻ chưa nhất quán.
 
 ## 3. Phân tích trước khi sửa code
@@ -84,7 +84,7 @@ The result is read by the developer who assigned the work; the report must be re
 
 ## 2. Scope
 **Read:** `docs/api/api-users.md`
-**Modify only:** `src/modules/app/users/components/user-create-sheet.tsx` and the types, schemas and mappers it directly depends on for these request fields.
+**Modify only:** `src/features/app/users/components/user-create-sheet.tsx` and the types, schemas and mappers it directly depends on for these request fields.
 **Report instead of changing:** any other file or behaviour that looks inconsistent.
 
 ## 3. Analysis before changing code
@@ -146,7 +146,7 @@ thêm text vi/en cho nút Xuất Excel ở trang danh sách người dùng, ch�
 # Thêm bản dịch vi/en cho nút "Xuất Excel" ở danh sách người dùng
 
 **Việc cần làm:** Thêm nhãn "Xuất Excel" vào từ điển VI và EN rồi dùng nó cho nút ở danh sách người dùng. Lý do: chuỗi hiển thị cho người dùng phải đi qua `@/lib/i18n`.
-**Bối cảnh:** Màn hình danh sách người dùng trong `src/modules/app/users`; từ điển ở `src/lib/i18n/dictionaries/`.
+**Bối cảnh:** Màn hình danh sách người dùng trong `src/features/app/users`; từ điển ở `src/lib/i18n/dictionaries/`.
 **Phạm vi:** Chỉ sửa component nút ở danh sách người dùng và hai file từ điển. Điều khác ghi vào báo cáo.
 **Xong khi:** nút đọc cả hai key qua `@/lib/i18n`, không còn chuỗi hardcode, `pnpm lint` và `pnpm tsc --noEmit` đều qua.
 **Báo cáo:** Tối đa 5 dòng, bằng tiếng Việt. Điều nguồn không nêu thì ghi "chưa xác định".
@@ -158,7 +158,7 @@ thêm text vi/en cho nút Xuất Excel ở trang danh sách người dùng, ch�
 # Add vi/en copy for the "Export Excel" button on the users list
 
 **Task:** Add the "Export Excel" label to the VI and EN dictionaries and use it on the users list button. Reason: user-facing strings must go through `@/lib/i18n`.
-**Context:** Users list screen under `src/modules/app/users`; dictionaries in `src/lib/i18n/dictionaries/`.
+**Context:** Users list screen under `src/features/app/users`; dictionaries in `src/lib/i18n/dictionaries/`.
 **Scope:** Modify only the users list button component and the two dictionary files. Mention anything else in the report.
 **Done when:** the button reads both keys via `@/lib/i18n`, no hardcoded string remains, and `pnpm lint` and `pnpm tsc --noEmit` pass.
 **Report:** At most 5 lines, in Vietnamese. Write "not determined" for anything the sources do not state.

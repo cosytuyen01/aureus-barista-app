@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ROLES } from "@/config/roles"
 import { APP_ROUTES } from "@/config/routes"
 import GreetingTitle from "@/layouts/protected/greeting-title"
-import { useAuthSession } from "@/modules/auth"
+import { useAuthSession } from "@/features/auth"
 import { m } from "@/lib/i18n/messages";
 
 /**

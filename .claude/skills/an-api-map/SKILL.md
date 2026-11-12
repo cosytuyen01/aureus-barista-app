@@ -56,7 +56,7 @@ export default function ProjectZonesPage() {
 
 Sau đó resolve import path:
 ```tsx
-import { ZonesScreen } from "@/modules/projects/screens/zones-screen";
+import { ZonesScreen } from "@/features/projects/screens/zones-screen";
 ```
 
 ### Step 3: Screen → Hooks
@@ -72,7 +72,7 @@ import { ZonesScreen } from "@/modules/projects/screens/zones-screen";
 ### Step 4: Hook → Endpoint
 
 Với mỗi hook:
-1. Tìm hook definition trong `src/modules/*/hooks/`
+1. Tìm hook definition trong `src/features/*/hooks/`
 2. Đọc body để tìm `queryFn` hoặc mutation call
 3. Map đến service adapter endpoint
 

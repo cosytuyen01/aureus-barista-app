@@ -7,7 +7,7 @@ import { AppHugeIcon, type IconName } from "@/components/general"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { ROLES } from "@/config/roles"
-import { useAuthSession } from "@/modules/auth"
+import { useAuthSession } from "@/features/auth"
 import { NOTIFICATION_COUNT, NotificationPanel } from "./notification-panel"
 import { APP_ROUTES } from "@/config/routes"
 import { m, lookupMessage } from "@/lib/i18n/messages";

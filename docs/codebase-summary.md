@@ -27,7 +27,7 @@ src/
 ├── start.ts            # Request middleware: 308 thêm `/`, CSRF cho server function
 ├── providers/          # root-providers.tsx (Locale → Theme → Tooltip), table-localization-bridge.tsx
 ├── styles/             # globals.css — Tailwind v4 + design tokens oklch
-├── modules/            # Đơn vị code chính, chia theo domain
+├── features/           # Đơn vị code chính, chia theo domain
 │   ├── auth/           # Đăng nhập, phiên, cookie app_*, server function, cổng portal, mock users
 │   ├── landing/        # Nội dung trang chủ
 │   └── app/            # Module nghiệp vụ sau đăng nhập
@@ -90,20 +90,20 @@ src/
 | `src/routes/__root.tsx` + `src/providers/root-providers.tsx` | Document + chuỗi providers (QueryClient do router cấp → Locale → Theme → Tooltip) |
 | `src/router.tsx` | `getRouter()`, QueryClient theo request, error/not-found mặc định |
 | `src/start.ts` | 308 thêm `/` cuối; CSRF middleware cho server function |
-| `src/modules/auth/lib/portal-gate.ts` | `resolvePortalGate` — cổng `beforeLoad` của `_app`/`_dev` |
-| `src/modules/auth/server/auth-functions.ts` | `loginFn`, `refreshFn`, `logoutFn`, `logoutAllFn`, `meFn`, `getSessionFn`, `getPortalStateFn` |
+| `src/features/auth/lib/portal-gate.ts` | `resolvePortalGate` — cổng `beforeLoad` của `_app`/`_dev` |
+| `src/features/auth/server/auth-functions.ts` | `loginFn`, `refreshFn`, `logoutFn`, `logoutAllFn`, `meFn`, `getSessionFn`, `getPortalStateFn` |
 | `src/config/env.ts` / `env.server.ts` | `APP_AUTH_USE_MOCK`, `APP_USE_MOCK`, `APP_ENV`, `APP_SHOW_ERROR_DETAILS`, `APP_API_BASE_URL` / `APP_API_TARGET`, `APP_DEV_SECRET` |
 | `src/config/roles.ts` | `ROLES`, `pickPrimaryRole`, `CREATABLE_ROLES` (Admin tạo Admin/User) |
 | `src/config/portal-access.ts` | `hasPortalAccess(roles, portal)` — app mở cho mọi vai trò, dev chỉ `Admin` |
 | `src/config/routes.ts` | `APP_ROUTES` + `routeWithQuery` — code điều hướng không viết tay URL |
 | `src/config/site.ts` | Branding: tên, mô tả, URL — một chỗ duy nhất |
 | `src/config/nav/` | Menu từng portal; thêm trang mới phải khai vào đây |
-| `src/modules/auth/constants.ts` | Tên cookie `app_*`, path hẹp `REFRESH_COOKIE_PATH = "/_serverFn"`, `authKeys` |
+| `src/features/auth/constants.ts` | Tên cookie `app_*`, path hẹp `REFRESH_COOKIE_PATH = "/_serverFn"`, `authKeys` |
 | `src/lib/api/axios.ts` | axios client (module chưa chuyển) qua `/api/proxy` + refresh rotation |
 | `src/lib/api/backend-client.server.ts` | `callBackend` cho server function; helper forward dùng chung với proxy route |
 | `src/lib/query/query-client.ts` | `createBrowserQueryClient` (singleton), `createServerQueryClient`, `CACHE_DURATIONS` |
-| `src/modules/app/users/services/index.ts` | Barrel chọn mock/API theo `APP_USE_MOCK` — khuôn cutover backend |
-| `src/modules/app/users/hooks/user-keys.ts` | Khuôn cấu trúc query key (`root`/`lists`/`listParams`/`infinite`) |
+| `src/features/app/users/services/index.ts` | Barrel chọn mock/API theo `APP_USE_MOCK` — khuôn cutover backend |
+| `src/features/app/users/hooks/user-keys.ts` | Khuôn cấu trúc query key (`root`/`lists`/`listParams`/`infinite`) |
 
 ## Route hiện có
 
@@ -111,7 +111,7 @@ src/
 | --- | --- | --- |
 | `/` | `src/routes/_landing.index.tsx` | Landing tối giản, công khai; canonical + JSON-LD |
 | `/auth/login/` | `src/routes/auth.login.tsx` | Công khai; đăng nhập xong về `redirect` hợp lệ hoặc `/dashboard/` |
-| `/dashboard/` | `src/routes/_app.dashboard.tsx` | Màn chào — `src/modules/app/dashboard/screens/dashboard-screen.tsx` |
+| `/dashboard/` | `src/routes/_app.dashboard.tsx` | Màn chào — `src/features/app/dashboard/screens/dashboard-screen.tsx` |
 | `/users/` | `src/routes/_app.users.tsx` | List + tạo user (module `users`, mock mặc định); loader prefetch trang 1 |
 | `/monitoring/` | `src/routes/_dev.monitoring.tsx` | Dev Portal, chỉ `Admin`; chế độ dữ liệu + `NODE_ENV` |
 | `/feature-flags/` | `src/routes/_dev.feature-flags.tsx` | Dev Portal, chỉ `Admin`; bảng quyền theo vai trò |
@@ -121,7 +121,7 @@ src/
 
 URL không có `/` cuối nhận 308 sang bản có `/` (`src/start.ts`). `/app/*` và `/dev/*` chỉ còn redirect về path sạch.
 
-## Cấu trúc module chuẩn (khuôn `src/modules/app/users/`)
+## Cấu trúc module chuẩn (khuôn `src/features/app/users/`)
 
 | Thư mục | Vai trò |
 | --- | --- |

@@ -25,7 +25,7 @@ bề mặt route (URL có `/` cuối):
   (kiểm bằng `hasPortalAccess(roles, "dev")`).
 
 Code phía server chạy qua **server function** (`createServerFn`): auth
-(`src/modules/auth/server/auth-functions.ts`) và module đã chuyển (`users`) gọi
+(`src/features/auth/server/auth-functions.ts`) và module đã chuyển (`users`) gọi
 thẳng `API_PROXY_TARGET` bằng token trong cookie httpOnly. Module chưa chuyển gọi
 qua server route `/api/proxy/$`. Chưa có backend vẫn chạy được: auth và dữ liệu
 module do mock service cung cấp theo cờ env (mặc định `true`).
@@ -44,7 +44,7 @@ flowchart LR
     ProxyRoute["api.proxy.$ — /api/proxy/*"]
     ServerFns["Server functions — /_serverFn/*"]
   end
-  subgraph Modules["src/modules/"]
+  subgraph Modules["src/features/"]
     AuthMod[auth]
     UsersMod[app/users]
     DashMod[app/dashboard]
@@ -85,13 +85,13 @@ flowchart LR
 | Router | `getRouter()`: QueryClient (server: mỗi request một instance; trình duyệt: singleton), `trailingSlash: "always"`, error/not-found mặc định | `src/router.tsx` |
 | Request middleware | 308 cho page path thiếu `/` cuối; CSRF (`createCsrfMiddleware`) cho mọi server function | `src/start.ts` |
 | Root document | `<head>` (meta, theme-color, font, theme init script), provider gốc | `src/routes/__root.tsx`, `src/providers/root-providers.tsx` |
-| Cổng portal | `beforeLoad` đọc phiên trên server (`getPortalStateFn`, cache 30 s theo `authKeys.session`); `Cache-Control: private, no-store` | `src/routes/_app.tsx`, `src/routes/_dev.tsx`, `src/modules/auth/lib/portal-gate.ts` |
-| Auth server functions | login / logout / logout-all / me / refresh / session — set/xoá cookie `app_*` httpOnly | `src/modules/auth/server/auth-functions.ts`, `auth-cookie-store.server.ts` |
+| Cổng portal | `beforeLoad` đọc phiên trên server (`getPortalStateFn`, cache 30 s theo `authKeys.session`); `Cache-Control: private, no-store` | `src/routes/_app.tsx`, `src/routes/_dev.tsx`, `src/features/auth/lib/portal-gate.ts` |
+| Auth server functions | login / logout / logout-all / me / refresh / session — set/xoá cookie `app_*` httpOnly | `src/features/auth/server/auth-functions.ts`, `auth-cookie-store.server.ts` |
 | Backend client | `callBackend()` cho server function: bearer từ cookie, `API_PROXY_TARGET`, dev secret cho `/dev/*`, 405 method-override | `src/lib/api/backend-client.server.ts` |
 | Proxy dữ liệu | Server route chuyển tiếp module chưa có server function tới `API_PROXY_TARGET` | `src/routes/api.proxy.$.ts` |
-| Service layer | Contract `IXxxService` + barrel `services/index.ts` chọn mock/API | `src/modules/*/services/` |
-| Query layer | `CACHE_DURATIONS` + retry theo kind lỗi; route loader prefetch (`/users/`) | `src/lib/query/`, `src/modules/*/hooks/` |
-| Store layer | Zustand: appearance, modal-flags, store module | `src/store/`, `src/modules/*/stores/` |
+| Service layer | Contract `IXxxService` + barrel `services/index.ts` chọn mock/API | `src/features/*/services/` |
+| Query layer | `CACHE_DURATIONS` + retry theo kind lỗi; route loader prefetch (`/users/`) | `src/lib/query/`, `src/features/*/hooks/` |
+| Store layer | Zustand: appearance, modal-flags, store module | `src/store/`, `src/features/*/stores/` |
 | i18n | Paraglide messages vi/en + locale cookie + parity test | `src/lib/i18n/`, `messages/` |
 | Theme / appearance | Provider in-repo (key `theme`, `system` mặc định, script init trước paint) + oklch tokens | `src/components/theme-provider.tsx`, `src/styles/globals.css`, `src/config/appearance.ts` |
 | SEO | `createPageHead()` cho `head` từng route; robots/sitemap là server route | `src/lib/seo/page-head.ts`, `src/routes/robots[.]txt.ts`, `src/routes/sitemap[.]xml.ts` |
@@ -100,7 +100,7 @@ flowchart LR
 
 Chuỗi cookie phiên: `app_accessToken` (path `/`), `app_authState` (path `/`, đọc
 được từ client), `app_refreshToken` và `app_sessionId` (path hẹp `/_serverFn` —
-chỉ gửi tới server function) — đặt tại `src/modules/auth/constants.ts`. Bản sao
+chỉ gửi tới server function) — đặt tại `src/features/auth/constants.ts`. Bản sao
 còn sót ở path cũ `/api/auth` được xoá khi đăng nhập/đăng xuất.
 
 ### 4.1. Đăng nhập
@@ -149,7 +149,7 @@ sequenceDiagram
 
 - Access token hết hạn: client gọi `refreshFn` (gộp single-flight trong tab, thử
   lại một lần khi 409 do tab khác vừa xoay token); scheduler chủ động ở
-  `src/modules/auth/lib/auth-refresh-scheduler.ts`. Server function dữ liệu trả
+  `src/features/auth/lib/auth-refresh-scheduler.ts`. Server function dữ liệu trả
   401 thì `src/lib/api/server-fn-call.ts` refresh rồi gọi lại, như interceptor
   axios.
 - `logoutFn` gửi kèm `app_sessionId` để thu hồi đúng phiên; `logoutAllFn` thu hồi
@@ -158,7 +158,7 @@ sequenceDiagram
 ## 5. Dữ liệu: server function và proxy
 
 - **Module đã chuyển** (`users`): service API gọi server function
-  (`src/modules/app/users/server/user-functions.ts`) → `callBackend()` →
+  (`src/features/app/users/server/user-functions.ts`) → `callBackend()` →
   `API_PROXY_TARGET`. Input kiểm bằng zod; path backend không nhận URL tuyệt đối
   hay `..`; thiếu phiên trả 401.
 - **Module chưa chuyển**: axios client gọi path trần (ví dụ `/zones/tree`), tự
@@ -205,7 +205,7 @@ Chi tiết boundary: `docs/adr-001-state-boundary.md`.
 | Yêu cầu | Target | Ghi chú |
 | --- | --- | --- |
 | Type safety | TS strict; `pnpm typecheck` sạch trước commit | CI `pr-check.yml` chạy lại trên PR |
-| Bảo mật phiên | Cookie httpOnly + refresh rotation + path hẹp cho refresh; token không nằm ở client JS | `src/modules/auth/` |
+| Bảo mật phiên | Cookie httpOnly + refresh rotation + path hẹp cho refresh; token không nằm ở client JS | `src/features/auth/` |
 | CSRF | Server function chỉ nhận request same-origin | `src/start.ts` |
 | Server-only code | `*.server.ts` bị import protection chặn khỏi bundle client | `src/config/env.server.ts`, `src/lib/api/backend-client.server.ts` |
 | Anti open-redirect | `redirect` lọc ở `validateSearch` trước khi dùng | `src/routes/auth.login.tsx`, `src/lib/auth/login-redirect.ts` |

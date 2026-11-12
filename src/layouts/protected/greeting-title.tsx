@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { useAuthSession } from '@/modules/auth';
+import { useAuthSession } from '@/features/auth';
 
 interface GreetingTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
   name?: string;

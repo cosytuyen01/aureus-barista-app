@@ -1,3 +1,4 @@
+import { AppImage } from "@/components/data-display/app-image"
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { APP_PAGE_IMAGES } from '@/config/assets'
@@ -41,7 +42,8 @@ export function PageBackground({
         )}
         aria-hidden
       >
-        <img
+        <AppImage
+          sizes="100vw"
           src={src}
           alt=""
           decoding="async"

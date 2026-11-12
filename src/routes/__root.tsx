@@ -48,6 +48,11 @@ export const Route = createRootRouteWithContext<{
       { property: "og:title", content: siteConfig.name },
       { property: "og:description", content: siteConfig.description },
       { property: "og:site_name", content: siteConfig.name },
+      // Next derived these from `openGraph` (no image: card "summary");
+      // routes that set their own win.
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: siteConfig.name },
+      { name: "twitter:description", content: siteConfig.description },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

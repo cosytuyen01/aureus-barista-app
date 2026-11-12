@@ -53,6 +53,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # includes the vi/en messages parity test
       - run: pnpm test
+      - run: pnpm images --check
 
   contract:
     runs-on: ubuntu-latest

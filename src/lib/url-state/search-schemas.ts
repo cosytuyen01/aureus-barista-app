@@ -132,13 +132,26 @@ export function parseAsArrayOf<T>(
 
 // ─── Query string encoding (nuqs `renderQueryString`) ────────────────────────
 
+/**
+ * Non-ASCII is percent-encoded, unlike nuqs. Browsers send and expose it that
+ * way anyway (`location.href`), so the visible URL is unchanged; on the server
+ * the router compares the request URL with the one it rebuilds from the parsed
+ * search, and a raw `đ` there never matched the encoded request — every
+ * Vietnamese keyword in a loaded URL looped on 307.
+ */
+function encodeNonAscii(text: string): string {
+  return text.replace(/[^\x00-\x7F]+/g, (chars) => encodeURIComponent(chars))
+}
+
 function encodeQueryKey(key: string): string {
-  return key
-    .replace(/#/g, "%23")
-    .replace(/&/g, "%26")
-    .replace(/\+/g, "%2B")
-    .replace(/=/g, "%3D")
-    .replace(/\?/g, "%3F")
+  return encodeNonAscii(
+    key
+      .replace(/#/g, "%23")
+      .replace(/&/g, "%26")
+      .replace(/\+/g, "%2B")
+      .replace(/=/g, "%3D")
+      .replace(/\?/g, "%3F")
+  )
 }
 
 function encodeQueryValue(value: string): string {
@@ -154,6 +167,7 @@ function encodeQueryValue(value: string): string {
     .replace(/</g, "%3C")
     .replace(/>/g, "%3E")
     .replace(/[\x00-\x1F]/g, (char) => encodeURIComponent(char))
+    .replace(/[^\x00-\x7F]+/g, (chars) => encodeURIComponent(chars))
 }
 
 /**

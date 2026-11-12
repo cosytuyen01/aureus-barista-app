@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site"
 import { DEFAULT_LOCALE } from "@/lib/i18n/locale"
 import { m } from "@/lib/i18n/messages"
 import { pageTitle } from "@/lib/seo/page-head"
-import HomeScreen from "@/modules/landing/screens/home-screen"
+import HomeScreen from "@/features/landing/screens/home-screen"
 
 /** Organization JSON-LD: tells search engines which entity stands behind the site. */
 const ORGANIZATION_JSON_LD = {

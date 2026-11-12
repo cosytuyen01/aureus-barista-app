@@ -23,10 +23,10 @@ last_updated: 2026-10-22
 
 | Tầng | Công nghệ | Vị trí | Ví dụ trong template |
 | --- | --- | --- | --- |
-| Server data | TanStack Query | `src/lib/query/` (query client dùng chung), `src/modules/*/hooks/` | `use-users-query.ts`, `authKeys` của auth |
+| Server data | TanStack Query | `src/lib/query/` (query client dùng chung), `src/features/*/hooks/` | `use-users-query.ts`, `authKeys` của auth |
 | Global UI state | Zustand singleton | `src/store/` | `appearance-store.ts`, `modal-flags.ts` (helper dùng chung) |
-| Module-scoped state | Zustand singleton + hook selector `useXxxContext` | `src/modules/*/stores/` | `src/modules/app/users/stores/users-store.ts` |
-| Tree-scoped provider | React Context | `src/modules/auth/providers/` (`AuthSessionProvider`) | auth session (locale nay là store ngoài của Paraglide, đọc qua `useLocale`) |
+| Module-scoped state | Zustand singleton + hook selector `useXxxContext` | `src/features/*/stores/` | `src/features/app/users/stores/users-store.ts` |
+| Tree-scoped provider | React Context | `src/features/auth/providers/` (`AuthSessionProvider`) | auth session (locale nay là store ngoài của Paraglide, đọc qua `useLocale`) |
 | Local state | `useState` / `useReducer` | trong component | form draft, tab đang mở |
 
 > `src/context/` **không tồn tại** trong codebase và không dùng. Provider
@@ -44,7 +44,7 @@ last_updated: 2026-10-22
    module-scoped mới.
 4. **Local state là mặc định** cho mọi thứ không cần chia sẻ.
 5. **Đổi nguồn dữ liệu không đổi boundary.** Cutover mock → API làm ở service
-   barrel `src/modules/*/services/index.ts`; hook phía trên không đụng.
+   barrel `src/features/*/services/index.ts`; hook phía trên không đụng.
 6. **Đăng xuất dọn cache.** Đăng xuất gọi `queryClient.clear()` để đổi tài khoản
    trên cùng trình duyệt không đọc trúng cache của phiên cũ.
 
@@ -63,6 +63,6 @@ last_updated: 2026-10-22
 
 - `src/lib/query/query-client.ts` — query client + `CACHE_DURATIONS` + retry.
 - `src/store/` — Zustand singleton cấp app.
-- `src/modules/app/users/` — ví dụ đầy đủ: hooks + `user-keys.ts` + service
+- `src/features/app/users/` — ví dụ đầy đủ: hooks + `user-keys.ts` + service
   barrel + `users-store.ts`.
 - `docs/system-architecture.md` — luồng request theo boundary này.

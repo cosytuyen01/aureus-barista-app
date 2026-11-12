@@ -1,11 +1,11 @@
-# Module Layout — `src/modules/<name>/`
+# Module Layout — `src/features/<name>/`
 
 Convention chuẩn của module trong template Next.js. Script scan dựa vào cấu trúc này.
 
 ## Cấu trúc thư mục
 
 ```
-src/modules/<name>/
+src/features/<name>/
 ├── components/         # UI components (sheet, tab, panel, screen)
 │   ├── <subdomain>/    # vd: project/, project-forms/, project-staff/
 │   └── *.tsx           # shared components

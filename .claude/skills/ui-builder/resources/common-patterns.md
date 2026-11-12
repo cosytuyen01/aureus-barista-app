@@ -6,7 +6,7 @@ Frequently used patterns: forms, DataTable, StatusBadge, i18n, notifications.
 
 ## Forms (Custom Hook Pattern)
 
-Project uses custom form hooks (no React Hook Form yet). See `src/modules/auth/hooks/use-login-form.ts` for full example.
+Project uses custom form hooks (no React Hook Form yet). See `src/features/auth/hooks/use-login-form.ts` for full example.
 
 Pattern: `useState` for values/errors/touched/loading, `useCallback` for handlers, return all state + setters.
 

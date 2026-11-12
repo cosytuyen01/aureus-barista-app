@@ -11,14 +11,14 @@ Frontend-first Next.js template (App Router). Chạy được không cần backe
 ```
 src/app/            → Routes (App Router): route groups (landing), (public), app, dev; API routes BFF
 src/app/api/proxy/  → BFF proxy chuyển tiếp tới backend (API_PROXY_TARGET)
-src/modules/        → Domain modules: app/dashboard, app/users, auth, landing
+src/features/        → Domain modules: app/dashboard, app/users, auth, landing
 src/components/     → Shared UI theo category: layout, data-table, data-grid, feedback, …
 src/lib/            → Hạ tầng dùng chung: api, query, i18n, auth, monitoring
 src/store/          → Zustand global UI state (appearance, modal-flags)
 src/config/         → Cấu hình: roles, routes, nav, portal-access, env, site
 ```
 
-**Dependency rule:** Route trong `src/app/` chỉ orchestrate — render screen của module tương ứng (`src/app/app/users/page.tsx` → `UsersListScreen`); logic nghiệp vụ nằm trong `src/modules/<area>/`.
+**Dependency rule:** Route trong `src/app/` chỉ orchestrate — render screen của module tương ứng (`src/app/app/users/page.tsx` → `UsersListScreen`); logic nghiệp vụ nằm trong `src/features/<area>/`.
 
 ---
 
@@ -26,11 +26,11 @@ src/config/         → Cấu hình: roles, routes, nav, portal-access, env, sit
 
 | Pattern | Location | Notes |
 |---------|----------|-------|
-| Mock/API switch tại barrel | `src/modules/*/services/index.ts` | Chọn nguồn dữ liệu theo `APP_USE_MOCK`; caller chỉ phụ thuộc service contract |
+| Mock/API switch tại barrel | `src/features/*/services/index.ts` | Chọn nguồn dữ liệu theo `APP_USE_MOCK`; caller chỉ phụ thuộc service contract |
 | BFF proxy | `src/app/api/proxy/[...path]` | Trình duyệt gọi `/api/proxy`; chuyển tiếp tới `API_PROXY_TARGET` |
 | Token mock tự ký | `JWT_SECRET` | Bắt buộc khi `NEXT_PUBLIC_USE_MOCK_AUTH=true`; app giải mã, không kiểm chữ ký |
-| TanStack Query | `src/lib/query/` + `src/modules/*/hooks/` | Query keys trong `*-keys.ts` của module |
-| Zustand singleton | `src/store/`, `src/modules/*/stores/` | Global UI state; selector `useXxxContext` |
+| TanStack Query | `src/lib/query/` + `src/features/*/hooks/` | Query keys trong `*-keys.ts` của module |
+| Zustand singleton | `src/store/`, `src/features/*/stores/` | Global UI state; selector `useXxxContext` |
 | i18n VI/EN | `src/lib/i18n/dictionaries/` | Chuỗi user-facing đi qua `@/lib/i18n`; thêm copy thì cập nhật cả VI và EN |
 
 ---
@@ -39,9 +39,9 @@ src/config/         → Cấu hình: roles, routes, nav, portal-access, env, sit
 
 **Find a route:** `page.tsx` dưới `src/app/**` — entry `src/config/routes.ts` + nav config `src/config/nav/`.
 
-**Find a module service:** contract trong `src/modules/<area>/types/`, triển khai trong `src/modules/<area>/services/` + `mocks/`.
+**Find a module service:** contract trong `src/features/<area>/types/`, triển khai trong `src/features/<area>/services/` + `mocks/`.
 
-**Find a query hook:** `use-*-query.ts` trong `src/modules/*/hooks/`, keys trong `*-keys.ts`.
+**Find a query hook:** `use-*-query.ts` trong `src/features/*/hooks/`, keys trong `*-keys.ts`.
 
 **Find shared UI:** `src/components/{category}/` trước khi tạo mới.
 

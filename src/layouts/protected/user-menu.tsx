@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ROLE_AVATARS } from "@/config/assets"
 import { pickPrimaryRole } from "@/config/roles"
 import { cn } from "@/lib/utils"
-import { useAuthSession, useLogout } from "@/modules/auth"
+import { useAuthSession, useLogout } from "@/features/auth"
 import { m } from "@/lib/i18n/messages";
 
 interface UserMenuProps {

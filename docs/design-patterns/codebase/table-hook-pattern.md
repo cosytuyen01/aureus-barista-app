@@ -2,7 +2,7 @@
 
 > **KHÔNG CÒN ÁP DỤNG**
 > Tài liệu này mô tả `useAdminTable` + `AdminDataGrid` trên nền Material React Table — cả ba đều **không tồn tại** trong repo, và `material-react-table`/`@mui/material` không có trong `package.json`.
-> Giữ lại chỉ để tra cứu quy ước cũ. Mẫu bảng đang dùng: `src/modules/app/users/hooks/use-users-table.tsx` (nền `useTableCore` + `DataTable`); component action tương ứng hiện nay là `ActionsButton` (`src/components/general/actions-button.tsx`, export mặc định).
+> Giữ lại chỉ để tra cứu quy ước cũ. Mẫu bảng đang dùng: `src/features/app/users/hooks/use-users-table.tsx` (nền `useTableCore` + `DataTable`); component action tương ứng hiện nay là `ActionsButton` (`src/components/general/actions-button.tsx`, export mặc định).
 
 
 ## Mục lục
@@ -34,7 +34,7 @@ Table hook là bridge giữa TanStack Query data và `useAdminTable`. Định ng
 ## 2. File Structure
 
 ```
-src/modules/<area>/
+src/features/<area>/
 ├── hooks/
 │   ├── use-*-query.ts          # TanStack Query hooks
 │   └── use-*-table.tsx        # THIS FILE — MRT table definition

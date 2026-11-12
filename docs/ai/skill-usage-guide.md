@@ -469,7 +469,7 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 /an-test ui http://localhost:3000/users
 
 # Run specific test file
-/an-test src/modules/app/users
+/an-test src/features/app/users
 ```
 
 ### `an-debug` — Investigation
@@ -492,7 +492,7 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 /an-scenario thêm chức năng export Excel
 
 # Generate từ file path
-/an-scenario src/modules/app/users/components/users-list-desktop.tsx
+/an-scenario src/features/app/users/components/users-list-desktop.tsx
 ```
 
 ### `an-predict` — Expert Debate
@@ -502,7 +502,7 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 /an-predict "Thêm real-time update cho dashboard bằng WebSocket thay vì polling"
 
 # Với files scope
-/an-predict "Refactor auth module sang server actions" --files src/modules/auth/**
+/an-predict "Refactor auth module sang server actions" --files src/features/auth/**
 ```
 
 ### `an-docs` — Documentation
@@ -512,7 +512,7 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 /an-docs update
 
 # Init docs cho module mới
-/an-docs init src/modules/app/users
+/an-docs init src/features/app/users
 
 # Summarize current state
 /an-docs summarize
@@ -584,7 +584,7 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 /an-verify "export CSV hoạt động đúng" --strict
 
 # 4. Review
-/code-review src/modules/app/users/
+/code-review src/features/app/users/
 
 # 5. Commit
 /an-git cm
@@ -598,7 +598,7 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 
 /an-verify "export CSV đã fix"
 
-/an-git cm --files src/modules/app/users/lib/user-format.ts
+/an-git cm --files src/features/app/users/lib/user-format.ts
 ```
 
 ### UI từ mockup

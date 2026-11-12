@@ -2,8 +2,8 @@ import axios from "axios"
 import {
   refreshAccessToken,
   redirectToLogin,
-} from "@/modules/auth/services/auth-session-refresh"
-import { clearSession } from "@/modules/auth/lib/auth-token"
+} from "@/features/auth/services/auth-session-refresh"
+import { clearSession } from "@/features/auth/lib/auth-token"
 import { APP_API_BASE_URL } from "@/config/env"
 import { ApiRequestError } from "@/lib/api/handle-api"
 

@@ -1,8 +1,8 @@
-import { clearSession } from "@/modules/auth/lib/auth-token"
+import { clearSession } from "@/features/auth/lib/auth-token"
 import {
   redirectToLogin,
   refreshAccessToken,
-} from "@/modules/auth/services/auth-session-refresh"
+} from "@/features/auth/services/auth-session-refresh"
 
 import { toApiRequestError, type ServerResult } from "./handle-api"
 

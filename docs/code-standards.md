@@ -15,21 +15,21 @@ Bốn tầng rạch ròi, chi tiết tại `docs/adr-001-state-boundary.md`:
 
 | Tầng | Tech | Vị trí |
 | --- | --- | --- |
-| Server data | TanStack Query | `src/lib/query/`, `src/modules/*/hooks/` |
-| Global UI | Zustand | `src/store/`, `src/modules/*/stores/` |
-| Tree-scoped provider | React Context | `src/lib/i18n/context.tsx`, `src/modules/auth/providers/` |
+| Server data | TanStack Query | `src/lib/query/`, `src/features/*/hooks/` |
+| Global UI | Zustand | `src/store/`, `src/features/*/stores/` |
+| Tree-scoped provider | React Context | `src/lib/i18n/context.tsx`, `src/features/auth/providers/` |
 | Local | `useState`/`useReducer` | trong component |
 
 Lưu ý `src/context/` không tồn tại — Context thật nằm ở i18n + auth providers.
 
 ## Module conventions
 
-- Mỗi module đặt dưới `src/modules/` với cấu trúc chuẩn: `components/`,
+- Mỗi module đặt dưới `src/features/` với cấu trúc chuẩn: `components/`,
   `screens/`, `hooks/`, `services/`, `stores/`, `mocks/`, `schemas/`, `types/`,
-  `lib/` (tham khảo module mẫu `src/modules/app/users/`).
+  `lib/` (tham khảo module mẫu `src/features/app/users/`).
 - **`services/index.ts` là điểm chọn mock/API duy nhất của module** — chọn theo
   `APP_USE_MOCK` (`@/config/env`). Riêng auth đổi mock trong server function
-  (`src/modules/auth/server/auth-functions.ts`) qua `APP_AUTH_USE_MOCK`.
+  (`src/features/auth/server/auth-functions.ts`) qua `APP_AUTH_USE_MOCK`.
 - Code chạy phía server: `createServerFn` trong `server/` của module (input
   kiểm bằng zod, mỗi handler tự kiểm phiên) và file `*.server.ts` cho helper
   server-only — import protection của TanStack Start chặn client import chúng. Caller chỉ phụ thuộc interface `IXxxService` ở `types/`.

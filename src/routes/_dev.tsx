@@ -2,9 +2,9 @@ import { createFileRoute, Outlet } from "@tanstack/react-router"
 
 import { DEV_NAV } from "@/config/nav"
 import { ProtectedShell } from "@/layouts/protected/protected-shell"
-import { SessionRestorer } from "@/modules/auth/components/session-restorer"
-import { resolvePortalGate } from "@/modules/auth/lib/portal-gate"
-import { AuthSessionProvider } from "@/modules/auth/providers/auth-session-provider"
+import { SessionRestorer } from "@/features/auth/components/session-restorer"
+import { resolvePortalGate } from "@/features/auth/lib/portal-gate"
+import { AuthSessionProvider } from "@/features/auth/providers/auth-session-provider"
 
 /** Dev Portal (`/monitoring`, `/feature-flags`, `/ui-kit/*`): Admin only. */
 export const Route = createFileRoute("/_dev")({

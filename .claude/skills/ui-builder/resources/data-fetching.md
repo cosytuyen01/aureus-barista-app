@@ -86,7 +86,7 @@ export function ProjectList() {
 ## Server Actions (Mutations)
 
 ```typescript
-// src/modules/projects/actions.ts
+// src/features/projects/actions.ts
 "use server";
 
 export async function createProject(formData: FormData) {
@@ -95,7 +95,7 @@ export async function createProject(formData: FormData) {
 }
 
 // In component
-import { createProject } from "@/modules/projects/actions";
+import { createProject } from "@/features/projects/actions";
 
 <form action={createProject}>
   <input name="name" />

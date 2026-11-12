@@ -93,7 +93,7 @@ reference_docs: []
 # Module architecture pattern
 module_pattern: ""
 # Golden path đề xuất cho large codebase:
-#   src/modules/<domain>/
+#   src/features/<domain>/
 #     types/        — domain types, DTOs, UI models
 #     services/     — API calls, data transform
 #     utils/        — pure helpers, formatters
@@ -132,7 +132,7 @@ Mục tiêu: Xây foundation đúng trước khi integrate API. Sai ở đây s�
 Architecture và module structure — có dễ mở rộng khi thêm API không?
 Component design — SRP, reusability, prop interface rõ ràng?
 TypeScript types — domain types có được define từ đầu không? Có sẵn sàng cho DTO mapping không?
-Mock data isolation — mock data có tách khỏi component logic không? (dùng mocks/ trong module — mẫu `src/modules/app/users/mocks/` — hay fixtures/) Dễ replace bằng real API call không?
+Mock data isolation — mock data có tách khỏi component logic không? (dùng mocks/ trong module — mẫu `src/features/app/users/mocks/` — hay fixtures/) Dễ replace bằng real API call không?
 Naming convention — nhất quán, bám domain?
 Design system foundation — có token system không? Component variant system?
 
@@ -335,7 +335,7 @@ API DTO và UI model có tách không?
 
 ui_first — Đánh giá readiness:
 
-Mock data có tách riêng khỏi component (mocks/ trong module — mẫu `src/modules/app/users/mocks/` — hoặc fixtures/)? Dễ replace không?
+Mock data có tách riêng khỏi component (mocks/ trong module — mẫu `src/features/app/users/mocks/` — hoặc fixtures/)? Dễ replace không?
 Có mock service layer không (function call giống real API)? Hay mock trực tiếp trong component?
 Đề xuất: service architecture khi integrate real backend
 
@@ -452,7 +452,7 @@ ESLint config chặt? Có rule chống any, console.log, magic number?
 Prettier nhất quán?
 TypeScript strict mode?
 Git hooks (Husky/lint-staged)? Commit convention (Conventional Commits)?
-Path alias rõ (@/modules/auth)? Không dùng relative path sâu?
+Path alias rõ (@/features/auth)? Không dùng relative path sâu?
 Unused import/dead code cleanup?
 CI quality gate: lint, typecheck, test pass bắt buộc trước merge?
 Large codebase thêm: Code ownership (CODEOWNERS)? Module boundary lint rule (ví dụ eslint-plugin-import để chặn cross-module import không đúng)?

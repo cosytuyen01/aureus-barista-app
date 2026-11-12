@@ -172,6 +172,6 @@ Chỉ thêm dòng liên quan tới task; mỗi dòng đã xác thực với `CLA
 | Chạm query/service/state | `Keep query keys in the module's *-keys.ts file and reuse them in every hook.` |
 | Trang/UI dùng chung | `Reuse existing wrappers under src/components/{category}/ (verify the export exists before importing); create a new component only when none fits.` |
 | Thêm state mới | `Follow docs/adr-001-state-boundary.md for where state lives.` |
-| Màn hình danh sách | `Follow the list-screen pattern of src/modules/app/users (screen orchestrates; users-list-desktop / users-list-mobile own UI and table logic).` |
+| Màn hình danh sách | `Follow the list-screen pattern of src/features/app/users (screen orchestrates; users-list-desktop / users-list-mobile own UI and table logic).` |
 
 Task ở repo khác (vd: sibling FE) → bỏ bảng này, dùng convention user nêu trong prompt.

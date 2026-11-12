@@ -140,7 +140,7 @@ Follow **ADR-001** (`docs/adr-001-state-boundary.md`):
 - Server data → TanStack Query (`src/lib/query/`)
 - Global UI state → Zustand (`src/store/`)
 - Tree-scoped provider → React Context (`src/context/`)
-- Module-scoped state → `src/modules/*/context/`
+- Module-scoped state → `src/features/*/context/`
 - Local state → `useState`/`useReducer`
 
 **Rule:** If `XContext` and `XStore` both exist for the same domain → kill Context, use Store.

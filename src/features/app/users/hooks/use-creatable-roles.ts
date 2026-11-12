@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 
 import { creatableRoles } from "@/config/roles"
-import { useAuthSession } from "@/modules/auth"
+import { useAuthSession } from "@/features/auth"
 import { lookupMessage } from "@/lib/i18n/messages";
 
 export interface CreatableRoleOption {

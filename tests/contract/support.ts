@@ -8,7 +8,7 @@ import type { RoleCode } from "@/config/roles"
 import {
   findMockUser,
   type MockUser,
-} from "@/modules/auth/mocks/auth-users.mock"
+} from "@/features/auth/mocks/auth-users.mock"
 
 export const AUTH_COOKIES = {
   access: "app_accessToken",

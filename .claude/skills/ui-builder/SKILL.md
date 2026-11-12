@@ -14,7 +14,7 @@ Core skill for implementing UI in this Next.js 16 App Router project. Acts as hu
 
 ## When to Use
 
-- Creating pages, layouts, components in `src/app/` or `src/modules/`
+- Creating pages, layouts, components in `src/app/` or `src/features/`
 - Building module features (dashboard, projects, auth, etc.)
 - Implementing data fetching patterns (Server Components, client fetch)
 - Routing with Next.js App Router conventions
@@ -38,16 +38,16 @@ Core skill for implementing UI in this Next.js 16 App Router project. Acts as hu
 
 - [ ] Page file at `src/app/(dashboard)/{route}/page.tsx` or `src/app/(public)/`
 - [ ] Server Component by default (no `"use client"`)
-- [ ] Push logic to `src/modules/{module}/components/`
+- [ ] Push logic to `src/features/{module}/components/`
 - [ ] Wrap in `AppCard`, use `PageHeader` from `@/components/layout/`
 - [ ] Handle loading via `loading.tsx`, errors via `error.tsx`
 
 ### New Module Checklist
 
-- [ ] Directory at `src/modules/{module-name}/`
+- [ ] Directory at `src/features/{module-name}/`
 - [ ] Subdirs: `components/`, `hooks/`, `helpers/`, `types/`
 - [ ] Export public API from `index.ts`
-- [ ] Import with `@/modules/{module-name}/...` or relative
+- [ ] Import with `@/features/{module-name}/...` or relative
 
 ---
 
@@ -108,7 +108,7 @@ import { toast } from "sonner";
 2. **Regular functions** — NOT `React.FC<Props>`, use `type Props` + `function Component()`
 3. **Tailwind + cn()** — utility classes with `cn()` for conditionals, no inline styles
 4. **shadcn/ui primitives** — import from `@/components/ui/*`, don't reinvent
-5. **Module-first** — domain logic in `src/modules/*`, shared in `src/components/*`
+5. **Module-first** — domain logic in `src/features/*`, shared in `src/components/*`
 6. **`@/` alias only** — no `~features`, `~components` etc.
 7. **sonner for toasts** — `toast.success()`, `toast.error()`
 8. **i18n via `useT()`** — `const { dict } = useT()` for translations

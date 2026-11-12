@@ -8,8 +8,8 @@ import {
 } from "@/lib/auth/login-redirect"
 import { redirectToPath } from "@/lib/navigation"
 import { createPageHead } from "@/lib/seo/page-head"
-import { fetchPortalState } from "@/modules/auth/lib/portal-gate"
-import LoginScreen from "@/modules/auth/screens/login-screen"
+import { fetchPortalState } from "@/features/auth/lib/portal-gate"
+import LoginScreen from "@/features/auth/screens/login-screen"
 
 type LoginSearch = { redirect?: string }
 

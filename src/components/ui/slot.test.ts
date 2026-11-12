@@ -8,10 +8,17 @@ const html = (node: ReactNode) => renderToStaticMarkup(node)
 
 describe("Slot", () => {
   it("merges props into its only child and lets the child win on conflicts", () => {
+    // Only JSX exempts `data-*` from excess-property checks; a variable does too.
+    const slotProps = {
+      className: "from-slot",
+      style: { color: "red" },
+      "data-who": "slot",
+      title: "slot",
+    }
     const markup = html(
       createElement(
         Slot,
-        { className: "from-slot", style: { color: "red" }, "data-who": "slot", title: "slot" },
+        slotProps,
         createElement("a", {
           className: "from-child",
           style: { margin: 4 },

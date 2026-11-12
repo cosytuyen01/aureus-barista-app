@@ -1,7 +1,7 @@
 # Form Pattern
 
 > **Áp dụng một phần**
-> Ví dụ `investors` trỏ tới module đã bị xoá. Mẫu form đang chạy: `src/modules/app/users/components/user-create-form.tsx` (react-hook-form + zodResolver, form tự gọi mutation và tự đóng modal) + `user-create-sheet.tsx` (wrapper `FormSheet`).
+> Ví dụ `investors` trỏ tới module đã bị xoá. Mẫu form đang chạy: `src/features/app/users/components/user-create-form.tsx` (react-hook-form + zodResolver, form tự gọi mutation và tự đóng modal) + `user-create-sheet.tsx` (wrapper `FormSheet`).
 > Primitive hiện có: `InputApp`, `TextAreaApp`, `SectionStack`, `StatusSwitch`, `AppDialog`. `AdminSheet` **không tồn tại** — sheet primitive hiện nay là `FormSheet` (`src/components/feedback/form-sheet.tsx`); mục 10-11 mô tả hệ filter sheet của repo cũ (`AdminFilters`, các FormSelect variant) — template hiện lọc trên URL (`useSearchStates`) + `SearchInput`, xem module mẫu `users`.
 
 

@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-router"
 import { useMemo } from "react"
 
-import { authKeys } from "@/modules/auth/constants"
+import { authKeys } from "@/features/auth/constants"
 
 /**
  * Navigation gateway. Callers keep the Next-shaped API (`useRouter`,

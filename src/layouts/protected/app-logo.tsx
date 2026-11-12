@@ -1,3 +1,4 @@
+import { AppImage } from "@/components/data-display/app-image"
 import { AppLink } from "@/components/navigation/app-link"
 import { memo } from "react"
 import { APP_LOGO } from "@/config/assets"
@@ -39,7 +40,7 @@ const AppLogo = ({
       aria-label={siteConfig.name}
       className="inline-flex items-center gap-2"
     >
-      <img
+      <AppImage
         src={APP_LOGO.icon}
         alt={siteConfig.name}
         width={36}

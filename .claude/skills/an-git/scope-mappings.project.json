@@ -4,17 +4,17 @@
   "mappings": [
     {
       "scope": "users",
-      "patterns": ["src/modules/app/users", "src/app/app/users"],
+      "patterns": ["src/features/app/users", "src/app/app/users"],
       "description": "Module users mẫu: danh sách, tạo user, phân vai"
     },
     {
       "scope": "auth",
-      "patterns": ["src/modules/auth", "src/app/api/auth", "src/lib/auth"],
+      "patterns": ["src/features/auth", "src/app/api/auth", "src/lib/auth"],
       "description": "Đăng nhập, phiên, refresh token, BFF auth"
     },
     {
       "scope": "landing",
-      "patterns": ["src/app/(landing)", "src/modules/landing"],
+      "patterns": ["src/app/(landing)", "src/features/landing"],
       "description": "Trang chủ công khai"
     },
     {

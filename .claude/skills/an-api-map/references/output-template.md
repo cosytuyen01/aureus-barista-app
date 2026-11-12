@@ -8,7 +8,7 @@ Markdown template cho file `plans/reports/api-map-{date}-{module}.md`.
 # API Map — Module {module}
 
 > Auto-generated bởi skill `/api-map`. KHÔNG edit tay — regenerate bằng `/api-map {module}`.
-> Generated: {YYYY-MM-DD} | Scope: `src/modules/{module}`
+> Generated: {YYYY-MM-DD} | Scope: `src/features/{module}`
 
 ## Tổng quan
 

@@ -23,8 +23,8 @@ Always follow `./.claude/rules/*`. Default order for fresh sessions:
 - **Template TanStack Start frontend-first (SSR), chạy được không cần backend.** Mock là nguồn dữ liệu mặc định (`VITE_USE_MOCK*`, đọc qua `src/config/env.ts`; biến server-only ở `src/config/env.server.ts`); đăng nhập mock tự ký token bằng `JWT_SECRET`. Bật backend thật: đặt `API_PROXY_TARGET` và tắt mock qua env — code không đổi, chỉ đổi nguồn dữ liệu tại service barrel.
 - Sidebar/nav config (`src/config/nav/`) **không** phải route inventory. Verify file route trong `src/routes/` tồn tại trước khi khẳng định route được implement.
 - Một origin, URL có `/` cuối. Route công khai chỉ có `/` (landing) và `/auth/login/`. Khu app (layout pathless `src/routes/_app.tsx`): `/dashboard/`, `/users/` — `users` là module mẫu. `/app/*`, `/dev/*` chỉ còn redirect về path sạch. Vai trò chỉ có `Admin`, `User` (`src/config/roles.ts`).
-- Dev Portal (`/monitoring/`, `/feature-flags/`, `/ui-kit/*/`) gate theo role qua `hasPortalAccess` trong `beforeLoad` của `src/routes/_dev.tsx` (helper `src/modules/auth/lib/portal-gate.ts`). Gate chỉ là UX; quyền dữ liệu nằm ở từng server function và backend.
-- Code chạy phía server: `createServerFn` (vd `src/modules/auth/server/auth-functions.ts`) và file `*.server.ts` (import protection chặn client import). Không có Server Component; không dùng `"use client"`.
+- Dev Portal (`/monitoring/`, `/feature-flags/`, `/ui-kit/*/`) gate theo role qua `hasPortalAccess` trong `beforeLoad` của `src/routes/_dev.tsx` (helper `src/features/auth/lib/portal-gate.ts`). Gate chỉ là UX; quyền dữ liệu nằm ở từng server function và backend.
+- Code chạy phía server: `createServerFn` (vd `src/features/auth/server/auth-functions.ts`) và file `*.server.ts` (import protection chặn client import). Không có Server Component; không dùng `"use client"`.
 - **Dữ liệu không chia theo phạm vi** trong template: mọi query trả về toàn bộ tập dữ liệu. Khi dự án cần chia nhỏ theo đơn vị, đó là thay đổi kiến trúc — làm có chủ đích, không tự thêm vào.
 - Trust live code and canonical rules over stale docs. If docs drift matters to the task, update docs in the same change.
 
@@ -37,13 +37,13 @@ Before creating anything new, grep `src/components/{category}/` for existing wra
 ### Layout patterns
 
 - `AppCard`, `AppToolBar` (kèm `AppToolBarFilters`/`AppToolBarActions`), `AppContentShell` từ `@/components/layout`.
-- List screen chỉ orchestration; biến thể `*-list-desktop.tsx` / `*-list-mobile.tsx` tự sở hữu UI và table logic (mẫu: `src/modules/app/users`).
+- List screen chỉ orchestration; biến thể `*-list-desktop.tsx` / `*-list-mobile.tsx` tự sở hữu UI và table logic (mẫu: `src/features/app/users`).
 - Bảng dùng hạ tầng chung trong `src/components/data-table` và `src/components/data-grid`. Do not create parallel button/card/input/table systems.
 
 ### Service and module boundaries
 
-- Prefer module-scoped logic under `src/modules/<area>/`; logic thật sự dùng chung nhiều module mới đưa vào `src/lib/`.
-- Service adapters must make the API/mock choice at the module barrel (`src/modules/*/services/index.ts`); callers should depend on the module service contract.
+- Prefer module-scoped logic under `src/features/<area>/`; logic thật sự dùng chung nhiều module mới đưa vào `src/lib/`.
+- Service adapters must make the API/mock choice at the module barrel (`src/features/*/services/index.ts`); callers should depend on the module service contract.
 - Do not invent parallel `v2`, `enhanced`, or duplicated wrappers when the existing file should be updated directly.
 
 ### i18n
@@ -55,9 +55,9 @@ Before creating anything new, grep `src/components/{category}/` for existing wra
 
 Follow **ADR-001** (`docs/adr-001-state-boundary.md`) for state boundary rules:
 
-- TanStack Query (`src/lib/query/` + `src/modules/*/hooks/`) → server state (cache, mutation, optimistic).
-- Zustand (`src/store/` cấp app, `src/modules/*/stores/` cấp module) → global/client UI state; module state mới dùng Zustand singleton với selector `useXxxContext`.
-- React Context chỉ cho tree-scoped provider — vị trí thật là `src/modules/auth/providers/` (AuthSessionProvider); locale do Paraglide giữ (`useLocale`); không tạo `src/context/` mới.
+- TanStack Query (`src/lib/query/` + `src/features/*/hooks/`) → server state (cache, mutation, optimistic).
+- Zustand (`src/store/` cấp app, `src/features/*/stores/` cấp module) → global/client UI state; module state mới dùng Zustand singleton với selector `useXxxContext`.
+- React Context chỉ cho tree-scoped provider — vị trí thật là `src/features/auth/providers/` (AuthSessionProvider); locale do Paraglide giữ (`useLocale`); không tạo `src/context/` mới.
 - Query keys đặt trong file `*-keys.ts` của module và dùng lại xuyên suốt các hook.
 - Local component state → `useState`/`useReducer`.
 

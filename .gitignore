@@ -115,3 +115,6 @@ plans/*
 # TanStack Start / Vite / Nitro output
 /.tanstack/
 /.nitro/
+
+# WebP copies written by scripts/build-responsive-images.mjs
+/public/_img/

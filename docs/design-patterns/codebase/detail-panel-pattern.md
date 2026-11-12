@@ -39,7 +39,7 @@ Dùng **Master-Detail Layout** khi detail phức tạp, nhiều tab, hoặc cầ
 Module `employees` (repo cũ — đã bị xoá khỏi template) là canonical implementation trong thiết kế dưới đây:
 
 ```
-src/modules/system/employees/
+src/features/system/employees/
 ├── components/
 │   ├── employees-detail-panel.tsx    ← DetailPanelShell + tabs wiring (canonical)
 │   ├── info-tab.tsx                 ← Full 12-col grid layout

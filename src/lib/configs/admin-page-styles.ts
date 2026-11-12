@@ -343,7 +343,7 @@ export const adminPageStyles = {
 
   /**
    * Bottom inspector sheet — master-detail panel under AdminDataGrid (non-modal).
-   * Golden reference: `src/modules/projects/components/project-detail-sheet.tsx`.
+   * Golden reference: `src/features/projects/components/project-detail-sheet.tsx`.
    * Contract: `docs/design/bottom-inspector-sheet.md`.
    */
   bottomInspectorSheetContent:

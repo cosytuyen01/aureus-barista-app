@@ -27,6 +27,6 @@ hiện do mock service của từng module cung cấp (cờ `VITE_USE_MOCK_AUTH`
    `TEMPLATE-ENUM.md`).
 2. Ghi **đường dẫn trần** của backend (không kèm `/api/proxy`), module FE chịu
    trách nhiệm, HTTP method, nguồn (file đặc tả + service FE, ví dụ
-   `src/modules/app/users/services/`), và trạng thái (`mock` / `đã tích hợp` / `đang làm`).
+   `src/features/app/users/services/`), và trạng thái (`mock` / `đã tích hợp` / `đang làm`).
 3. Một endpoint một dòng. Endpoint bỏ khỏi tích hợp thì xoá hẳn dòng — không giữ
    chú thích "đã gỡ".

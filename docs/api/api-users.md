@@ -1,7 +1,7 @@
 ---
 report_type: api-documentation
 generated_at: "2026-10-22"
-source: "src/modules/app/users (services/user-service.ts, types/user.ts, mocks/user-mock-service.ts)"
+source: "src/features/app/users (services/user-service.ts, types/user.ts, mocks/user-mock-service.ts)"
 agent_or_skill: api-docs
 ---
 
@@ -9,7 +9,7 @@ agent_or_skill: api-docs
 
 ## Introduction
 
-Quản lý người dùng của ứng dụng — danh sách user (phân trang server-side) và tạo user mới. Đây là contract mà module mẫu `src/modules/app/users/` đang gọi; mock bám đúng hình dạng dữ liệu này nên tắt `VITE_USE_MOCK` là đổi nguồn chứ không đổi hình dạng.
+Quản lý người dùng của ứng dụng — danh sách user (phân trang server-side) và tạo user mới. Đây là contract mà module mẫu `src/features/app/users/` đang gọi; mock bám đúng hình dạng dữ liệu này nên tắt `VITE_USE_MOCK` là đổi nguồn chứ không đổi hình dạng.
 
 ## General Information
 

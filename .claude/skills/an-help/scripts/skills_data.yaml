@@ -9,7 +9,7 @@
   path: agent-browser\SKILL.md
 - argument_hint: '<module-name>'
   category: dev-tools
-  description: Auto-generate API Map report for a Next.js module. Scans src/modules/<name>/
+  description: Auto-generate API Map report for a Next.js module. Scans src/features/<name>/
     to extract endpoints, hooks, screens, cache tiers. Use when documenting API integration
     surface, onboarding new module, or before UI changes affecting API contracts.
   has_references: true

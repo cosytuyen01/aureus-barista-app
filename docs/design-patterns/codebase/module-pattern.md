@@ -2,7 +2,7 @@
 
 > **Trạng thái (cập nhật 2026-11-01 — app chạy TanStack Start)**
 > Không còn Server Component hay `"use client"`: route file trong `src/routes/` chỉ ghép screen; code server đặt trong `server/` của module (`createServerFn`) hoặc file `*.server.ts`.
-> Module tham chiếu sống hiện tại là **`src/modules/app/users/`** — module mẫu duy nhất của template, mọi ví dụ chạy thật đều trỏ về đây.
+> Module tham chiếu sống hiện tại là **`src/features/app/users/`** — module mẫu duy nhất của template, mọi ví dụ chạy thật đều trỏ về đây.
 > Repo **không dùng** Material React Table / MUI. Bảng dữ liệu dựng bằng `components/ui/table.tsx` + `@tanstack/react-table`.
 > Các tên `AdminPageShell` / `AdminDataGrid` / `useAdminTable` / `ButtonActions` gặp trong ví dụ là hệ admin của **repo cũ** — template hiện dùng `AppContentShell` + `DataTable` + `useTableCore` + `ActionsButton` (xem `reuse-catalog.md`).
 > URL state dùng **`useSearchStates`** (`src/lib/url-state/use-search-state.ts`, trên search params của TanStack Router) thay cho `useURLState`. Phân trang thống nhất `pageNumber` **1-based** (`src/types/pagination.ts`).
@@ -105,7 +105,7 @@
 ## 3. Cấu trúc thư mục bắt buộc
 
 ```
-src/modules/<area>/
+src/features/<area>/
 ├── components/                 # Screen-level UI components (sheets, detail panels, tabs)
 │   ├── *.sheet.tsx              # Bottom sheet / side sheet cho create/edit
 │   ├── *.panel.tsx              # Detail panel (Master-Detail pattern)
@@ -653,7 +653,7 @@ Khi module A cần gọi service từ module B (vd: `users → auth` qua `useAut
 
 | Quy tắc | Implementation |
 |---------|---------------|
-| **Import trực tiếp** từ barrel export của module B | `import { useAuthSession } from "@/modules/auth"` |
+| **Import trực tiếp** từ barrel export của module B | `import { useAuthSession } from "@/features/auth"` |
 | **KHÔNG tạo facade** giữa 2 module | Tránh indirection thừa |
 | **KHÔNG duplicate logic** vào module A | Nếu cần wrapper → đặt tại module B, không phải module A |
 
@@ -661,7 +661,7 @@ Ví dụ thực tế (`users/screens/users-list-screen.tsx`):
 
 ```typescript
 // Cross-module: màn users đọc vai trò hiện tại từ auth để chặn cổng màn
-import { useAuthSession } from "@/modules/auth";
+import { useAuthSession } from "@/features/auth";
 
 export function UsersListScreen() {
   const { session } = useAuthSession();
@@ -1653,7 +1653,7 @@ Hạ tầng dùng chung ở `src/lib/mock/`:
 ### Cấu trúc thư mục
 
 ```text
-src/modules/app/<area>/
+src/features/app/<area>/
 ├── types/
 │   ├── <area>.ts                # thực thể + enum domain
 │   └── <area>-service.ts        # params, payload, interface I<Area>Service
@@ -1671,10 +1671,10 @@ Domain types nằm ở `types/`, **không** nằm trong `mocks/`. File mock serv
 
 ### Quy tắc
 
-- **Dữ liệu sinh cố định, không random**: tính giá trị từ chỉ số của bản ghi (xem `seedUsers()` trong `src/modules/app/users/mocks/user-mock-service.ts`) để ảnh chụp màn hình và test ổn định giữa các lần chạy.
+- **Dữ liệu sinh cố định, không random**: tính giá trị từ chỉ số của bản ghi (xem `seedUsers()` trong `src/features/app/users/mocks/user-mock-service.ts`) để ảnh chụp màn hình và test ổn định giữa các lần chạy.
 - **Phân bố có chủ đích** thay vì ngẫu nhiên đều — dữ liệu demo trông giống thật hơn (ví dụ: đa số bản ghi đang hoạt động).
 - **Tạo bản ghi mới**: dựng từ `generateX(nextId - 1)` rồi ghi đè bằng dữ liệu người dùng nhập, nhờ vậy các trường chỉ đọc luôn hợp lệ mà form không cần khai báo.
 - **Lọc và sắp xếp trước khi phân trang**: `getList` lọc theo `keyword`, sắp xếp theo `sortBy`/`sortOrder` rồi mới cắt trang — `TotalItem` là tổng sau khi lọc.
 - ⚠️ `createMockStore` giữ state ở **phạm vi module** nên trên server state dùng chung giữa các request. Trên server chỉ được **đọc** mock (route loader prefetch lúc SSR, seed cố định nên khớp dữ liệu trình duyệt); mọi thao tác ghi (tạo/sửa/xoá) chạy từ client qua TanStack Query — không gọi mutation mock trong server function hay server route.
 
-Tham chiếu đầy đủ: `src/modules/app/users/mocks/user-mock-service.ts`.
+Tham chiếu đầy đủ: `src/features/app/users/mocks/user-mock-service.ts`.

@@ -16,7 +16,7 @@ import { useBreakpoint } from "@/hooks/use-breakpoint"
 import { useLastPageGuard } from "@/hooks/use-last-page-guard"
 import { useListEmptyState } from "@/hooks/use-list-empty-state"
 import { useSearchStates } from "@/lib/url-state/use-search-state"
-import { useAuthSession } from "@/modules/auth"
+import { useAuthSession } from "@/features/auth"
 
 import { UserCreateSheet } from "../components/user-create-sheet"
 import { UsersListDesktop } from "../components/users-list-desktop"

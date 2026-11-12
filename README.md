@@ -10,8 +10,8 @@ Khi backend thật sẵn sàng, chỉ đổi nguồn dữ liệu ở service bar
 
 - **TanStack Start + TanStack Router (file-based) + React 19 + TypeScript 5 (strict)**; Vite 8 + Nitro (Node server); Tailwind v4 (`@tailwindcss/vite`) + shadcn (style `base-mira`, primitive Base UI); TanStack Query/Table/Virtual; Zustand; URL state trên search params của router (`src/lib/url-state/`); zod + react-hook-form; recharts; lucide-react; jose.
 - **SSR mọi route**; route loader prefetch dữ liệu quan trọng (`/users/`) và gửi kèm HTML qua `setupRouterSsrQueryIntegration`.
-- **Auth hoàn chỉnh bằng server function** (`src/modules/auth/server/auth-functions.ts`): đăng nhập, refresh rotation, logout/logout-all, cookie httpOnly tiền tố `app_*`; refresh token chỉ gửi tới `/_serverFn`. CSRF middleware bật cho mọi server function (`src/start.ts`).
-- **Cổng route**: layout pathless `_app` / `_dev` đọc phiên trên server trong `beforeLoad` (`src/modules/auth/lib/portal-gate.ts`), trả `Cache-Control: private, no-store`.
+- **Auth hoàn chỉnh bằng server function** (`src/features/auth/server/auth-functions.ts`): đăng nhập, refresh rotation, logout/logout-all, cookie httpOnly tiền tố `app_*`; refresh token chỉ gửi tới `/_serverFn`. CSRF middleware bật cho mọi server function (`src/start.ts`).
+- **Cổng route**: layout pathless `_app` / `_dev` đọc phiên trên server trong `beforeLoad` (`src/features/auth/lib/portal-gate.ts`), trả `Cache-Control: private, no-store`.
 - **Vai trò**: `Admin`, `User` (`src/config/roles.ts`). `Admin` tạo được user; `User` không tạo ai. Dev Portal chỉ `Admin` vào được.
 - **App Portal**: `/dashboard/` (màn chào trung tính) và `/users/` — module mẫu đầy đủ: mock service, server function cho API thật, list desktop + mobile, form tạo trong sheet, query keys, service barrel chọn mock/API.
 - **Dev Portal**: `/monitoring/`, `/feature-flags/`, `/ui-kit/*/` (showcase component + error states).
@@ -36,7 +36,7 @@ pnpm dev
 ```
 
 1. Mở <http://localhost:3005> — dev server chạy cổng **3005** (`server.port` trong `vite.config.ts`).
-2. Đăng nhập bằng tài khoản mock trong `src/modules/auth/mocks/auth-users.mock.ts` — mỗi vai trò một tài khoản, mật khẩu demo nằm trong file đó.
+2. Đăng nhập bằng tài khoản mock trong `src/features/auth/mocks/auth-users.mock.ts` — mỗi vai trò một tài khoản, mật khẩu demo nằm trong file đó.
 3. Bật backend thật: đặt `API_PROXY_TARGET` (ví dụ `https://api.example.com/api/v1`) và chuyển `VITE_USE_MOCK_AUTH=false`, `VITE_USE_MOCK=false` trong `.env.local`.
 
 ## Bắt đầu dự án mới
@@ -44,13 +44,13 @@ pnpm dev
 1. Đổi `name` và `description` trong `package.json`.
 2. Đổi branding: `src/config/site.ts` (nơi duy nhất giữ tên, mô tả, URL), `public/logo/logo.svg`, `public/icon.svg`.
 3. Đổi tiền tố cookie/storage nếu chạy chung localhost với app khác:
-   - cookie `app_*` — `src/modules/auth/constants.ts`;
+   - cookie `app_*` — `src/features/auth/constants.ts`;
    - `APPEARANCE_STORAGE_KEY` — `src/config/appearance.ts`;
    - `TABLE_PREFS_STORAGE_PREFIX` — `src/lib/table/table-settings-kit.ts`.
 4. Đặt bộ vai trò thật trong `src/config/roles.ts` — mã vai trò phải khớp đúng chuỗi backend trả trong token.
 5. Rà `.env.local`: đặt `VITE_APP_ENV` và `REFRESH_TOKEN_MAX_AGE_DAYS`; khi backend sẵn sàng, tắt cả hai cờ mock và đặt `API_PROXY_TARGET` (mục 3 ở trên).
-6. Thay `/dashboard/` (hiện là màn chào tại `src/modules/app/dashboard/screens/dashboard-screen.tsx`) và trang chủ landing bằng nội dung dự án.
-7. Tạo module nghiệp vụ mới bám cấu trúc `src/modules/app/users/`; nếu không dùng `users` thì xoá module + route `src/routes/_app.users.tsx` + mục menu trong `src/config/nav/`.
+6. Thay `/dashboard/` (hiện là màn chào tại `src/features/app/dashboard/screens/dashboard-screen.tsx`) và trang chủ landing bằng nội dung dự án.
+7. Tạo module nghiệp vụ mới bám cấu trúc `src/features/app/users/`; nếu không dùng `users` thì xoá module + route `src/routes/_app.users.tsx` + mục menu trong `src/config/nav/`.
 8. Cập nhật `CLAUDE.md` và `docs/` theo domain của dự án.
 9. Thiết lập secrets/vars deploy theo `docs/deployment-guide.md` (`APP_NAME` là bắt buộc).
 10. `git init` và commit đầu tiên.
@@ -69,7 +69,7 @@ src/
 │   └── -components/  # Component chỉ route dùng (tiền tố `-` để không thành route)
 ├── router.tsx        # getRouter(): QueryClient theo request, trailing slash
 ├── start.ts          # Request middleware: 308 thêm `/`, CSRF cho server function
-├── modules/          # Đơn vị code chính: auth/, landing/, app/{dashboard,users}
+├── features/         # Đơn vị code chính: auth/, landing/, app/{dashboard,users}
 ├── components/       # UI dùng chung theo category (ui/, data-table/, feedback/, layout/…)
 ├── lib/              # api/, auth/, configs/, i18n/, mock/, monitoring/, query/, seo/, table/, url-state/
 ├── providers/        # Cây provider phía client

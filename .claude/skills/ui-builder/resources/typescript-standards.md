@@ -62,7 +62,7 @@ export function AdminDataGrid<TData extends Record<string, any>>({ table, classN
 Define in module `types/` directory:
 
 ```typescript
-// src/modules/projects/types/index.ts
+// src/features/projects/types/index.ts
 export type Project = {
   id: string;
   name: string;
@@ -130,7 +130,7 @@ const isActive = (status: ProjectStatus) => status === "active";
 ## Module Type Exports
 
 ```typescript
-// src/modules/projects/index.ts
+// src/features/projects/index.ts
 export { ProjectList } from "./components/project-list";
 export { useProjects } from "./hooks/use-projects";
 export type { Project, ProjectStatus } from "./types";

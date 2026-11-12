@@ -1,13 +1,13 @@
 ---
 report_type: api-documentation
 generated_at: "2026-10-22"
-source: "src/modules/auth/server/auth-functions.ts (server functions) + src/modules/auth (constants, auth-cookies.server, auth-bff.server, auth-claims, auth-mock.server)"
+source: "src/features/auth/server/auth-functions.ts (server functions) + src/features/auth (constants, auth-cookies.server, auth-bff.server, auth-claims, auth-mock.server)"
 agent_or_skill: api-docs
 ---
 
 # API Documentation: Authentication (Auth)
 
-> **Cập nhật 2026-11-01 — app chạy TanStack Start.** Giao diện không còn gọi route HTTP `/api/auth/*`. Mỗi thao tác bên dưới giờ là một **server function** (`src/modules/auth/server/auth-functions.ts`), gọi qua `authService` (`src/modules/auth/services/auth-service.ts`); URL nội bộ `/_serverFn/…` do framework sinh, không phải contract công khai.
+> **Cập nhật 2026-11-01 — app chạy TanStack Start.** Giao diện không còn gọi route HTTP `/api/auth/*`. Mỗi thao tác bên dưới giờ là một **server function** (`src/features/auth/server/auth-functions.ts`), gọi qua `authService` (`src/features/auth/services/auth-service.ts`); URL nội bộ `/_serverFn/…` do framework sinh, không phải contract công khai.
 >
 > | Mục cũ (BFF) | Server function |
 > | --- | --- |
@@ -96,7 +96,7 @@ Mọi route `/api/auth/*` trả envelope thống nhất:
 
 Lỗi **do BFF tự sinh** (không cần backend): `VALIDATION`, `REFRESH_TOKEN_REQUIRED`, `REFRESH_TOKEN_INVALID`, `NETWORK_ERROR`, `UPSTREAM_ERROR`, `EMPTY_DATA`, `INVALID_CREDENTIALS` (mock).
 
-Lỗi **map từ upstream**: backend trả câu tiếng Anh trong `error`; `mapUpstreamError` (`src/modules/auth/utils/auth-bff.ts`) khớp theo chuỗi:
+Lỗi **map từ upstream**: backend trả câu tiếng Anh trong `error`; `mapUpstreamError` (`src/features/auth/utils/auth-bff.ts`) khớp theo chuỗi:
 
 | Chuỗi upstream (không phân biệt hoa thường) | Code BFF trả | HTTP |
 | ------------------------------------------- | ------------ | ---- |
@@ -167,7 +167,7 @@ Lỗi **map từ upstream**: backend trả câu tiếng Anh trong `error`; `mapU
 
 **Hành vi:**
 
-- Mock (`NEXT_PUBLIC_USE_MOCK_AUTH=true`): khớp tài khoản trong `src/modules/auth/mocks/auth-users.mock.ts`, ký token bằng `JWT_SECRET` (HS256), access token sống 15 phút.
+- Mock (`NEXT_PUBLIC_USE_MOCK_AUTH=true`): khớp tài khoản trong `src/features/auth/mocks/auth-users.mock.ts`, ký token bằng `JWT_SECRET` (HS256), access token sống 15 phút.
 - Thật: chuyển tiếp `{ username, password }` lên `POST {API_PROXY_TARGET}/auth/login`, thử lại đúng một lần khi rớt kết nối đầu; thiếu `accessToken`/`expiresAt` trong response upstream → `UPSTREAM_ERROR` 502.
 
 **Example Response (401 Unauthorized):**

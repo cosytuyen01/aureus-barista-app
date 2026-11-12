@@ -1,5 +1,5 @@
 import { cn } from "@/lib"
-import { SectionEyebrow } from "@/modules/landing/components/primitives/section-heading"
+import { SectionEyebrow } from "@/features/landing/components/primitives/section-heading"
 import { m } from "@/lib/i18n/messages";
 
 /**

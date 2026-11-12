@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 
-import { fetchPortalState } from "@/modules/auth/lib/portal-gate"
+import { fetchPortalState } from "@/features/auth/lib/portal-gate"
 
 /**
  * Unknown URLs behave as in the Next app: anonymous visitors are sent to sign

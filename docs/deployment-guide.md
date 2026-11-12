@@ -55,7 +55,7 @@ pnpm build
 ```
 
 **Verify:**
-- `pnpm build` tạo `.output/server/index.mjs` và `.output/public/` không lỗi.
+- `pnpm build` chạy `pnpm images` (WebP nhiều cỡ cho `public/images`, `public/logo` vào `public/_img/`, cần `sharp`), rồi tạo `.output/server/index.mjs` và `.output/public/` (asset nén sẵn gzip/brotli) không lỗi.
 - Không có lỗi import protection (file `*.server.ts` bị client import).
 - Type errors phải fix trước khi push (CI chặn).
 
@@ -111,7 +111,7 @@ FE không có DB riêng — toàn bộ persistence thuộc backend. Template ch�
 
 Khi nối backend thật:
 1. Tắt mock: `VITE_USE_MOCK_AUTH=false` + `VITE_USE_MOCK=false` (rồi build lại).
-2. Đổi nguồn dữ liệu ở barrel `services/index.ts` của từng module (`src/modules/<area>/`) — mock bám contract nên chỉ đổi nguồn, không đổi hình dạng dữ liệu.
+2. Đổi nguồn dữ liệu ở barrel `services/index.ts` của từng module (`src/features/<area>/`) — mock bám contract nên chỉ đổi nguồn, không đổi hình dạng dữ liệu.
 3. Verify `pnpm typecheck` vẫn pass.
 
 ## 4. Post-deploy Verification
@@ -198,7 +198,7 @@ Biến công khai đọc tại `src/config/env.ts`; biến server-only tại `sr
 - **Trailing slash**: trang có `/` cuối; URL thiếu `/` nhận 308 (`src/start.ts`). Kiểm canonical URL khi audit SEO.
 - **Ảnh**: chỉ dùng ảnh trong `public/` qua `<img>`; không còn optimizer `next/image`.
 - **SVG import**: `import Icon from "./x.svg?react"` (`vite-plugin-svgr`) cho component; import không hậu tố trả URL.
-- **Cookie host-only**: app chạy một origin; cookie không đặt `domain`. Deploy nhiều domain phải xem lại `src/modules/auth/utils/auth-cookies.server.ts`.
+- **Cookie host-only**: app chạy một origin; cookie không đặt `domain`. Deploy nhiều domain phải xem lại `src/features/auth/utils/auth-cookies.server.ts`.
 - **TanStack Query SSR**: router tạo QueryClient mới mỗi request trên server (`createServerQueryClient`); trình duyệt dùng singleton. Không gọi `createBrowserQueryClient()` ở code chạy trên server.
 - **Build xoá output đang chạy**: `scripts/deploy.sh` xoá `.output` rồi build trong khi PM2 vẫn phục vụ từ thư mục đó — app lỗi trong lúc build (giống cách cũ với Next). Muốn không gián đoạn thì build vào thư mục khác rồi đổi.
 - **Log retention**: log PM2 ở `/var/log/pm2/` + `pm2-logrotate`.
