@@ -1,7 +1,7 @@
 # Source inventory
 
 > Danh mục nguồn: route → screen → họ màn, overlay, quyết định giữ / xoá có bằng chứng. Nguồn đúng cho "route này có thật chưa" — không suy từ `src/config/nav/`.
-> Cập nhật: 2026-11-28 · Đối chiếu code tới commit `5b6c17e`
+> Cập nhật: 2026-11-28 · Đối chiếu code tới commit `89c2b7a` (+ plan `261128-1301-port-shared-core`)
 
 ## 1. Baseline
 
@@ -25,7 +25,8 @@
 
 ## 3. Overlay
 
-- Sheet / dialog mount trong screen sở hữu (vd `UserCreateSheet` trong `UsersListScreen`); chưa có host overlay global.
+- `GlobalOverlays` (`src/layouts/protected/global-overlays.tsx`) mount một lần trong `ProtectedShell` (cả `_app` và `_dev`): `AppSheetStackHost` (lớp phủ chung của mọi `AppSheet`) + sheet mở bằng cờ store (`UserCreateSheet`).
+- Overlay theo store đóng khi đổi route (`CLOSE_ON_NAVIGATE`); sheet chỉ mount lần mở đầu (`MountOnFirstOpen`).
 
 ## 4. Giữ lại — có lý do
 

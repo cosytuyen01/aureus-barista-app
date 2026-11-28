@@ -14,8 +14,9 @@ interface UserCreateSheetProps {
  * Sheet tạo user — tự suy trạng thái mở từ store. `onOpenChange` chặn đóng
  * giữa chừng khi đang lưu.
  *
- * Nơi DUY NHẤT tạo tài khoản (`POST /auth/users`): màn Người dùng mount sheet
- * này và nhận `onCreated` để biết tài khoản vừa tạo.
+ * Nơi DUY NHẤT tạo tài khoản (`POST /auth/users`). Mount một lần trong
+ * `GlobalOverlays`; danh sách tự tải lại nhờ `useCreateUser` invalidate
+ * `userKeys.root`. `onCreated` để màn khác muốn biết tài khoản vừa tạo.
  */
 const UserCreateSheetBase = ({ onCreated }: UserCreateSheetProps) => {
   const modals = useUsersContext((s) => s.modals)

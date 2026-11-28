@@ -1,6 +1,6 @@
 /**
  * Bảng Người dùng — bản desktop, chế độ paginated (phân trang + sort phía
- * server). Toolbar ở `actions` của shell,
+ * server) qua `useUsersTable` (`useServerTable` + kit cố định). Toolbar ở `actions` của shell,
  * mọi thay đổi filter đẩy lên screen qua `onFiltersChange`.
  */
 
@@ -17,17 +17,23 @@ import { FilteredEmptyState } from "@/components/data-display"
 import SearchInput from "@/components/data-entry/search-input"
 import { DataTable } from "@/components/data-table/data-table"
 import { useUsersTable } from "../hooks/use-users-table"
-import type {
-  UserSortField,
-  UserSortOrder,
-  UsersFilterPatch,
+import {
+  USER_SORT_FIELDS,
+  type UserSortField,
+  type UserSortOrder,
+  type UsersFilterPatch,
 } from "../schemas/users-filter-schema"
 import { useUsersContext } from "../stores/users-store"
 import type { User } from "../types/user"
 import { m } from "@/lib/i18n/messages";
 
+const isUserSortField = (value: string): value is UserSortField =>
+  (USER_SORT_FIELDS as readonly string[]).includes(value)
+
 interface UsersListDesktopProps {
   items: User[]
+  /** Tổng số người dùng phía server (envelope `TotalItem`). */
+  totalItem: number
   isLoading: boolean
   isFetching: boolean
   onRefetch: () => void
@@ -46,6 +52,7 @@ interface UsersListDesktopProps {
 
 export function UsersListDesktop({
   items,
+  totalItem,
   isLoading,
   isFetching,
   onRefetch,
@@ -69,6 +76,7 @@ export function UsersListDesktop({
     data: items,
     isLoading: isLoading || isFetching,
     pageCount,
+    rowCount: totalItem,
     pageIndex,
     pageSize,
     sortBy,
@@ -79,12 +87,16 @@ export function UsersListDesktop({
         pageNumber: next.pageIndex + 1,
         pageSize: next.pageSize,
       }),
-    onSortChange: onFiltersChange,
+    // Bỏ sort (`sortBy: ""`) hay field lạ → về mặc định `CreatedAt desc`, vì
+    // URL của màn chỉ nhận ba field BE sort được.
+    onSortingChange: (next) =>
+      onFiltersChange(
+        isUserSortField(next.sortBy)
+          ? { sortBy: next.sortBy, sortOrder: next.sortOrder }
+          : { sortBy: "CreatedAt", sortOrder: "desc" }
+      ),
   })
 
-  // Toolbar ở `actions` của shell (cùng hàng tiêu đề). KHÔNG truyền qua
-  // `DataTable topToolbar`: `useUsersTable` tắt `enableTopToolbar` nên
-  // `DataTable` sẽ bỏ qua cả thanh (mất tìm kiếm + Thêm).
   return (
     <AppContentShell title={m["users.title"]()} isTableShell>
       <DataTable

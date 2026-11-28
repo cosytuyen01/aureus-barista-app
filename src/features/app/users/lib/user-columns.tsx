@@ -10,9 +10,10 @@ import { m } from "@/lib/i18n/messages";
 
 /**
  * Memo một lần (đổi ngôn ngữ remount cả cây) — mảng cột mới mỗi render khiến `useTableCore` dựng lại
- * column model mỗi lần. Chỉ 3 cột BE sort được (`USER_SORT_FIELD_TO_COLUMN`);
+ * column model mỗi lần. Chỉ 3 cột BE sort được (`usersTableKit.sortFields`);
  * cột khác phải `enableSorting: false`, nếu không bấm header sẽ bị
- * `useUsersTable` đổi ngược về `CreatedAt desc`.
+ * `UsersListDesktop` đổi ngược về `CreatedAt desc`. `id` cột phải trùng
+ * `USERS_COLUMN_SPECS`.
  */
 export function useUserColumns(): ColumnDef<User>[] {
   return useMemo<ColumnDef<User>[]>(

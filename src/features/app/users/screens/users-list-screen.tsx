@@ -18,7 +18,6 @@ import { useListEmptyState } from "@/hooks/use-list-empty-state"
 import { useSearchStates } from "@/lib/url-state/use-search-state"
 import { useAuthSession } from "@/features/auth"
 
-import { UserCreateSheet } from "../components/user-create-sheet"
 import { UsersListDesktop } from "../components/users-list-desktop"
 import { UsersListMobile } from "../components/users-list-mobile"
 import { useUsersListData } from "../hooks/use-users-list-data"
@@ -83,8 +82,6 @@ export function UsersListScreen() {
 
   return (
     <>
-      <UserCreateSheet onCreated={() => void setFilters({ pageNumber: 1 })} />
-
       {isMobile ? (
         <UsersListMobile
           items={list.items}
@@ -105,6 +102,7 @@ export function UsersListScreen() {
       ) : (
         <UsersListDesktop
           items={list.items}
+          totalItem={list.totalItem}
           isLoading={list.isLoading}
           isFetching={list.isFetching}
           onRefetch={list.refetch}

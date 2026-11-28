@@ -1,121 +1,53 @@
-import { useMemo } from "react"
-import type { SortingState, Updater } from "@tanstack/react-table"
-
 import {
-  useTableCore,
-  type TableCoreInstance,
-} from "@/hooks/table/use-table-core"
+  useServerTable,
+  type ServerTableProps,
+  type TableColumnHandlers,
+} from "@/hooks/table/use-server-table"
+import type { TableCoreInstance } from "@/hooks/table/use-table-core"
 
-import type { User } from "../types/user"
-import type {
-  UserSortField,
-  UserSortOrder,
-} from "../schemas/users-filter-schema"
 import { useUserColumns } from "../lib/user-columns"
-
-export const USER_SORT_FIELD_TO_COLUMN: Record<UserSortField, string> = {
-  CreatedAt: "CreatedAt",
-  FullName: "fullName",
-  Username: "username",
-}
-
-interface UseUsersTableArgs {
-  data: User[]
-  isLoading: boolean
-  pageCount: number
-  pageIndex: number
-  pageSize: number
-  sortBy: UserSortField
-  sortOrder: UserSortOrder
-  onPaginationChange: (next: { pageIndex: number; pageSize: number }) => void
-  onSortChange: (next: {
-    sortBy: UserSortField
-    sortOrder: UserSortOrder
-  }) => void
-}
+import {
+  USERS_TABLE_SETTINGS,
+  usersTableKit,
+} from "../lib/users-table-settings"
+import type { User } from "../types/user"
 
 export type UsersTable = TableCoreInstance<User>
 
+/** Không có "Cấu hình bảng" nên không có gì để ghi khi bảng đổi cột. */
+const NO_COLUMN_HANDLERS: TableColumnHandlers = {
+  onColumnSizingChange: () => {},
+  onColumnPinningChange: () => {},
+  onColumnVisibilityChange: () => {},
+}
+
 /**
- * Bảng Users desktop — manualPagination + manualSorting (server-side). Không
- * TableSettings theo yêu cầu user.
+ * Bảng Người dùng desktop: phân trang + sort phía server qua `useServerTable`
+ * (cùng khuôn bảng Nông hộ). Cố ý không có "Cấu hình bảng" theo yêu cầu người
+ * dùng — cấu hình cột cố định (`USERS_TABLE_SETTINGS`), tắt kéo rộng / ẩn cột.
  */
-export function useUsersTable({
-  data,
-  isLoading,
-  pageCount,
-  pageIndex,
-  pageSize,
-  sortBy,
-  sortOrder,
-  onPaginationChange,
-  onSortChange,
-}: UseUsersTableArgs): UsersTable {
+export function useUsersTable(
+  props: Omit<ServerTableProps<User>, "settings" | "columnHandlers">
+): UsersTable {
   const columns = useUserColumns()
 
-  const sortColumnId = USER_SORT_FIELD_TO_COLUMN[sortBy]
-
-  const sorting = useMemo<SortingState>(
-    () => [{ id: sortColumnId, desc: sortOrder === "desc" }],
-    [sortColumnId, sortOrder]
-  )
-
-  const handleSortingChange = (updater: Updater<SortingState>) => {
-    const next = typeof updater === "function" ? updater(sorting) : updater
-    const first = next[0]
-    if (!first) {
-      onSortChange({ sortBy: "CreatedAt", sortOrder: "desc" })
-      return
-    }
-    const field = (
-      Object.entries(USER_SORT_FIELD_TO_COLUMN) as Array<
-        [UserSortField, string]
-      >
-    ).find(([, colId]) => colId === first.id)?.[0]
-    if (!field) {
-      onSortChange({ sortBy: "CreatedAt", sortOrder: "desc" })
-      return
-    }
-    onSortChange({ sortBy: field, sortOrder: first.desc ? "desc" : "asc" })
-  }
-
-  return useTableCore<User>({
-    data,
+  return useServerTable({
+    ...props,
+    settings: USERS_TABLE_SETTINGS,
+    columnHandlers: NO_COLUMN_HANDLERS,
     columns,
-    isLoading,
-    pageCount,
-    state: {
-      pagination: { pageIndex, pageSize },
-      sorting,
-    },
-    onPaginationChange: (updater) => {
-      const next =
-        typeof updater === "function"
-          ? updater({ pageIndex, pageSize })
-          : updater
-      onPaginationChange({
-        pageIndex: next.pageIndex,
-        pageSize: next.pageSize,
-      })
-    },
-    onSortingChange: handleSortingChange,
-    manualPagination: true,
-    manualSorting: true,
-    enableTopToolbar: true,
-    enableBottomToolbar: true,
-    enablePagination: true,
-    enableStickyHeader: true,
-    enableColumnBorders: true,
-    enableRowNumbers: true,
-    enableRowActions: false,
-    enableRowSelection: false,
-    enableTableSettings: false,
-    enableDensityToggle: false,
-    enableFullScreenToggle: false,
-    enableColumnVisibilityToggle: false,
-    enableColumnFilterToggle: false,
-    enableHiding: false,
-    enableColumnResizing: false,
+    kit: usersTableKit,
     getRowId: (row) => row.Id,
+    overrides: {
+      enableRowActions: false,
+      enableRowSelection: false,
+      enableTableSettings: false,
+      enableDensityToggle: false,
+      enableFullScreenToggle: false,
+      enableColumnVisibilityToggle: false,
+      enableColumnFilterToggle: false,
+      enableHiding: false,
+      enableColumnResizing: false,
+    },
   })
 }

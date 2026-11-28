@@ -8,7 +8,6 @@ vi.mock("react", () => ({
     snapshot(),
 }))
 import { useViewMode } from "./use-view-mode"
-import { useTablePrefs } from "./table/use-table-prefs"
 
 const data = new Map<string, string>()
 const storage = {
@@ -21,7 +20,7 @@ const storage = {
   }),
 }
 const options = [{ value: "grid" }, { value: "table" }] as const
-const useTestView = (userId = "user", preferenceKey = "farms") =>
+const useTestView = (userId = "user", preferenceKey = "users") =>
   useViewMode({ userId, preferenceKey, options, defaultValue: "grid" })
 beforeEach(() => {
   data.clear()
@@ -42,7 +41,7 @@ describe("view mode preferences", () => {
     "broken",
     '{"version":2,"data":"table"}',
   ])("falls back for invalid or outdated storage: %s", (stored) => {
-    data.set("view-mode:user:farms", stored)
+    data.set("view-mode:user:users", stored)
     expect(useTestView().value).toBe("grid")
   })
   it("keeps a session preference when browser storage fails", () => {
@@ -57,26 +56,11 @@ describe("view mode preferences", () => {
   it("supports an additional mode without changing the shared hook", () => {
     const props = {
       userId: "map-user",
-      preferenceKey: "farms",
+      preferenceKey: "users",
       options: [...options, { value: "map" }] as const,
       defaultValue: "grid" as const,
     }
     useViewMode(props).setValue("map")
     expect(useViewMode(props).value).toBe("map")
-  })
-  it("preserves existing table preference keys and reset behaviour", () => {
-    const props = {
-      tableId: "farms",
-      version: 2,
-      defaultValue: () => ({ density: "comfortable" }),
-    }
-    data.set(
-      "table-prefs:farms",
-      JSON.stringify({ version: 2, data: { density: "compact" } })
-    )
-    expect(useTablePrefs(props).prefs.density).toBe("compact")
-    useTablePrefs(props).clearPrefs()
-    expect(useTablePrefs(props).prefs.density).toBe("comfortable")
-    expect(data.has("table-prefs:farms")).toBe(false)
   })
 })

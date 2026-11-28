@@ -6,13 +6,17 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 - Đường dẫn dưới đây tính từ thư mục gốc repo. Trước khi đưa một dòng vào plan, kiểm tra file còn tồn tại (`Glob`/`ls`); nếu không còn, báo trong plan, đừng dùng.
 - Cần mà không có dòng nào khớp → ghi vào mục "Chưa có trong repo" của plan, đừng tự tạo component trùng chức năng.
 - Khi thêm hoặc đổi component dùng chung, cập nhật dòng tương ứng trong cùng thay đổi.
-- Cập nhật lần cuối: 2026-10-22.
+- Cập nhật lần cuối: 2026-11-28.
 
 ## Sheet, dialog, overlay
 
 | Cần | Dùng | Đường dẫn | Mẫu / lưu ý |
 |-----|------|-----------|-------------|
-| Sheet có footer | `AppSheet` | `src/components/feedback/app-sheet.tsx` | `variant`: `contained` (mặc định), `wide`, `full` |
+| Sheet có footer | `AppSheet` | `src/components/feedback/app-sheet/` | Import tên `{ AppSheet }` từ `@/components/feedback/app-sheet`. `variant`: `contained` (`sm:max-w-4xl`), `narrow` (rail gọn cho filter/quick-view), `wide` (mặc định), `full`; `footerLeft` / `footerActions`, `extraLeft` / `extraRight`, `onAfterClose` |
+| Sheet chồng nhau (nhiều tầng) | `AppSheet` + `useAppSheetStore` | `src/components/feedback/app-sheet/` | Ba luật bất biến: (1) đăng ký lại KHÔNG đổi thứ tự stack; (2) `z-index` = `51 + vị trí trong stack` nên thứ tự vẽ khớp thứ tự MỞ; (3) đóng sheet trên ⇒ focus trả về sheet ngay dưới. Không dùng `ui/sheet` trực tiếp cho sheet app |
+| Host overlay dùng chung cho mọi `AppSheet` | `AppSheetStackHost` | `src/components/feedback/app-sheet/app-sheet-stack-host.tsx` | Đã mount một lần trong `GlobalOverlays` — đừng mount thêm. Shell **không** dùng `ProtectedShell` phải tự mount một lần, nếu không sheet không có lớp phủ |
+| Overlay mở bằng cờ store, mở được từ mọi route | `GlobalOverlays` | `src/layouts/protected/global-overlays.tsx` | Mount trong `ProtectedShell`. Thêm module: một `XxxOverlay` đọc cờ store + `MountOnFirstOpen` + sheet nạp bằng `clientOnly`, và một dòng trong `CLOSE_ON_NAVIGATE`. Dialog theo store mà không mount ở đây thì `openModal` không làm gì |
+| Component chỉ chạy ở trình duyệt, tách chunk | `clientOnly` | `src/lib/client-only.tsx` | Thay `next/dynamic(…, { ssr: false })`; loader trả module có default hoặc component |
 | Sheet chứa một form (footer Hủy / Lưu, không đóng khi đang lưu) | `FormSheet` | `src/components/feedback/form-sheet.tsx` | `formId` trỏ tới `<form id>`; `isEdit` đổi chữ nút Lưu; `padded={false}` khi form tự có padding; `keepMounted` khi state form nằm ngoài sheet. Mẫu: `src/features/app/users/components/user-create-sheet.tsx` |
 | Xác nhận xoá một bản ghi | `ConfirmDeleteDialog` | `src/components/feedback/confirm-delete-dialog.tsx` | Nhận `mutation` + `variables`, tự báo thành công/lỗi (lỗi qua `resolveErrorMessage`). Chưa có module mẫu dùng — xem JSDoc của component khi lắp |
 | Sheet kéo giãn có thanh tiêu đề | `AppResizeSheet` | `src/components/feedback/app-resize-sheet.tsx` | Tiêu đề là chữ cố định qua i18n, không lấy tên từ dữ liệu |
@@ -26,6 +30,10 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 | Màn mobile, điều hướng đào sâu | `useMobileStack` + `defineMobileStack`, `MobilePageShell` | `src/hooks/use-mobile-stack.ts`, `src/lib/url-state/mobile-stack.ts` | Mỗi cấp một param tên thực thể trên URL (`?user=…`): F5 không mất chỗ, Back phần cứng lùi đúng một cấp, gửi link được. `stack.open(key, id)` push; `open(…, "replace")` cho mở tự động; `stack.back()` chỉ `router.back()` khi URL là khung app đã push, không thì lùi tại chỗ. Khoá cấp đăng ký ở `STACK_KEYS` (`src/lib/url-state/mobile-stack.ts`, hiện có `"user"`); khoá filter dùng hậu tố `Id`. Màn list một cấp không cần stack — xem `src/features/app/users/components/users-list-mobile.tsx`. Không dùng `useState` cho cấp đang xem. Vị trí cuộn theo cấp tự nhớ (`src/lib/url-state/scroll-memory.ts`): vùng cuộn mới phải gắn `data-scroll-memory="<tên>"` (đã có ở vùng cuộn trang và `InfiniteScroller`) |
 | Bản ghi đang mở trên desktop (sheet chi tiết, dòng đang chọn) | `useDetailParam`, `useSyncDetailParam` | `src/hooks/use-detail-param.ts` | Cùng khoá với cấp mobile (`?user=…`) nên link mở được trên mọi máy, F5 không mất. Sheet tự quản: `const { id, open, close } = useDetailParam("user")`; chọn dòng master-detail: `{ history: "replace" }`. Mở tự động thì gọi `param.open(id, "replace")`, không mở store. Chưa có module mẫu dùng — đọc JSDoc trong file khi lắp |
 | Đầu cấp chi tiết mobile, nút lùi, "không tìm thấy" | `MobileDetailHeader`, `MobileBackButton`, `MobileStackNotFound` | `src/components/layout/mobile-stack/` | Dùng kèm `useMobileStack` ở mục trên |
+| Màn mobile nhiều cấp: thanh đầu + nút tuỳ chọn + sheet thao tác | `MobileScreenProvider`, `MobileScreenHost`, `useMobileScreenRegistration`, `MobileNavigationBar`, `MobileOptionsButton`, `MobileActionsSheet` | `src/components/layout/mobile-stack/` | Descriptor màn giữ trong store Zustand (`mobile-screen-store.ts`), không dùng Context (bị remount mất state). Một màn một chủ sở hữu stack: orchestrator list-mobile giữ `useMobileStack` + `MobilePageShell`. Chưa có module mẫu dùng — Users là list một cấp |
+| Trang chi tiết hai cột | `TwoColumnLayout` | `src/components/layout/two-column-layout.tsx` | Cột chính + cột phụ; xếp dọc dưới `lg` |
+| Khối nội dung có tiêu đề trong trang | `AppContentSection` | `src/components/layout/app-content-section.tsx` | |
+| Bộ lọc động cấp màn (nút lọc + badge đếm + sheet chứa form lọc) | `AppDynamicFilters` | `src/components/layout/app-dynamic-filters.tsx` | Mở form lọc trong `AppSheet` |
 | Khối nội dung có tiêu đề | `Section`, `SectionGrid`, `SectionStack`, `SectionHeading`, `SectionSplit` | `src/components/layout/section.tsx` | `SectionSplit`: hai khối cạnh nhau từ `md`, xếp dọc dưới `md` |
 | Thẻ, thanh công cụ | `AppCard`, `AppToolBar` | `src/components/layout/app-card.tsx`, `app-toolbar.tsx` | |
 
@@ -37,6 +45,8 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 | Danh sách mục | `AppListGroup`, `AppListItem` | `src/components/data-display/app-list-item.tsx` | |
 | Cuộn vô hạn, rỗng, rỗng do lọc | `InfiniteScroller`, `EmptyState`, `FilteredEmptyState` | `src/components/data-display/` (export qua `index.ts`) | `surface="dashed"` cho khung viền đứt trong danh sách (đừng tự ghép class). Mẫu `src/features/app/users/components/users-list-mobile.tsx` |
 | Lỗi truy vấn, skeleton | `QueryErrorState`, `SkeletonListItem` | `src/components/feedback/query-error-state.tsx`, `app-skeleton.tsx` | Chặn cả màn dùng `ScreenQueryError` / `ScreenForbidden` (cùng thư mục, mẫu `users-list-screen.tsx`) |
+| Màn danh sách chưa có bản ghi nào (thay cả màn) | `ScreenEmpty` | `src/components/feedback/screen-empty.tsx` | Rỗng do lọc thì KHÔNG dùng — giữ toolbar, dùng `FilteredEmptyState`. Render trước khi rẽ desktop / mobile |
+| Skeleton màn chi tiết | `DetailScreenSkeleton` | `src/components/feedback/screen-skeletons/detail-screen-skeleton.tsx` | Khớp khung `TwoColumnLayout`; mảnh dùng chung ở `screen-skeletons/shared.tsx` |
 | Nhãn trạng thái | `BadgeStatus` | `src/components/data-display/badge-status.tsx` | |
 | Nhãn vai trò | `RoleBadge` | `src/components/data-display/role-badge.tsx` | Nhãn vai trò lấy từ `dict.roles.labels` |
 | Ảnh đại diện | `AppAvatar` | `src/components/data-display/app-avatar.tsx` | Avatar theo role: `src/config/assets.ts` và `ROLE_TIER` ở `src/config/roles.ts` |
@@ -47,7 +57,10 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 
 | Cần | Dùng | Đường dẫn | Mẫu / lưu ý |
 |-----|------|-----------|-------------|
-| Bảng | `DataTable` | `src/components/data-table/` | Hook bảng mẫu: `src/features/app/users/hooks/use-users-table.tsx` (dùng `useTableCore` ở `src/hooks/table/use-table-core.ts`, sort + phân trang phía server) |
+| Bảng | `DataTable` | `src/components/data-table/` | Hook bảng mẫu: `src/features/app/users/hooks/use-users-table.tsx` (dựng trên `useServerTable`) |
+| Bảng phân trang + sort phía server | `useServerTable`, `ServerTableProps` | `src/hooks/table/use-server-table.ts` | Hook bảng của module nhận nguyên `ServerTableProps` rồi chỉ thêm cột + thao tác dòng. Một cột sort một lúc; `sortBy: ""` = bỏ sort — màn có whitelist sort thì map về mặc định (mẫu `users-list-desktop.tsx`) |
+| Cấu hình cột theo kit (id / kích thước / ghim / map sort) | `createTableSettingsKit` | `src/lib/table/table-settings-kit.ts` | Một spec cột là nguồn duy nhất cho id, kích thước, cột ẩn sẵn, map cột → field sort. Mẫu: `src/features/app/users/lib/users-table-settings.ts` |
+| Cấu hình cột người dùng tự đổi, lưu prefs | `useKitTableSettings` | `src/hooks/table/use-kit-table-settings.ts` | Trả `settings`, `columnHandlers`, `layoutColumns` cho hộp "Cấu hình bảng"; chờ `settings.isHydrated` trước khi vẽ bảng. `tenantId` tuỳ chọn (template không chia phạm vi). Màn không có "Cấu hình bảng" (vd Users) dùng `kit.defaults()` cố định |
 | Hàng "thêm" ghim cuối bảng | `renderAppendRow` + `ButtonAddRow` | kiểu ở `src/types/table.ts`; nút ở `src/components/general/app-button.tsx` | |
 
 ## Nút và action
@@ -74,6 +87,10 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 | Ranh giới state | ADR-001 | `docs/adr-001-state-boundary.md` | Server state: TanStack Query; UI toàn cục: Zustand; state của module: Zustand singleton + hook selector |
 | Store module điều khiển sheet | `useUsersContext` (`modals`, `openModal`, `closeModal`) | `src/features/app/users/stores/users-store.ts` | Cờ `modals` dựng bằng `closedModals` / `onlyModal` (`src/store/modal-flags.ts`) |
 | Mutation tạo bản ghi + làm mới danh sách | `useCreateUser` | `src/features/app/users/hooks/use-users-query.ts` | Mẫu hook mutation: sau khi tạo thành công thì invalidate khoá query của module (trong file có sẵn helper invalidate riêng) |
+| Query một trang / cuộn vô hạn trên endpoint phân trang (envelope `TotalItem`) | `usePagedListQuery`, `usePagedInfiniteQuery`, `usePagedInfiniteList` | `src/lib/query/paged-query.ts` | Cache giữ envelope thô, `select` bóc vỏ → dùng chung key với `queryOptions` prefetch ở loader (mẫu `usersListQueryOptions`) |
+| GET danh sách phân trang + kiểm envelope | `getPaged` | `src/lib/api/raw-api.ts` | Lỗi mạng mang khoá i18n `fallback`; `mapError` khi cần dịch theo mã lỗi BE |
+| Tham số URL dùng chung cho list (trang, cỡ trang, từ khoá, sort) | `paginationParsers` | `src/lib/url-state/search-schemas.ts` | Dùng với `useSearchStates`; mẫu `users-filter-schema.ts` |
+| Nhớ lựa chọn của người dùng (chế độ xem) | `usePersistentPreference`, `useViewMode` | `src/hooks/use-persistent-preference.ts`, `src/hooks/use-view-mode.ts` | Khoá theo người dùng + màn; storage hỏng thì giữ trong phiên |
 | Dữ liệu màn danh sách (paginated + infinite) | `useListDataAdapter`, `ListData<T>` | `src/lib/query/list-data.ts` | Hook module gọi cả hai query rồi đưa vào adapter. Mẫu `src/features/app/users/hooks/use-users-list-data.ts` (desktop paginated, mobile infinite) |
 | Hồ sơ người dùng | `useMe` | `src/features/auth/hooks/use-auth-query.ts` | |
 | Mã role và cấp độ | `RoleCode`, `ROLES`, `ROLE_TIER`, `creatableRoles` | `src/config/roles.ts` | Dùng `code`, không dùng `name` để quyết định nghiệp vụ |
@@ -129,4 +146,4 @@ Phụ thuộc hiện có (module nào import module nào), để tránh làm tì
 | Cần | Mẫu |
 |-----|-----|
 | Màn danh sách | Screen chỉ điều phối; desktop và mobile tự giữ giao diện và logic bảng. Mẫu: `src/features/app/users/` |
-| Sheet tạo/cập nhật theo store | `user-create-sheet.tsx` (`FormSheet` đọc cờ từ `useUsersContext`) + `user-create-form.tsx` (form có id) |
+| Sheet tạo/cập nhật theo store | `user-create-sheet.tsx` (`FormSheet` đọc cờ từ `useUsersContext`) + `user-create-form.tsx` (form có id); mount trong `GlobalOverlays`, không mount trong screen |

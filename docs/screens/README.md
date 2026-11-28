@@ -11,7 +11,7 @@ Mỗi màn đã build có một hồ sơ: màn làm gì, ai được thao tác, 
 
 | Màn | Họ màn | Route | Hồ sơ | Đối chiếu tới |
 |---|---|---|---|---|
-| Người dùng ⭐ | list bảng (phân trang server, mobile cuộn vô hạn) | `/users` | [users-list.md](./users-list.md) | `5b6c17e` |
+| Người dùng ⭐ | list bảng (phân trang server, mobile cuộn vô hạn) | `/users` | [users-list.md](./users-list.md) | `89c2b7a` + plan 261128-1301 |
 | Dashboard ⭐ | dashboard / trang tĩnh trong app | `/dashboard` | [dashboard.md](./dashboard.md) | `5b6c17e` |
 | Đăng nhập ⭐ | auth | `/auth/login` | [login.md](./login.md) | `5b6c17e` |
 | Trang landing ⭐ | landing | `/` | [landing-pages.md](./landing-pages.md) | `5b6c17e` |

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   EmptyStateIllustration,
   type EmptyStateVariant,
@@ -9,7 +10,7 @@ export type { EmptyStateVariant }
 
 type EmptyStateProps = {
   title: string
-  description?: string
+  description?: ReactNode
   /** Auto illustration preset — ignored when `icon` is provided */
   variant?: EmptyStateVariant
   /** Responsive tier (default: inline) */

@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useTableLocalization } from "@/lib/table/localization";
-import AppSheet from "../feedback/app-sheet";
+import { AppSheet } from "../feedback/app-sheet";
 
 // ─── Labels ──────────────────────────────────────────────────────────────────
 

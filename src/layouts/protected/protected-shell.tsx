@@ -4,6 +4,7 @@ import type { NavSection } from "@/config/nav"
 import AppHeader from "./app-header"
 import AppSidebar from "./app-sidebar"
 import MobileBottomNav from "./mobile-bottom-nav"
+import { GlobalOverlays } from "./global-overlays"
 import { SkeletonLayout } from "@/components/feedback/app-skeleton"
 
 interface ProtectedShellProps {
@@ -55,6 +56,7 @@ export function ProtectedShell({
         </div>
         <MobileBottomNav />
       </SidebarInset>
+      <GlobalOverlays />
     </SidebarProvider>
   )
 }

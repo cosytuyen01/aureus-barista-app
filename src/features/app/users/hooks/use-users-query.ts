@@ -1,12 +1,15 @@
 import {
   queryOptions,
-  useInfiniteQuery,
   useIsMutating,
   useMutation,
-  useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
 
+import {
+  usePagedInfiniteQuery,
+  usePagedListQuery,
+  type PagedResult,
+} from "@/lib/query/paged-query"
 import { LIST_QUERY_DEFAULTS } from "@/lib/query/query-client"
 
 import { userServices } from "../services"
@@ -15,7 +18,6 @@ import type {
   User,
   UserCreatePayload,
   UserListParams,
-  UserListRawResponse,
   UserSortField,
   UserSortOrder,
 } from "../types/user"
@@ -23,7 +25,7 @@ import type {
 export const USERS_INFINITE_PAGE_SIZE = 20
 const STALE_TIME = 60 * 1000
 
-export type PagedUsers = { data: User[]; totalItem: number }
+export type PagedUsers = PagedResult<User>
 
 /**
  * Query options for one page of the list, shared by the hook and the `/users`
@@ -40,20 +42,18 @@ export function usersListQueryOptions(params: UserListParams) {
 }
 
 /**
- * Paginated list — desktop. Service đã kiểm envelope (hỏng thì ném lỗi), hook
- * chỉ đổi tên field sang shape dùng chung.
+ * Paginated list — desktop. Cùng key với `usersListQueryOptions` (cache giữ
+ * envelope thô, `select` bóc vỏ) nên trang prefetch ở loader được dùng lại.
  */
 export function useGetPaginatedUsers(
   params: UserListParams,
   enabled = true
 ) {
-  const isEnabled =
-    enabled && params.pageNumber != null && params.pageSize != null
-
-  return useQuery({
-    ...usersListQueryOptions(params),
-    select: (resp): PagedUsers => ({ data: resp.Data, totalItem: resp.TotalItem }),
-    enabled: isEnabled,
+  return usePagedListQuery<User>({
+    queryKey: userKeys.listParams(params),
+    queryFn: () => userServices.getList(params),
+    enabled: enabled && params.pageNumber != null && params.pageSize != null,
+    staleTime: STALE_TIME,
   })
 }
 
@@ -63,38 +63,24 @@ export interface UseUsersInfiniteListParams {
   sortOrder?: UserSortOrder
 }
 
-/**
- * Infinite list — mobile. BE không trả pageNumber trong response; tự tính từ
- * `TotalItem` cuối trang + `allPages.length`.
- */
+/** Cuộn vô hạn cho danh sách người dùng (mobile). */
 export function useUsersInfiniteList(
   apiParams: UseUsersInfiniteListParams,
   options: { enabled?: boolean } = {}
 ) {
-  const enabled = options.enabled ?? true
+  const params = {
+    keyword: apiParams.keyword || undefined,
+    sortBy: apiParams.sortBy,
+    sortOrder: apiParams.sortOrder,
+  }
 
-  return useInfiniteQuery<UserListRawResponse, Error>({
-    queryKey: userKeys.infinite({
-      keyword: apiParams.keyword || undefined,
-      sortBy: apiParams.sortBy,
-      sortOrder: apiParams.sortOrder,
-    }),
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      userServices.getList({
-        pageNumber: pageParam as number,
-        pageSize: USERS_INFINITE_PAGE_SIZE,
-        keyword: apiParams.keyword || undefined,
-        sortBy: apiParams.sortBy,
-        sortOrder: apiParams.sortOrder,
-      }),
-    getNextPageParam: (lastPage, allPages) => {
-      const total = lastPage.TotalItem
-      const totalPages = Math.ceil(total / USERS_INFINITE_PAGE_SIZE)
-      return allPages.length < totalPages ? allPages.length + 1 : null
-    },
-    enabled,
+  return usePagedInfiniteQuery<User>({
+    queryKey: userKeys.infinite(params),
+    fetchPage: (pageNumber, pageSize) =>
+      userServices.getList({ ...params, pageNumber, pageSize }),
+    pageSize: USERS_INFINITE_PAGE_SIZE,
     staleTime: STALE_TIME,
+    options: { enabled: options.enabled ?? true },
   })
 }
 

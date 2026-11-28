@@ -87,6 +87,8 @@
   "breadcrumb.ariaLabel": "Breadcrumb",
   "common.search": "Search...",
   "common.save": "Save changes",
+  "common.saveAndAddNext": "Save & add another",
+  "common.options": "Options",
   "common.cancel": "Cancel",
   "common.delete": "Delete",
   "common.edit": "Edit",
