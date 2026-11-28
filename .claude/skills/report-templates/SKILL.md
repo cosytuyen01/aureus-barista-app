@@ -58,6 +58,8 @@ description: "Sinh Markdown từ template khi cần lưu artifact (docs living v
 | `generic-plan` | generic-plan-template.md | `plans/{timestamp}-{slug}.md` |
 | `dotnet-audit-report` | dotnet-audit-report.md | `.claude/docs/dotnet-audit-report.md` *(singleton)* |
 | `generic-doc` | generic-doc-template.md | `docs/{slug}.md` |
+| `project-overview-pdr` | project-overview-pdr.md | `docs/project-overview-pdr.md` |
+| `roadmap` | project-roadmap.md | `docs/project-roadmap.md` |
 | `design-guidelines` | design-guidelines.md | `docs/design-guidelines.md` |
 
 Full mapping: `mapping.ts` / `mapping.json`.

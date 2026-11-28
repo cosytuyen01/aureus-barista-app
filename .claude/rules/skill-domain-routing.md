@@ -128,7 +128,7 @@ User wants to...
 
 ```
 User wants to...
-├── Refactor/optimize a raw prompt into VI (read) + EN (run) versions → /prompt-optimizer
+├── Refactor/optimize a raw prompt into one ready-to-run Vietnamese prompt → /prompt-optimizer
 └── Clean up existing agent/skill/doc files for layer violations     → /prompt-refactor
 ```
 

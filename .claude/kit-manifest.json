@@ -1,5 +1,5 @@
 {
-  "$comment": "Kit dùng chung giữa template và các dự án dựng từ nó. Đọc bởi .claude/scripts/sync-kit.mjs. kit = template là nguồn (push ghi đè); seed = chỉ chép khi dự án chưa có; projectOwned = không bao giờ ghi đè; exclude = bỏ qua khi duyệt cây. Skill có nội dung riêng dự án (thuật ngữ, đường dẫn repo BE) để ở projectOwned: dự án mới nhận bản khung qua clone, sau đó tự sửa.",
+  "$comment": "Kit dùng chung giữa template và các dự án dựng từ nó. Đọc bởi .claude/scripts/sync-kit.mjs. kit = template là nguồn (push ghi đè); seed = chỉ chép khi dự án chưa có; projectOwned = không bao giờ ghi đè; exclude = bỏ qua khi duyệt cây. Skill có nội dung riêng dự án (thuật ngữ, đường dẫn repo BE) để ở projectOwned: dự án mới nhận bản khung qua clone, sau đó tự sửa. Thư mục chứa ví dụ theo nghiệp vụ (ui-builder/resources, docs/api/templates) cũng là seed + projectOwned.",
   "version": 1,
   "kit": [
     ".claude/agents/",
@@ -10,7 +10,6 @@
     ".claude/skills/",
     ".claude/settings.json",
     ".claude/kit-manifest.json",
-    ".claude/rules/anti-ai-look.md",
     ".claude/rules/execution-policy.md",
     ".claude/rules/plan-cli-executable.md",
     ".claude/rules/review-audit-self-decision.md",
@@ -20,8 +19,7 @@
     "docs/design-patterns/screen-spec-template.md",
     "docs/design-patterns/cli-phase-template.md",
     "docs/design-patterns/task-report/",
-    "docs/design-patterns/api-report/",
-    "docs/api/templates/"
+    "docs/design-patterns/api-report/"
   ],
   "seed": [
     "AGENTS.md",
@@ -29,7 +27,10 @@
     "docs/screens/README.md",
     "docs/screens/screen-business-map.md",
     "docs/source-inventory.md",
-    ".claude/rules/project-context.md"
+    ".claude/rules/project-context.md",
+    ".claude/rules/anti-ai-look.md",
+    ".claude/skills/ui-builder/resources/",
+    "docs/api/templates/"
   ],
   "projectOwned": [
     "CLAUDE.md",
@@ -42,7 +43,10 @@
     "docs/screens/",
     "docs/design-patterns/reuse-catalog.md",
     "docs/api-reference-index.md",
-    ".claude/skills/be-request-report/"
+    ".claude/skills/be-request-report/",
+    ".claude/rules/anti-ai-look.md",
+    ".claude/skills/ui-builder/resources/",
+    "docs/api/templates/"
   ],
   "exclude": [
     ".claude/session-state/",

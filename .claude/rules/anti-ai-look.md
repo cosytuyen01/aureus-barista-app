@@ -4,7 +4,7 @@ AI-generated UI có xu hướng: `rounded-4xl` everywhere, spacing đều đặn
 
 ## Stack
 
-- Tailwind v4 + CSS variables + Base UI + shadcn base-nova
+- Tailwind v4 + CSS variables + Base UI + shadcn style `base-mira` (`components.json`)
 - CVA cho variants, oklch colors trong `tokens.css`
 - Base radius: `--radius: 0.625rem` (~10px)
 

@@ -101,9 +101,9 @@ function compare(templateRoot, projectRoot, manifest) {
     else if (!sameContent(path.join(templateRoot, rel), target)) modified.push(rel);
   }
   const projectOnly = projectFiles.filter((rel) => !templateFiles.has(rel)).sort();
-  const seedMissing = (manifest.seed ?? []).filter(
-    (rel) => fs.existsSync(path.join(templateRoot, rel)) && !fs.existsSync(path.join(projectRoot, rel))
-  );
+  const seedMissing = (manifest.seed ?? [])
+    .flatMap((entry) => (entry.endsWith('/') ? walk(templateRoot, entry, isExcluded) : [entry]))
+    .filter((rel) => lstat(path.join(templateRoot, rel)) && !lstat(path.join(projectRoot, rel)));
   return { added, modified, projectOnly, seedMissing };
 }
 

@@ -188,7 +188,7 @@ Follow **ADR-001** (`docs/adr-001-state-boundary.md`):
 
 - User-facing strings through `@/lib/i18n` messages (`m["key"]()`; VI/EN in `messages/{vi,en}.json`). No hardcoded Vietnamese/English when key exists for same concept.
 - Locale state driven by Paraglide (`PARAGLIDE_LOCALE` cookie, `useLocale`/`switchLocale`). `LanguageSwitcher` = canonical UI affordance.
-- Add new copy: update both `messages/vi.json` and `messages/en.json` in same change.
+- Add new copy: update both `messages/vi.json` and `messages/en.json` in same change (`messages-parity.test.ts` checks keys and placeholders).
 
 ## Pre-commit/Push
 

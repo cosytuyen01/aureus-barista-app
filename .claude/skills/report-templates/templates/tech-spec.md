@@ -24,7 +24,7 @@ agent_or_skill: ""
 
 **Status:** {status} | **Author:** {author} | **Date:** {generated_at}
 
-**Links:** [Architecture](./docs/system-architecture.md) · [API Contract](./docs/api-docs.md)
+**Links:** [PRD](./docs/project-overview-pdr.md) · [Architecture](./docs/system-architecture.md) · [API Contract](./docs/api-docs.md)
 
 ---
 

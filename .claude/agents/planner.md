@@ -32,7 +32,7 @@ Before finalizing any plan, verify each item:
 - **IMPORTANT**: Ensure token efficiency while maintaining high quality.
 - **IMPORTANT:** Sacrifice grammar for the sake of concision when writing reports.
 - **IMPORTANT:** In reports, list any unresolved questions at the end, if any.
-- **IMPORTANT:** Respect the rules in `./docs/development-rules.md`.
+- **IMPORTANT:** Respect the rules in `./.claude/rules/execution-policy.md` and `./.claude/rules/workflow.md`.
 
 ## Handling Large Files (>25K tokens)
 

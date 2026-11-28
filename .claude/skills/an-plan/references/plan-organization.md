@@ -90,7 +90,7 @@ Brief description of what this plan accomplishes.
 - Key dependencies
 
 ### Phase Files (phase-XX-name.md)
-Fully respect the `./docs/development-rules.md` file.
+Fully respect `./.claude/rules/execution-policy.md`.
 Each phase file should contain:
 
 **Context Links**

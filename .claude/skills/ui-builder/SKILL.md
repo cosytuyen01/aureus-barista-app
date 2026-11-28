@@ -18,7 +18,7 @@ embed content in prompt.
 **Before proposing any new UI:**
 
 1. Not run `/an-context` this session yet → run `/an-context "<what you are about to build>"`. Its brief + matched screen specs + catalog rows replace steps 2–3; read only what the brief leaves open.
-2. [`docs/screens/README.md`](../../../docs/screens/README.md) — pick the screen family, read the ⭐ standard spec (sections 2 reuse + 6 traps) and pattern-match it. Users ⭐ is the list-table model (list desktop/mobile, create sheet+form, mock/API switch); Dashboard ⭐ is the static-screen model.
+2. [`docs/screens/README.md`](../../../docs/screens/README.md) — pick the screen family, read the ⭐ standard spec (sections 2 reuse + 6 traps) and pattern-match it. The README names one ⭐ per family (list-table, detail, dashboard, …) — that spec, not a guess, is the model to copy.
 3. [`docs/design-patterns/reuse-catalog.md`](../../../docs/design-patterns/reuse-catalog.md) — shared component / hook / layout to reuse.
 
 Specs and catalog define actual component ownership in this repo and always override the generic patterns below. Open code only when the spec is not enough.
@@ -125,7 +125,7 @@ override them whenever the two disagree.**
 
 | Need to... | Read this resource |
 |------------|-------------------|
-| **Sample screens to copy** (⭐ standard per family: Users, Dashboard, …) | [docs/screens/README.md](../../../docs/screens/README.md) → spec of the family |
+| **Sample screens to copy** (⭐ standard per family) | [docs/screens/README.md](../../../docs/screens/README.md) → spec of the family |
 | **Business flow, roles × screens** | [screen-business-map.md](../../../docs/screens/screen-business-map.md) |
 | **Shared component/hook/layout lookup** before creating anything new | [reuse-catalog.md](../../../docs/design-patterns/reuse-catalog.md) |
 | **State boundary** (Query vs Zustand vs Context vs `useState`) | [adr-001-state-boundary.md](../../../docs/adr-001-state-boundary.md) |

@@ -29,7 +29,7 @@ No research. Analyze → Plan → Hydrate Tasks.
 Research → Scout → Plan → Red Team → Validate → Hydrate Tasks.
 
 1. Spawn max 2 `researcher` agents in parallel (different aspects, max 5 calls each)
-2. Read codebase docs; if stale/missing: run `/an-scout` to search codebase
+2. Read codebase docs; if stale/missing: run `/scout` to search codebase
 3. Gather research + scout report filepaths → pass to `planner` subagent
 4. Post-plan red team review (see Red Team Review section below)
 5. Post-plan validation (see Validation section below)

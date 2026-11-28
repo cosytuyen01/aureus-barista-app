@@ -25,7 +25,7 @@ agent_or_skill: ""
 
 **Trạng thái:** {status} | **Tác giả:** {author} | **Phiên bản:** {version} | **Ngày:** {generated_at}
 
-**Liên kết:** [SRS](./docs/specs/srs-{slug}.md) · [Kiến trúc](./docs/system-architecture.md)
+**Liên kết:** [PRD](./docs/project-overview-pdr.md) · [SRS](./docs/specs/srs-{slug}.md) · [Kiến trúc](./docs/system-architecture.md)
 
 ---
 

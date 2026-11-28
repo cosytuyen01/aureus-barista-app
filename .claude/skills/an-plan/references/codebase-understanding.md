@@ -6,7 +6,7 @@
 
 ### Parallel Scout Agents
 
-- Use `/an-scout ext` (preferred) or `/an-scout` (fallback) slash command to search the codebase for files needed to complete the task
+- Use the `scout` skill (`/scout`) to search the codebase for files needed to complete the task
 - Each scout locates files needed for specific task aspects
 - Wait for all scout agents to report back before analysis
 - Efficient for finding relevant code across large codebases
@@ -15,12 +15,11 @@
 
 ALWAYS read these files first:
 
-1. **`./docs/development-rules.md`** (IMPORTANT)
-   - File Name Conventions
-   - File Size Management
-   - Development rules and best practices
+1. **`./.claude/rules/execution-policy.md`** (IMPORTANT)
+   - File naming conventions
+   - File size limits (LOC)
    - Code quality standards
-   - Security guidelines
+   - Tool/skill activation policy
 
 2. **`./docs/codebase-summary.md`**
    - Project structure and current status

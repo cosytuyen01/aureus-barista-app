@@ -102,7 +102,7 @@ Load: `references/output-standards.md`
 - Respond with plan file path and summary
 - Ensure self-contained plans with necessary context
 - Include code snippets/pseudocode when clarifying
-- Fully respect the `./.claude/rules/development-rules.md` file
+- Fully respect `./.claude/rules/execution-policy.md` and `./.claude/rules/workflow.md`
 
 ### CLI Handoff
 
