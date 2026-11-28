@@ -45,6 +45,8 @@ Task(subagent_type="ui-ux-designer", prompt="Implement [feature] UI per ./docs/d
 
 ## Testing
 
+Default: run `tsc` + `lint` + related tests inline. Spawn `tester` only when the user approved runtime/browser testing:
+
 ```
 Task(subagent_type="tester", prompt="Run test suite for plan phase [phase-name]", description="Test [phase]")
 ```
@@ -57,28 +59,22 @@ Task(subagent_type="tester", prompt="Run test suite for plan phase [phase-name]"
 Task(subagent_type="debugger", prompt="Analyze failures: [details]", description="Debug [issue]")
 ```
 
-- Use when tests fail
+- Use after 2 failed inline fix attempts on the same failure
 - Provides root cause analysis
 
 ## Code Review
+
+Only above threshold (> 400 changed lines or > 8 files) or on user request; pass the changed-file list.
 
 ```
 Task(subagent_type="code-reviewer", prompt="Review changes for [phase]. Check security, performance, YAGNI/KISS/DRY. Return score (X/10), critical, warnings, suggestions.", description="Review [phase]")
 ```
 
-## Project Management
+## Project Management / Documentation
 
-```
-Task(subagent_type="project-manager", prompt="Run full sync-back in [plan-path]: reconcile completed tasks with all phase files, backfill stale completed checkboxes across all phases, update plan.md status/progress, and report unresolved mappings.", description="Update plan")
-```
+Inline in cook finalize: tick phase checkboxes + `plan.md` progress directly, then `/an-docs sync`. No `project-manager` / `docs-manager` spawn.
 
-## Documentation
-
-```
-Task(subagent_type="docs-manager", prompt="Update docs for [phase]. Changed files: [list]", description="Update docs")
-```
-
-## Git Operations
+## Git Operations (only when the user asks to commit)
 
 ```
 Task(subagent_type="git-manager", prompt="Stage and commit changes with conventional commit message", description="Commit changes")

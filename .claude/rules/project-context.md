@@ -4,7 +4,13 @@ Documentation, plans, team coordination artifacts.
 
 ## Canonical Docs
 
+Mục lục đầy đủ theo việc cần làm: `docs/README.md`.
+
 Current in `./docs`:
+- `screens/` — hồ sơ từng màn (`README.md` = họ màn + màn chuẩn ⭐, `screen-business-map.md` = nghiệp vụ theo màn); quy tắc `.claude/rules/screen-specs.md`
+- `source-inventory.md` — route → screen → họ màn, overlay, giữ / xoá có bằng chứng
+- `design-patterns/reuse-catalog.md` — component / hook / layout dùng chung
+- `api-reference-index.md` — endpoint → service → caller
 - `project-overview-pdr.md`
 - `codebase-summary.md`
 - `code-standards.md`
@@ -12,7 +18,6 @@ Current in `./docs`:
 - `project-roadmap.md` (active roadmap; older refs to `development-roadmap.md` redirect here)
 - `deployment-guide.md`
 - `design-guidelines.md`
-- `public-roadmap-format.md` — định dạng file roadmap công khai (trang `/roadmap`); skill `roadmap-standardizer` chuẩn hoá nguồn theo đặc tả này
 
 Additional:
 - `.claude/repomix-instructions.md` — update when add/remove bounded context, change architecture pattern, or naming convention

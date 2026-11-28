@@ -16,14 +16,16 @@ Execution lifecycle và delegation protocol. Activate skills chỉ khi materiall
 - Run compile/typecheck after code changes
 
 ### 3. Testing
-- Delegate `tester` khi: behavior changed non-trivially, multiple files/flows touched, runtime validation needed
+- Mặc định chạy inline: `pnpm exec tsc --noEmit` → `pnpm lint` → test liên quan tới file đã đổi
+- Kiểm trên trình duyệt / dev-server preview / agent `tester`: **hỏi người dùng trước** (`CLAUDE.md` → "Kiểm runtime / trình duyệt"); không hỏi thì ghi "chưa kiểm runtime" + route nên xem
 - Skip: analysis-only, no-code audits
 - Validate real behavior, not fake success
 - Fix failures before proceeding
 
 ### 4. Code Review
-- Delegate `code-reviewer` khi: code shape changed materially, shared patterns touched, moderate-high maintenance risk
-- Skip: no-code analysis, tiny scoped edits where review overhead > change risk
+- Delegate `code-reviewer` khi: thay đổi > 400 dòng hoặc > 8 file (`.ck.json` → `simplify-gate.threshold`), hoặc người dùng yêu cầu
+- Dưới ngưỡng: tự review inline theo tiêu chí chấp nhận + YAGNI/KISS/DRY + phạm vi dữ liệu (tenant nếu có)
+- Skip: no-code analysis
 - Prefer clarity over abstraction
 - Comments only for non-obvious intent
 
@@ -31,13 +33,14 @@ Execution lifecycle và delegation protocol. Activate skills chỉ khi materiall
 - Follow approved plan
 - Maintain API contracts, backward compatibility
 - Document breaking changes
-- Update canonical docs per `project-context.md` → §Docs Update Protocol
-- Delegate `docs-manager` if docs work substantial
+- Ghi thay đổi vào tài liệu bằng `/an-docs sync` (inline, script-driven) trước commit; thay đổi kiến trúc rộng theo `project-context.md` → §Docs Update Protocol
+- `docs-manager` chỉ khi người dùng yêu cầu hoặc > 5 tài liệu cần viết lại lớn; agent không được commit
+- Commit chỉ khi người dùng yêu cầu
 
 ### 6. Debugging
-- Delegate `debugger` for bugs, server issues, CI/CD failures
+- Delegate `debugger` for server issues, CI/CD failures, or after 2 failed inline fix attempts
 - Read findings before fixing
-- Rerun validation through `tester`
+- Rerun validation inline (tsc / lint / related tests)
 - Continue review/fix loop until passes
 
 ### 7. Visual Explanations
@@ -123,7 +126,7 @@ Plans: /path/to/project-b/plans/
 ### Delegation Strategy
 
 **Sequential (dependency-ordered):**
-- planner → implementation → tester → code-reviewer → docs-manager
+- planner → implementation → inline verify (tsc/lint/test) → code-reviewer (chỉ khi trên ngưỡng) → `/an-docs sync`
 - Each completes fully before next
 - Pass forward only needed context
 
@@ -193,7 +196,7 @@ Plans: [plans path]
 | Fix the issues we discussed | Fix null check in auth.ts:45, root cause: missing validation |
 | Look at codebase and figure out | Read src/api/routes.ts, add POST /users |
 | Passing long conversation dumps | Short summary with exact file paths |
-| Search repo, review everything around projects | Review src/app/(dashboard)/projects/page.tsx:581-930 for maintainability only |
+| Search repo, review everything around projects | Review src/features/<module>/screens/<module>-list-screen.tsx:100-200 for maintainability only |
 | Spawn tester/reviewer for no-code analysis | Keep in main agent, answer directly |
 
 ### Controller Preflight

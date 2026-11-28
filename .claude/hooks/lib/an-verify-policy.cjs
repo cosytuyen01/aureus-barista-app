@@ -137,7 +137,7 @@ function hasRuntimeUiPass(token = {}) {
   return (evidenceType === 'runtime-ui' || evidenceType === 'mixed') && runtimeHealth === 'pass';
 }
 
-function evaluateVerifyCompletion({ taskSubject, taskDescription, sessionState, payload = {}, now = Date.now() } = {}) {
+function evaluateVerifyCompletion({ taskSubject, taskDescription, sessionState, payload = {}, now = Date.now(), requireRuntimeUi = false } = {}) {
   const token = getVerifyToken(sessionState);
   const tokenWorkflow = normalizeWorkflow(token?.workflow);
   const taskWorkflow = detectWorkflowFromPayload({
@@ -198,7 +198,17 @@ function evaluateVerifyCompletion({ taskSubject, taskDescription, sessionState, 
   }
 
   if (decision === 'pass') {
-    if (requiresRuntimeUiEvidence(taskSubject, taskDescription, token) && !hasRuntimeUiPass(token)) {
+    const runtimeUiMissing = requiresRuntimeUiEvidence(taskSubject, taskDescription, token) && !hasRuntimeUiPass(token);
+    if (runtimeUiMissing && !requireRuntimeUi) {
+      return {
+        enforced: true,
+        allowed: true,
+        workflow,
+        reason: 'pass-runtime-not-checked',
+        additionalContext: `Verification gate: workflow ${workflow} allowed by fresh VERIFY_GATE_PASS; runtime UI not checked. Report "chưa kiểm runtime" with the screens/flows worth checking, and ask the user before opening any browser.`
+      };
+    }
+    if (runtimeUiMissing) {
       return {
         enforced: true,
         allowed: false,

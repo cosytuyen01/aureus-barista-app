@@ -139,7 +139,7 @@ Before each tool/skill call, silently verify:
 Follow **ADR-001** (`docs/adr-001-state-boundary.md`):
 - Server data → TanStack Query (`src/lib/query/`)
 - Global UI state → Zustand (`src/store/`)
-- Tree-scoped provider → React Context (`src/context/`)
+- Tree-scoped provider → React Context (`src/features/auth/providers/` — locale do Paraglide quản trực tiếp, không cần Context; `src/context/` không tồn tại)
 - Module-scoped state → `src/features/*/context/`
 - Local state → `useState`/`useReducer`
 
@@ -160,7 +160,7 @@ Follow **ADR-001** (`docs/adr-001-state-boundary.md`):
 - Prioritize functionality + readability over strict style enforcement
 - Reasonable standards improving developer productivity
 - `try/catch` error handling, follow security standards
-- Delegate `code-reviewer` after meaningful implementation (see `workflow.md` → §4 for when to skip)
+- Delegate `code-reviewer` only above the review threshold (> 400 lines or > 8 files) or on user request — see `workflow.md` → §4
 
 **Implementation:**
 - Clean, readable, maintainable code

@@ -11,13 +11,14 @@
 |-------|-------|
 | `brainstorm` | Brainstorm giải pháp với phân tích trade-off, thẳng thắn |
 | `an-plan` | Thiết kế kiến trúc, tạo kế hoạch triển khai chi tiết |
-| `cook` | Thực thi feature theo plan (auto workflow detection) |
+| `an-context` | Nạp ngữ cảnh đầu phiên: brief cố định ≤ 25 dòng (nghiệp vụ, họ màn → màn chuẩn, ranh giới, catalog khớp việc), cache theo nội dung tài liệu |
+| `cook` | Thực thi feature theo plan; verify inline, reviewer chỉ khi > 400 dòng / > 8 file, docs qua `/an-docs sync`, không tự commit |
 | `an-fix` | Sửa bugs, errors, test failures, CI/CD issues |
 | `an-scenario` | Sinh edge cases và test scenarios (12 dimensions) |
 | `an-predict` | 5 chuyên gia debate proposed changes trước khi implement |
 | `an-verify` | Verify kết quả bằng fresh evidence |
 | `an-git` | Git operations — commit, PR, push, merge |
-| `ship` | Ship pipeline: merge → test → review → commit → PR |
+| `ship` | Ship pipeline: merge → test (inline) → review (theo ngưỡng / `--review`) → docs sync → commit → PR; journal chỉ với `--journal` |
 | `task-decomposer` | Phân tích requirement, chia task sprint-ready theo role |
 
 ---
@@ -56,7 +57,7 @@
 
 | Skill | Mô tả |
 |-------|-------|
-| `an-docs` | Analyze codebase, quản lý docs (init/update/summarize) |
+| `an-docs` | Analyze codebase, quản lý docs (init/update/summarize/sync — `sync` ghi thay đổi code vào hồ sơ màn + catalog, kiểm bằng script) |
 | `docs-seeker` | Tìm kiếm library docs (context7.com llms.txt) |
 | `mintlify` | Build documentation site với Mintlify |
 | `repomix` | Đóng gói codebase cho LLM (XML/MD/plain) |

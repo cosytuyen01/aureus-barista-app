@@ -61,6 +61,8 @@ Load: `references/research-phase.md`
 Load: `references/codebase-understanding.md`
 **Skip if:** Provided with scout reports
 
+**Project context first:** if `/an-context` has not run in this session, run `python3 .claude/skills/an-context/scripts/context-brief.py show --task "<plan topic>"` and use its brief + matched screen specs / catalog rows before scouting code. Pass the brief (not the files) to planner/researcher subagents.
+
 **Codebase navigation (repomix-first):**
 
 - `grep_repomix_output("pattern")` → `read_repomix_output(lineRange)` to explore code
@@ -86,7 +88,7 @@ Load: `references/output-standards.md`
 1. **Pre-Creation Check** → Check Plan Context for active/suggested/none
 2. **Mode Detection** → Auto-detect or use explicit flag (see `workflow-modes.md`)
 3. **Research Phase** → Spawn researchers (skip in fast mode)
-4. **Codebase Analysis** → Read docs, scout if needed
+4. **Codebase Analysis** → `/an-context` brief (cached) + matched screen specs, then scout if needed
 5. **Plan Documentation** → Write comprehensive plan via planner subagent
 6. **Red Team Review** → Use `Skill` tool: `an-plan red-team {plan-path}` (hard/parallel/two modes)
 7. **Post-Plan Validation** → Use `Skill` tool: `an-plan validate {plan-path}` (hard/parallel/two modes)

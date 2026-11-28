@@ -101,12 +101,13 @@ All modes share core steps with mode-specific variations.
 
 **All modes (except no-test):**
 
-- Write tests: happy path, edge cases, errors
-- **MUST** spawn `tester` subagent: `Task(subagent_type="tester", prompt="Run test suite", description="Run tests")`
-- If failures: **MUST** spawn `debugger` subagent → fix → repeat
-- **Forbidden:** fake mocks, commented tests, changed assertions, skipping subagent delegation
+- Write tests where behavior changed: happy path, edge cases, errors
+- Run inline, in this order: `pnpm exec tsc --noEmit` → `pnpm lint` (scoped to changed files when possible) → tests related to changed files (`pnpm test -- <paths>`); full suite only when shared code changed
+- Failures: diagnose and fix inline; spawn `debugger` only after 2 failed fix attempts on the same failure
+- Browser / dev-server / `tester` agent runtime checks: **ask the user first** (`CLAUDE.md` → "Kiểm runtime / trình duyệt"); otherwise list the routes/flows worth checking as `chưa kiểm runtime`
+- **Forbidden:** fake mocks, commented tests, changed assertions to make tests pass
 
-**Output:** `✓ Step 4: Tests [X/X passed] - tester subagent invoked`
+**Output:** `✓ Step 4: Tests [X/X passed] - tsc ✓ lint ✓ - runtime: chưa kiểm | đã kiểm (user OK)`
 
 ### [Review Gate 4] Post-Testing (skip if auto mode)
 
@@ -116,10 +117,11 @@ All modes share core steps with mode-specific variations.
 
 ## Step 5: Code Review
 
-**All modes - MANDATORY subagent:**
+**Threshold decides who reviews** (values from `.claude/.ck.json` → `simplify-gate.threshold`: `locDelta` 400, `fileCount` 8):
 
-- **MUST** spawn `code-reviewer` subagent: `Task(subagent_type="code-reviewer", prompt="Review changes. Return score, critical issues, warnings.", description="Code review")`
-- **DO NOT** review code yourself - delegate to subagent
+- Measure the phase's change: `git diff --shortstat <phase-start>` (+ untracked files).
+- **Above threshold** (> 400 changed lines OR > 8 files) **or the user asked for review** → spawn `code-reviewer`: `Task(subagent_type="code-reviewer", prompt="Review changes in <files>. Return score, critical issues, warnings.", description="Code review")`. Pass the changed-file list and the phase file; do not make it rediscover.
+- **At or below threshold** → self-review inline against the phase's acceptance criteria + YAGNI/KISS/DRY, security, data scope (tenant, if the project has one) scope; no subagent.
 
 **Interactive/Parallel/Code/No-test:**
 
@@ -137,32 +139,27 @@ All modes share core steps with mode-specific variations.
 - Simplified review, no fix loop
 - User approves or aborts
 
-**Output:** `✓ Step 5: Review [score]/10 - [Approved|Auto-approved] - code-reviewer subagent invoked`
+**Output:** `✓ Step 5: Review [score]/10 - [Approved|Auto-approved] - [code-reviewer (N lines / M files) | self-review (≤ threshold)]`
 
 ## Step 6: Finalize
 
 Before finalizing, apply `an-verify` as the canonical gate for any `phase complete`, `implementation done`, or equivalent success claim. `--no-test` skips the testing step only; it does not waive minimum verification evidence.
 
-**All modes - MANDATORY subagents (NON-NEGOTIABLE):**
+**All modes — inline, no subagents:**
 
-1. **MUST** spawn these subagents in parallel:
-   - `Task(subagent_type="project-manager", prompt="Run full sync-back for [plan-path]: reconcile all completed Claude Tasks with all phase files, backfill stale completed checkboxes across every phase, then update plan.md frontmatter/table progress. Do NOT only mark current phase.", description="Update plan")`
-   - `Task(subagent_type="docs-manager", prompt="Update docs for changes.", description="Update docs")`
-2. Project-manager sync-back MUST include:
-   - Sweep all `phase-XX-*.md` files in the plan directory.
-   - Mark every completed item `[ ] → [x]` based on completed tasks (including earlier phases finished before current phase).
+1. **Plan sync-back** (edit directly):
+   - In the current phase file mark completed items `[ ] → [x]`; also backfill earlier phases finished before this one.
    - Update `plan.md` status/progress (`pending`/`in-progress`/`completed`) from actual checkbox state.
-   - Return unresolved mappings if any completed task cannot be matched to a phase file.
-3. Use `TaskUpdate` to mark Claude Tasks complete after sync-back confirmation.
-4. Onboarding check (API keys, env vars)
-5. **MUST** spawn git subagent: `Task(subagent_type="git-manager", prompt="Stage and commit changes", description="Commit")`
-
-**CRITICAL:** Step 6 is INCOMPLETE without spawning all 3 subagents. DO NOT skip subagent delegation.
+   - Note any completed work that matches no phase item.
+2. **Docs:** run `/an-docs sync` (script-driven, inline). Skip when the map reports nothing to review.
+3. Use `TaskUpdate` to mark Claude Tasks complete after sync-back.
+4. Onboarding check (API keys, env vars) when the phase added any.
+5. **Commit only when the user asks.** Report "chưa commit"; do not spawn `git-manager` on your own.
 
 **Auto mode:** Continue to next phase automatically, start from **Step 3**.
-**Others:** Ask user before next phase
+**Others:** Before asking about the next phase, describe it in 3–5 lines (files, behavior change, decisions needed), then ask.
 
-**Output:** `✓ Step 6: Finalized - 3 subagents invoked - Full-plan sync-back completed - Committed`
+**Output:** `✓ Step 6: Finalized - plan sync-back done - docs [synced | nothing to sync] - chưa commit`
 
 ## Mode-Specific Flow Summary
 
@@ -182,12 +179,12 @@ code:        0 → skip → skip → 3 → [R] → 4 → [R] → 5(user) → 6
 ## Critical Rules
 
 - Never skip steps without mode justification
-- **MANDATORY SUBAGENT DELEGATION:** Steps 4, 5, 6 MUST spawn subagents via Task tool. DO NOT implement directly.
-  - Step 4: `tester` (and `debugger` if failures)
-  - Step 5: `code-reviewer`
-  - Step 6: `project-manager`, `docs-manager`, `git-manager`
+- **Inline by default.** Subagents only where they add capability:
+  - Step 4: `debugger` after 2 failed fix attempts; `tester` / browser only with user approval
+  - Step 5: `code-reviewer` above threshold (> 400 lines or > 8 files) or on user request
+  - Step 6: none; commit via `git-manager` only when the user asks
 - Use `TaskCreate` to create Claude Tasks for each unchecked item with priority order and dependencies.
 - Use `TaskUpdate` to mark Claude Tasks `in_progress` when picking up a task.
 - Use `TaskUpdate` to mark Claude Tasks `complete` immediately after finalizing the task.
 - All step outputs follow format: `✓ Step [N]: [status] - [metrics]`
-- **VALIDATION:** If Task tool calls = 0 at end of workflow, the workflow is INCOMPLETE.
+- A workflow with 0 subagent calls is normal for phases at or below the review threshold.

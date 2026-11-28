@@ -59,6 +59,9 @@
     "threshold": { "locDelta": 400, "fileCount": 8, "singleFileLoc": 200 },
     "gate": { "enabled": false, "hardVerbs": ["ship", "merge", "pr", "deploy", "publish"], "softVerbs": ["commit", "finalize", "release"] }
   },
+  "verify": {
+    "requireRuntimeUi": false
+  },
   "hooks": {
     "context-tracking": false
   },

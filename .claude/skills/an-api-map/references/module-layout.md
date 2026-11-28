@@ -1,110 +1,119 @@
-# Module Layout — `src/features/<name>/`
+# Module Layout — `src/features/app/<name>/`
 
-Convention chuẩn của module trong template Next.js. Script scan dựa vào cấu trúc này.
+The standard module convention in this repo. The sample module to pattern-match
+against is `src/features/app/users/`.
 
-## Cấu trúc thư mục
+## Directory Structure
 
 ```
-src/features/<name>/
-├── components/         # UI components (sheet, tab, panel, screen)
-│   ├── <subdomain>/    # vd: project/, project-forms/, project-staff/
-│   └── *.tsx           # shared components
-├── hooks/              # React Query hooks
-│   ├── use-<entity>-query.ts
-│   └── use-<entity>-list-state.ts
-├── services/           # API/Mock adapters + factories
-│   ├── <entity>-api-adapter.ts      # API thật
-│   ├── <entity>-mock-adapter.ts     # Mock data
-│   ├── <entity>-service-factory.ts  # Factory switch mock/api
-│   └── <entity>-service.ts          # Public service interface
-├── lib/                # Mappers, validators, utilities
-├── types/              # TypeScript types + DTOs
-├── mock/               # Mock data files
-├── constants/          # Constants + enums
-└── utils/              # Formatters + helpers
+src/features/app/<name>/
+├── screens/            # Orchestration only — route file imports from here
+├── components/         # Module-scoped UI: list desktop/mobile, sheet + form
+├── hooks/
+│   ├── <x>-keys.ts              # Query key factory
+│   ├── use-<x>-query.ts         # Query/mutation hooks
+│   └── use-<x>-list-data.ts     # Paginated (desktop) + infinite (mobile) combined
+├── services/
+│   ├── <x>-service.ts           # Real API adapter — calls the module's server functions
+│   └── index.ts                 # THE single mock/API switch point — hooks only import from here
+├── server/
+│   └── <x>-functions.ts         # createServerFn handlers — zod-validated input, calls callBackend
+├── mocks/
+│   └── <x>-mock-service.ts      # Mock adapter — same interface as the real one
+├── schemas/            # Zod schemas (form + filter)
+├── stores/             # Zustand module-scoped store (modal flags, etc.)
+├── types/              # Entity + service request/response types
+└── lib/                # Module-internal helpers (columns, formatting)
 ```
 
 ## Detection Patterns
 
-### API Adapter (`services/*-api-adapter.ts`)
+### Mock/API switch (`services/index.ts`)
 
 ```typescript
-import { axiosClient } from "@/lib/api/axios-client";
+import { APP_USE_MOCK } from "@/config/env"
 
-export const projectsApiAdapter = {
-  list: async (params) => {
-    const response = await axiosClient.post("/projects/search", params);
-    return handleApiOK(response);
-  },
-  getById: async (id) => {
-    const response = await axiosClient.get(`/projects/${id}`);
-    return handleApiOK(response);
-  },
-  // ...
-};
+import { userMockService } from "../mocks/user-mock-service"
+import type { IUserService } from "../types/user-service"
+import { userService } from "./user-service"
+
+export const userServices: IUserService = APP_USE_MOCK
+  ? userMockService
+  : userService
 ```
 
-**Extract:** method name, HTTP verb, URL path
+**Extract:** which flag gates the switch (`APP_USE_MOCK`, from `src/config/env.ts`
+— default `true`), and both branches (mock service, real service).
 
-### Service Factory (`services/*-service-factory.ts`)
+### Real adapter (`services/<x>-service.ts`)
 
 ```typescript
-export function getProjectsService() {
-  if (process.env.NEXT_PUBLIC_USE_MOCK === "true") {
-    return projectsMockAdapter;
-  }
-  return projectsApiAdapter;
+export const userService: IUserService = {
+  async getList(params) {
+    const resp = await callServerFn(() => listUsersFn({ data: params }), "GET /users")
+    return assertPagedEnvelope<User>(resp, ERRORS.LIST)
+  },
 }
 ```
 
-**Flag:** `🔄 mock/api switchable`
+**Extract:** which server function it calls (`listUsersFn`), follow into
+`server/<x>-functions.ts` for the actual HTTP method and path.
 
-### React Query Hooks (`hooks/use-*-query.ts`)
+### Server function (`server/<x>-functions.ts`)
 
 ```typescript
-export const projectsKeys = {
-  all: ["projects"] as const,
-  list: (params) => [...projectsKeys.all, "list", params] as const,
-  detail: (id) => [...projectsKeys.all, "detail", id] as const,
-};
+export const listUsersFn = createServerFn({ method: "GET" })
+  .validator(listUsersInput)
+  .handler(({ data }) =>
+    toServerResult(() => callBackend<UserListRawResponse>({ method: "GET", path: "/users", query: ... }))
+  )
+```
 
-export function useProjectsList(params) {
+**Extract:** HTTP method + bare backend path (`/users`, not `/api/proxy/users`).
+A server function plus a matching TypeScript type is **not** proof the backend
+actually implements it — mark it "chưa kiểm chứng với BE" unless there's real
+evidence of a successful call (see `docs/api-reference-index.md`).
+
+### Query hooks (`hooks/use-<x>-query.ts`)
+
+```typescript
+export const userKeys = {
+  root: ["users"] as const,
+  listParams: (params) => [...userKeys.root, "list", params] as const,
+}
+
+export function useGetPaginatedUsers(params) {
   return useQuery({
-    queryKey: projectsKeys.list(params),
-    queryFn: () => projectsService.list(params),
-    staleTime: ...,
-  });
+    queryKey: userKeys.listParams(params),
+    queryFn: () => userServices.getList(params),
+    ...LIST_QUERY_DEFAULTS,
+  })
 }
 ```
 
-**Extract:** queryKey pattern, queryFn target, staleTime/gcTime
+**Extract:** query key pattern, which service method the `queryFn` calls,
+applied cache defaults (`CACHE_DURATIONS`, `LIST_QUERY_DEFAULTS` — see
+`src/lib/query/query-client.ts`).
 
-### Cache Tiers
+### Screen components (`components/**/*.tsx`)
 
-| Tier | Pattern trong code |
-|------|--------------------|
-| LOOKUP | `...CACHE_DURATIONS.LOOKUP` hoặc `...lookupQueryDefaults` |
-| USER_DATA | `CACHE_DURATIONS.USER_DATA` hoặc `staleTime: 1000 * 60 * 5` |
-| LIST_QUERY_DEFAULTS | `...LIST_QUERY_DEFAULTS` |
-| default | không có staleTime/gcTime explicit |
-
-### Screen Components (`components/**/*.tsx`)
-
-| Pattern | Loại |
+| Pattern | Kind |
 |---------|------|
-| `*-sheet.tsx` | Sheet/modal |
-| `*-tab.tsx` | Tab content |
-| `*-panel.tsx` | Panel/inspector |
-| `*-screen.tsx` | Full page |
-| `*-dialog.tsx` | Dialog |
+| `*-list-desktop.tsx` | Paginated table (desktop) |
+| `*-list-mobile.tsx` | Infinite list (mobile) |
+| `*-create-sheet.tsx` | Sheet wrapping a create/edit form |
+| `*-create-form.tsx` | The form itself (validation + submit) |
+| `*-screen.tsx` | Orchestration — the file the route imports |
 
-**Extract:** tên file, hooks được gọi trong file (regex `use\w+\(`)
+**Extract:** file name, hooks called in the file (regex `use\w+\(`).
 
 ## Limitations
 
-- Script dùng regex, không phải AST parser
-- Edge cases cần manual review:
-  - Hooks gọi qua wrapper custom
-  - Lazy load qua `enabled` flag phức tạp
-  - Dynamic query keys (computed trong function)
-- Nếu script miss gì → grep manual bằng `rg` + check output
+- Script-based detection uses regex, not an AST parser.
+- Edge cases needing a manual read:
+  - Hooks called through a wrapper (e.g. `useUsersListData` wrapping both the
+    paginated and infinite hooks — see `hooks/use-users-list-data.ts`)
+  - Conditional `enabled` flags that gate a query
+  - Query keys computed dynamically inside a function
+- If the script misses something, fall back to Grep/Read manually and check the
+  output against the actual file.

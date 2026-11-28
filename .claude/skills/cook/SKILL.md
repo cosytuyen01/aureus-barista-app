@@ -84,7 +84,7 @@ flowchart TD
     J -->|No| K[Test]
     J -->|Yes| L[Finalize]
     K --> L
-    L --> M[Report + Journal]
+    L --> M[Report]
 ```
 
 **This diagram is the authoritative workflow.** Prose sections below provide detail for each node. If prose conflicts with this flow, follow the diagram.
@@ -125,31 +125,30 @@ Human review required at these checkpoints (skipped with `--auto`):
 **Always enforced (all modes):**
 - **Testing:** 100% pass required (unless no-test mode)
 - **Verification:** `an-verify` is the canonical final gate before any `phase complete`, `implementation done`, or finalize claim. `--no-test` does not waive minimum evidence requirements.
-- **Code Review:** User approval OR auto-approve (score≥9.5, 0 critical)
-- **Finalize (MANDATORY - never skip):**
-  1. `project-manager` subagent → run full plan sync-back (all completed tasks/steps across all `phase-XX-*.md`, not only current phase), then update `plan.md` status/progress
-  2. `docs-manager` subagent → update `./docs` if changes warrant
-  3. `TaskUpdate` → mark all Claude Tasks complete after sync-back verification (skip if Task tools unavailable)
-  4. Ask user if they want to commit via `git-manager` subagent
-  5. Run `/journal` to write a concise technical journal entry upon completion
+- **Code Review:** `code-reviewer` subagent above threshold (> 400 changed lines or > 8 files, `.ck.json` → `simplify-gate.threshold`) or on user request; otherwise inline self-review. User approval OR auto-approve (score≥9.5, 0 critical)
+- **Runtime / browser checks:** only after the user agrees; default report `chưa kiểm runtime` + routes to check
+- **Finalize (inline, never skip):**
+  1. Plan sync-back: tick completed items in phase files (backfill earlier phases), update `plan.md` status/progress
+  2. `/an-docs sync` → record the change in docs (skip when it reports nothing)
+  3. `TaskUpdate` → mark Claude Tasks complete (skip if Task tools unavailable)
+  4. Commit only when the user asks; journal only when the user asks
 
-## Required Subagents (MANDATORY)
+## Subagents (only when they add capability)
 
-| Phase | Subagent | Requirement |
-|-------|----------|-------------|
+Subagents start cold and re-read context, so default to inline work.
+
+| Phase | Subagent | When |
+|-------|----------|------|
 | Research | `researcher` | Optional in fast/code |
-| Scout | `an:scout` | Optional in code — use repomix-first (see below) |
+| Scout | `an:scout` | Optional in code — run `/an-context` first, then repomix-first (see below) |
 | Plan | `planner` | Optional in code |
-| UI Work | `ui-ux-designer` | If frontend work |
-| Testing | `tester`, `debugger` | **MUST** spawn |
-| Review | `code-reviewer` | **MUST** spawn |
-| Finalize | `project-manager`, `docs-manager`, `git-manager` | **MUST** spawn all 3 |
+| UI Work | `ui-ux-designer` | Only for new visual design work |
+| Testing | `debugger` | After 2 failed inline fix attempts |
+| Testing | `tester` | Only with user approval (runtime/browser) |
+| Review | `code-reviewer` | > 400 changed lines or > 8 files, or user request |
+| Finalize | `git-manager` | Only when the user asks to commit |
 
-**CRITICAL ENFORCEMENT:**
-- Steps 4, 5, 6 **MUST** use Task tool to spawn subagents
-- DO NOT implement testing, review, or finalization yourself - DELEGATE
-- If workflow ends with 0 Task tool calls, it is INCOMPLETE
-- Pattern: `Task(subagent_type="[type]", prompt="[task]", description="[brief]")`
+Pattern: `Task(subagent_type="[type]", prompt="[task + exact files]", description="[brief]")`
 
 **Codebase navigation (repomix-first — applies to scout phase):**
 - `grep_repomix_output("pattern")` → `read_repomix_output(lineRange)` to locate relevant code

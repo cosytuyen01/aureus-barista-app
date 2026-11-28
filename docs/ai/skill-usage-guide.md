@@ -11,11 +11,12 @@ Nguyên tắc cốt lõi: Chỉ activate skill khi nó **thay đổi kết quả
 
 | Skill | Khi nào |
 |-------|---------|
+| `an-context` | Đầu phiên mới / trước khi build-sửa màn hoặc lập plan: `/an-context "<việc>"` |
 | `an-git` | Commit, push, PR, merge — activate mặc định cho mọi git operation |
 | `an-plan` | Lập kế hoạch cho feature/bug có blast radius lớn |
 | `an-fix` | Debug và fix bug có cấu trúc |
 | `an-debug` | Điều tra issue, root cause analysis |
-| `an-docs` | Cập nhật `docs/` khi architecture thay đổi |
+| `an-docs` | Cập nhật `docs/` khi architecture thay đổi; `sync` sau mỗi lần build/sửa màn |
 | `ui-builder` | Tạo/thêm component, page, layout |
 | `cook` | End-to-end feature implementation |
 
@@ -516,6 +517,10 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 
 # Summarize current state
 /an-docs summarize
+
+# Sau khi build/sửa màn, trước commit: ghi thay đổi vào docs/screens, reuse-catalog,
+# source-inventory, api-reference-index (inline, không subagent, không commit)
+/an-docs sync
 ```
 
 ### `scout` — Code Search
@@ -570,6 +575,16 @@ python .claude/skills/find-skills/scripts/search.py "<task>"
 ---
 
 ## 10. Common Workflows
+
+### Vòng lặp chuẩn cho mỗi màn / tính năng
+
+```bash
+/an-context "màn danh sách đơn hàng có bảng phân trang"   # 1. nạp ngữ cảnh (cache, rẻ)
+# 2. build/sửa: ui-builder hoặc /an-plan → /cook
+/an-docs sync                                            # 3. ghi thay đổi vào tài liệu, trước commit
+```
+
+Kiểm trên trình duyệt chỉ chạy khi người dùng đồng ý (`CLAUDE.md` → "Kiểm runtime / trình duyệt").
 
 ### Feature mới (full flow)
 

@@ -260,4 +260,51 @@ describe('an-verify-enforcer.cjs', () => {
       cleanupSessionState(sessionId);
     }
   });
+
+  function writeFreshStaticPass(sessionId) {
+    writeSessionState(sessionId, {
+      anVerifyGate: {
+        decision: 'pass',
+        workflow: 'cook',
+        evidenceType: 'static',
+        recordedAt: Date.now(),
+        ttlMs: 15 * 60 * 1000,
+        expiresAt: Date.now() + 15 * 60 * 1000
+      }
+    });
+  }
+
+  const uiTask = (sessionId) => ({
+    session_id: sessionId,
+    task_id: '7',
+    task_subject: 'cook finalize farms list page',
+    task_description: 'UI screen change'
+  });
+
+  it('allows UI pass without runtime evidence when runtime UI is not required', async () => {
+    const sessionId = `verify-ui-optional-${Date.now()}`;
+    try {
+      writeFreshStaticPass(sessionId);
+      const result = await runHook(uiTask(sessionId), { env: { CK_VERIFY_REQUIRE_RUNTIME_UI: '0' } });
+
+      assert.strictEqual(result.exitCode, 0);
+      assert.match(result.output.hookSpecificOutput.additionalContext, /runtime UI not checked/);
+      assert.match(result.output.hookSpecificOutput.additionalContext, /ask the user before opening any browser/);
+    } finally {
+      cleanupSessionState(sessionId);
+    }
+  });
+
+  it('blocks UI pass without runtime evidence when runtime UI is required', async () => {
+    const sessionId = `verify-ui-required-${Date.now()}`;
+    try {
+      writeFreshStaticPass(sessionId);
+      const result = await runHook(uiTask(sessionId), { env: { CK_VERIFY_REQUIRE_RUNTIME_UI: '1' } });
+
+      assert.strictEqual(result.exitCode, 2);
+      assert.match(result.stderr, /needs runtime UI\/browser evidence/i);
+    } finally {
+      cleanupSessionState(sessionId);
+    }
+  });
 });

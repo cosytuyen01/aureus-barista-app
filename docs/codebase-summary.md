@@ -107,6 +107,8 @@ src/
 
 ## Route hiện có
 
+> Bảng route → screen → họ màn chuẩn nằm ở [`source-inventory.md`](source-inventory.md) §2; hồ sơ từng màn ở [`screens/`](screens/README.md). Bảng dưới chỉ là tóm tắt file.
+
 | URL | File | Ghi chú |
 | --- | --- | --- |
 | `/` | `src/routes/_landing.index.tsx` | Landing tối giản, công khai; canonical + JSON-LD |

@@ -1,0 +1,58 @@
+{
+  "$comment": "Kit dùng chung giữa template và các dự án dựng từ nó. Đọc bởi .claude/scripts/sync-kit.mjs. kit = template là nguồn (push ghi đè); seed = chỉ chép khi dự án chưa có; projectOwned = không bao giờ ghi đè; exclude = bỏ qua khi duyệt cây. Skill có nội dung riêng dự án (thuật ngữ, đường dẫn repo BE) để ở projectOwned: dự án mới nhận bản khung qua clone, sau đó tự sửa.",
+  "version": 1,
+  "kit": [
+    ".claude/agents/",
+    ".claude/hooks/",
+    ".claude/output-styles/",
+    ".claude/schemas/",
+    ".claude/scripts/",
+    ".claude/skills/",
+    ".claude/settings.json",
+    ".claude/kit-manifest.json",
+    ".claude/rules/anti-ai-look.md",
+    ".claude/rules/execution-policy.md",
+    ".claude/rules/plan-cli-executable.md",
+    ".claude/rules/review-audit-self-decision.md",
+    ".claude/rules/screen-specs.md",
+    ".claude/rules/skill-domain-routing.md",
+    ".claude/rules/workflow.md",
+    "docs/design-patterns/screen-spec-template.md",
+    "docs/design-patterns/cli-phase-template.md",
+    "docs/design-patterns/task-report/",
+    "docs/design-patterns/api-report/",
+    "docs/api/templates/"
+  ],
+  "seed": [
+    "AGENTS.md",
+    "docs/README.md",
+    "docs/screens/README.md",
+    "docs/screens/screen-business-map.md",
+    "docs/source-inventory.md",
+    ".claude/rules/project-context.md"
+  ],
+  "projectOwned": [
+    "CLAUDE.md",
+    ".claude/.ck.json",
+    ".claude/settings.local.json",
+    ".claude/launch.json",
+    ".claude/repomix-instructions.md",
+    ".claude/chrome-devtools/",
+    ".claude/skills/an-git/scope-mappings.project.json",
+    "docs/screens/",
+    "docs/design-patterns/reuse-catalog.md",
+    "docs/api-reference-index.md",
+    ".claude/skills/be-request-report/"
+  ],
+  "exclude": [
+    ".claude/session-state/",
+    ".claude/hooks/.logs/",
+    ".claude/skills/chrome-devtools-scripts/scripts/.browser-session.json",
+    "**/.DS_Store",
+    "**/__pycache__/",
+    "**/*.pyc",
+    "**/node_modules/",
+    "**/.venv/",
+    "**/package-lock.json"
+  ]
+}

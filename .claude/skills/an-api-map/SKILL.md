@@ -1,80 +1,105 @@
 ---
 name: an-api-map
-description: "Auto-generate API Map cho URL/screen. Scout trace: URL → page.tsx → screen → hooks → endpoints. Output: docs/api-map/api-map-{slug}.md"
-version: 3.0.0
+description: "Auto-generate an API map for a URL/screen. Scout trace: URL → TanStack file route → screen → hooks → endpoints. Output: docs/api-map/api-map-{slug}.md"
+version: 4.0.0
 argument-hint: "<url-path>"
 ---
 
 # API Map
 
-Generate API integration map cho một URL/screen. Output: `docs/api-map/api-map-{slug}.md`.
+Generate an API integration map for one URL/screen. Output:
+`docs/api-map/api-map-{slug}.md`.
 
 ## When to Use
 
-- User asks: "API map cho màn hình X", "endpoints cho /projects/zones", "map URL to APIs"
-- Audit APIs cho một specific page/screen
-- Onboard một URL route mới
+- User asks: "API map for /users", "endpoints for /dashboard", "map URL to APIs"
+- Auditing which APIs a specific screen calls
+- Onboarding a new route
 
 ## When NOT to Use
 
-- Scan entire codebase → `scout` skill
-- Document one specific endpoint → đọc trực tiếp
+- Scan the whole codebase → `scout` skill
+- Document one specific endpoint directly → just read the file
 
 ## Input
 
 ```
-/an-api-map /projects/zones
-/an-api-map /system/accounts
-/an-api-map /projects/**
+/an-api-map /users/
+/an-api-map /dashboard/
+/an-api-map /ui-kit/**
 ```
 
 ## Approach
 
-Dùng **Grep/Glob/Read** trực tiếp thay vì regex scanner phức tạp. Codebase đã có cấu trúc rõ ràng, chỉ cần đọc đúng files.
+Use **Grep/Glob/Read** directly instead of a complex regex scanner. The codebase
+already has a clear structure — reading the right files is enough.
+
+Routing in this project is **TanStack Router file routes**, not Next.js
+`page.tsx`. Route files live flat under `src/routes/`; dot-separated segments in
+the filename are URL segments, a leading-underscore segment (`_app`, `_dev`,
+`_landing`) is a pathless layout and does **not** appear in the URL, and
+`index` collapses to the parent path. Examples already in this repo:
+`_app.users.tsx` → `/users/`, `_dev.monitoring.tsx` → `/monitoring/`,
+`_landing.index.tsx` → `/`, `auth.login.tsx` → `/auth/login/`.
 
 ## Step-by-Step
 
-### Step 1: URL → page.tsx
+### Step 1: URL → route file
 
 ```bash
-# Glob tìm page file cho URL
-src/app/app/{url-slug}/page.tsx
+python .claude/skills/an-api-map/scripts/scan_api_map.py /users/
 ```
 
-Ví dụ: `/projects/zones` → `src/app/app/projects/zones/page.tsx`
+The script maps the URL to its TanStack route file(s) under `src/routes/` using
+the dot-segment convention above (it does not look for `page.tsx`). If it
+reports no match, double-check the URL against the route table in
+`docs/codebase-summary.md` before assuming the route doesn't exist —
+`src/config/nav/` is menu config, not a route inventory.
 
-Nếu không tìm thấy exact, thử glob pattern.
+### Step 1.5: Auth gate and loader (read manually)
 
-### Step 2: page.tsx → Screen component
+A route under a pathless layout inherits that layout's `beforeLoad` gate — e.g.
+every `_app.*` route goes through `resolvePortalGate` in
+`src/features/auth/lib/portal-gate.ts` via `src/routes/_app.tsx`. Check the
+route file itself for a `loader` that prefetches a query (see
+`src/routes/_app.users.tsx` for the pattern: it prefetches only for `Admin` and
+skips otherwise, because mobile reads an infinite list instead).
 
-Đọc page.tsx, tìm default export:
-```tsx
-export default function ProjectZonesPage() {
-  return <ZonesScreen />;  // → tên component
-}
-```
+### Step 2: Route file → screen component
 
-Sau đó resolve import path:
-```tsx
-import { ZonesScreen } from "@/features/projects/screens/zones-screen";
-```
+The script resolves this for you (regex over `component: XxxScreen` plus the
+matching import), but to do it manually: open the route file, find the
+`component:` field passed to `createFileRoute(...)({...})`, then resolve the
+import — most screens live at `src/features/<module>/screens/<name>-screen.tsx`
+or are re-exported from a barrel (`screens/index.ts`).
 
 ### Step 3: Screen → Hooks
 
-Đọc screen component, dùng Grep tìm:
+Read the screen component, grep for:
 - `useQuery(`
 - `useMutation(`
 - `useInfiniteQuery(`
-- `use*Lookup(` hoặc `use*List(` (custom hooks)
+- `use*Query(` / `use*ListData(` / `use*Table(` (module hooks, see the naming
+  convention in `docs/design-patterns/reuse-catalog.md` → "Cấu trúc chuẩn một
+  module")
 
-**Quan trọng:** Không chỉ grep trực tiếp trên screen — nhiều hooks được gọi từ sub-components (vd: `<ProjectSelect>` trong ZonesScreen). Cần đọc imports và resolve sub-components.
+**Important:** don't grep only the screen — many hooks are called from child
+components it imports (e.g. `UsersListDesktop`, `UsersListMobile`,
+`UserCreateForm`). Read the screen's imports and follow one level into each
+child component.
 
 ### Step 4: Hook → Endpoint
 
-Với mỗi hook:
-1. Tìm hook definition trong `src/features/*/hooks/`
-2. Đọc body để tìm `queryFn` hoặc mutation call
-3. Map đến service adapter endpoint
+For each hook:
+1. Find the hook definition under `src/features/<module>/hooks/`.
+2. Read its body for `queryFn`/`mutationFn`.
+3. Follow that into the module's service barrel (`services/index.ts`) — this is
+   where mock vs API is chosen, based on `APP_USE_MOCK`
+   (`src/config/env.ts`).
+4. If it resolves to the real adapter, follow into `server/*-functions.ts` for
+   the actual `callBackend` path and method. Mark the endpoint
+   **"chưa kiểm chứng với BE"** if all you have is the server function plus a
+   TypeScript type — same rule as `docs/api-reference-index.md`.
 
 ### Step 5: Format Output
 
@@ -87,8 +112,8 @@ Với mỗi hook:
 
 ## Hooks & Endpoints
 
-| # | Hook | Endpoint | Cache | Ghi chú |
-|---|------|----------|-------|---------|
+| # | Hook | Endpoint | Default source | Verification | Notes |
+|---|------|----------|-----------------|---------------|-------|
 
 ## Cross-module APIs
 ```
@@ -99,26 +124,41 @@ Với mỗi hook:
 docs/api-map/api-map-{slug}.md
 ```
 
-Ví dụ: `/projects/zones` → `docs/api-map/api-map-projects-zones.md`
+Example: `/users/` → `docs/api-map/api-map-users.md`
 
 ## Example Walkthrough
 
-Input: `/projects/zones`
+Input: `/users/`
 
-1. **URL → page**: `src/app/app/projects/zones/page.tsx` exists
-2. **page → screen**: `import { ZonesScreen }` from `../screens/zones-screen`
-3. **screen → hooks**: Grep thấy `useZonesTreeState()`, `ProjectSelect`
-4. **hooks → endpoints**: Đọc `useZonesTreeState`, tìm `useProjectsListLookup` từ `lib/query`
-5. **Format**: Tạo report
+1. **URL → route**: `scan_api_map.py /users/` resolves `src/routes/_app.users.tsx`
+   (pathless layout `_app` dropped from the URL).
+2. **Auth gate / loader**: `_app.tsx` gate (`resolvePortalGate`); the route's own
+   `loader` prefetches `usersListQueryOptions` only when `primaryRole === Admin`.
+3. **Route → screen**: `component: UsersListScreen` →
+   `src/features/app/users/screens/users-list-screen.tsx`.
+4. **Screen → hooks**: screen calls `useUsersListData`; its children
+   (`UsersListDesktop`, `UsersListMobile`, `UserCreateForm`) call
+   `useCreateUser`/`usePendingUser`/`useCreatableRoles` from
+   `hooks/use-users-query.ts` and `hooks/use-creatable-roles.ts`.
+5. **Hooks → endpoints**: `userServices.getList`/`.create` from
+   `services/index.ts` → default mock (`userMockService`) when `APP_USE_MOCK`
+   is `true`; real adapter (`userService`) calls `listUsersFn`/`createUserFn`
+   (`server/user-functions.ts`) → `GET /users`, `POST /auth/users` — not yet
+   verified against a live backend.
+6. **Format**: write the report with the table above.
 
 ## Limitations
 
-- Hooks từ `lib/query/` (shared) được ghi nhận nhưng cần manual verify endpoint
-- Nested component scanning giới hạn ở 1 level (screen → direct imports)
-- Composite hooks cần expand thủ công
+- Hooks imported from shared `src/lib/query/` need manual verification of the
+  endpoint behind them.
+- Nested component scanning is limited to one level deep (screen → direct
+  children); deeper composition needs a manual follow-up read.
+- Composite/list-data hooks that wrap both a paginated and an infinite query
+  (see `use-users-list-data.ts`) need to be expanded by hand — the script only
+  resolves the route/screen step, not the hook graph.
 
 ## Security
 
-- Output là documentation, không executable
-- Không reveal internal patterns
-- Safe to commit
+- Output is documentation, not executable code.
+- Does not reveal internal secrets or credentials.
+- Safe to commit.

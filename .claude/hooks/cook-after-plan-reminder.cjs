@@ -2,8 +2,8 @@
 /**
  * Plan Subagent Stop Hook - Cook Skill Reminder
  *
- * Fires when Plan subagent completes. Reminds to invoke /cook --auto before implementation.
- * Also outputs full absolute path so new sessions (after /clear) can find the plan in worktrees.
+ * Fires when Plan subagent completes. Points to /cook for implementation (neutral, no forced mode)
+ * and prints the absolute plan path so a later session can find the plan in worktrees.
  *
  * Exit Codes:
  *   0 - Success (non-blocking)
@@ -41,14 +41,8 @@ try {
     }
 
     // Output reminder with full absolute path if available
-    console.log('MUST invoke /cook --auto skill before implementing the plan');
-    if (planPath) {
-      const planMdPath = path.join(planPath, 'plan.md');
-      console.log(`Best Practice: Run /clear then /cook ${planMdPath}`);
-    } else {
-      // Fallback when plan path unavailable
-      console.log('Best Practice: Run /clear then /cook {full-absolute-path-to-plan.md}');
-    }
+    const planMdPath = planPath ? path.join(planPath, 'plan.md') : '{full-absolute-path-to-plan.md}';
+    console.log(`Plan ready. Implement phase by phase with /cook ${planMdPath} when the user asks; describe the next phase (files, behavior change, decisions) before asking to run it. /clear is optional.`);
 
     process.exit(0);
   } catch (error) {

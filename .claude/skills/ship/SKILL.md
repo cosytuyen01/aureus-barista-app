@@ -1,7 +1,7 @@
 ---
 name: ship
 description: "Ship pipeline: merge main, test, review, commit, push, PR. Single command from feature branch to PR URL. Use for shipping official releases to main/master or beta releases to dev/beta branches."
-argument-hint: "[official|beta] [--skip-tests] [--skip-review] [--skip-journal] [--skip-docs] [--dry-run]"
+argument-hint: "[official|beta] [--skip-tests] [--skip-review] [--review] [--journal] [--skip-docs] [--dry-run]"
 license: MIT
 metadata:
   version: "2.0.0"
@@ -17,12 +17,13 @@ Single command to ship a feature branch. Fully automated — only stops for test
 
 | Flag             | Effect                                                                  |
 | ---------------- | ----------------------------------------------------------------------- |
-| `official`       | Ship to default branch (main/master). Full pipeline with docs + journal |
+| `official`       | Ship to default branch (main/master). Full pipeline with docs sync      |
 | `beta`           | Ship to dev/beta branch. Lighter pipeline, skip docs update             |
 | (none)           | Auto-detect: if base branch is main/master → official, else → beta      |
 | `--skip-tests`   | Skip test step (use when tests already passed)                          |
 | `--skip-review`  | Skip pre-landing review step                                            |
-| `--skip-journal` | Skip journal writing step                                               |
+| `--review`       | Force `code-reviewer` subagent even below the 400-line / 8-file threshold |
+| `--journal`      | Write a journal entry (off by default)                                  |
 | `--skip-docs`    | Skip docs update step                                                   |
 | `--dry-run`      | Show what would happen without executing                                |
 
@@ -64,8 +65,8 @@ Step 4:  Run tests        → Auto-detect test runner, run, check results
 Step 5:  Review           → Two-pass checklist review (critical + informational)
 Step 6:  Version bump     → Auto-detect version file, bump patch/minor
 Step 7:  Changelog        → Auto-generate from commits + diff
-Step 8:  Journal          → Write technical journal via /an-journal
-Step 9:  Docs update      → Update project docs via /an-docs update (official only)
+Step 8:  Journal          → Only with --journal
+Step 9:  Docs sync        → /an-docs sync inline (official only)
 Step 10: Commit           → Conventional commit with version/changelog
 Step 11: Push             → git push -u origin <branch>
 Step 12: Create PR        → gh pr create with structured body + linked issues
@@ -77,8 +78,9 @@ Step 12: Create PR        → gh pr create with structured body + linked issues
 
 ## Token Efficiency Rules
 
-- Steps 4 (tests) and 5 (review): delegate to `tester` and `code-reviewer` subagents — don't inline
-- Steps 8 (journal) and 9 (docs): run in **background** — don't block pipeline
+- Step 4 (tests): run inline (`tsc` + `lint` + test command); no `tester` subagent
+- Step 5 (review): `code-reviewer` subagent only when the diff vs target is > 400 changed lines or > 8 files, or with `--review`; otherwise inline two-pass review
+- Step 9 (docs): `/an-docs sync --base origin/<target>` inline (script-driven, fast)
 - Step 2 (issues): use single `gh` command batch — avoid multiple API calls
 - Skip steps early via flags to save tokens on unnecessary work
 - Beta mode auto-skips: docs update (Step 9)
@@ -88,7 +90,7 @@ Step 12: Create PR        → gh pr create with structured body + linked issues
 
 User says `/an-ship` → run full pipeline → output PR URL.
 User says `/an-ship beta` → ship to dev branch with lighter pipeline.
-User says `/an-ship official` → ship to main with full docs + journal.
+User says `/an-ship official` → ship to main with docs sync (add `--journal` for a journal entry).
 
 ## Output Format
 
@@ -100,8 +102,7 @@ User says `/an-ship official` → ship to main with full docs + journal.
 ✓ Review: 0 critical, 2 informational
 ✓ Version: 1.2.3 → 1.2.4
 ✓ Changelog: updated
-✓ Journal: written (background)
-✓ Docs: updated (background)
+✓ Docs: synced (2 specs) | nothing to sync
 ✓ Committed: feat(auth): add OAuth2 login flow
 ✓ Pushed: origin/feature/foo
 ✓ PR: https://github.com/org/repo/pull/123 (linked: #42, #43)
@@ -115,5 +116,4 @@ User says `/an-ship official` → ship to main with full docs + journal.
 - **Never ask for confirmation** except for critical review issues and major/minor version bumps.
 - **Auto-detect everything.** Test runner, version file, changelog format, target branch — detect from project files.
 - **Framework-agnostic.** Works for Node, Python, Rust, Go, Ruby, Java, or any project with a test command.
-- **Subagent delegation.** Use `tester` for tests, `code-reviewer` for review, `journal-writer` for journal, `docs-manager` for docs. Don't inline.
-- **Background tasks.** Journal and docs run in background to not block the pipeline.
+- **Inline by default.** Subagents only where they add capability: `code-reviewer` above threshold or `--review`, `journal-writer` with `--journal`. Browser/runtime checks only after the user agrees.

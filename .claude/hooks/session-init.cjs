@@ -283,6 +283,12 @@ async function main() {
 
     console.log(`Session ${source}. ${buildContextOutput(config, detections, resolved, staticEnv.gitRoot)}`);
 
+    try {
+      const { contextBriefHint } = require('./lib/context-brief-state.cjs');
+      const hint = contextBriefHint(staticEnv.gitRoot || process.cwd());
+      if (hint) console.log(hint);
+    } catch { /* brief hint is optional */ }
+
     // Issue #422: Notify user if orphaned skills were recovered from .shadowed/
     const hasCleanup = shadowedCleanup.restored.length > 0 || shadowedCleanup.skipped.length > 0 || shadowedCleanup.kept.length > 0;
     if (hasCleanup) {

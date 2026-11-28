@@ -375,6 +375,18 @@
         }
       },
       "additionalProperties": false
+    },
+    "verify": {
+      "type": "object",
+      "description": "Verification gate (an-verify-enforcer) settings",
+      "properties": {
+        "requireRuntimeUi": {
+          "type": "boolean",
+          "default": false,
+          "description": "Block VERIFY_GATE_PASS on UI-related tasks unless runtime browser evidence was recorded. Off: allow and report the runtime check as not done. Env CK_VERIFY_REQUIRE_RUNTIME_UI overrides."
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true

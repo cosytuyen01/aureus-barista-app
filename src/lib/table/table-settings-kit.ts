@@ -6,7 +6,7 @@ import { DISPLAY_COLUMN_IDS } from "@/types/table"
 
 /**
  * Bộ hàm cấu hình cột cho một bảng danh sách: mặc định, đối chiếu prefs đã lưu,
- * chuyển settings ↔ state TanStack, map sort phía server.
+ * chuyển settings ↔ state TanStack, khoá lưu theo tenant (template: `null` → `__self__`), map sort phía server.
  *
  * Mảng spec là nguồn duy nhất cho id / kích thước cột — cột trong bảng và cột
  * trong hộp "Cấu hình bảng" không lệch nhau được. Nhãn không nằm trong kit:
@@ -27,7 +27,7 @@ export interface TableColumnSpec<Id extends string = string> {
 interface TableSettingsKitOptions<Id extends string> {
   /** Cột ghim trái mặc định. */
   pinLeft: readonly Id[]
-  /** Khoá prefs thật là `prefsKeyPrefix` — mỗi bảng một khoá riêng. */
+  /** Khoá prefs thật là `${prefsKeyPrefix}:${tenantId}` — một trình duyệt hai tenant không đè nhau. */
   prefsKeyPrefix: string
   /** id cột → `sortBy` của API; cột không có ở đây không sort được phía server. */
   sortFields?: Partial<Record<Id, string>>
@@ -92,7 +92,8 @@ export function createTableSettingsKit<S extends TableColumnSpec>(
     defaults,
     reconcile,
     filterSizing,
-    prefsKey: () => options.prefsKeyPrefix,
+    prefsKey: (tenantId: string | null) =>
+      `${options.prefsKeyPrefix}:${tenantId ?? "__self__"}`,
 
     /** Metadata cột cho `ColumnDef` — header/size cùng nguồn với settings. */
     columnBase: (id: Id, labelOf: (spec: S) => string = specLabel) => {
@@ -164,3 +165,8 @@ export function createTableSettingsKit<S extends TableColumnSpec>(
 }
 
 export type TableSettingsKit = ReturnType<typeof createTableSettingsKit>
+
+/** Kit của một bảng cụ thể — giữ kiểu spec (id cột, `labelKey`…) của bảng đó. */
+export type TableSettingsKitOf<S extends TableColumnSpec> = ReturnType<
+  typeof createTableSettingsKit<S>
+>

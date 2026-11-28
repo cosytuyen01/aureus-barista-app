@@ -1,3 +1,4 @@
+import axiosClient from './axios';
 import { ApiRequestError } from './handle-api';
 
 /**
@@ -71,6 +72,29 @@ export function assertPagedEnvelope<T>(resp: unknown, fallback: string): PagedEn
     Message: envelope?.Message ?? null,
     TotalItem: envelope?.TotalItem ?? 0,
   };
+}
+
+/**
+ * GET một endpoint danh sách phân trang rồi kiểm envelope.
+ *
+ * Lỗi mạng/HTTP mang `fallback` (khoá i18n của service) làm thông điệp; service
+ * cần dịch theo mã lỗi của BE thì truyền `mapError`. Envelope hỏng luôn ném lỗi
+ * mang `fallback` (qua `assertPagedEnvelope`), không đi qua `mapError`.
+ */
+export async function getPaged<T>(
+  url: string,
+  params: Record<string, unknown> | undefined,
+  fallback: string,
+  mapError: (error: unknown) => Error = (error) =>
+    ApiRequestError.fromUnknown(error).withMessage(fallback)
+): Promise<PagedEnvelope<T>> {
+  let resp: unknown;
+  try {
+    resp = await axiosClient.get(url, { params });
+  } catch (error) {
+    throw mapError(error);
+  }
+  return assertPagedEnvelope<T>(resp, fallback);
 }
 
 /**

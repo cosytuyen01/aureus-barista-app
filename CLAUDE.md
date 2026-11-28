@@ -12,6 +12,8 @@ Priorities: understand intent → match existing codebase → protect UX/a11y/pe
 
 ## Read order
 
+Phiên mới, trước khi build/sửa màn hoặc lập plan: chạy `/an-context "<việc sắp làm>"` (brief cache theo nội dung tài liệu — rẻ khi đã có). Sau khi sửa: `/an-docs sync`. Điểm vào chung cho mọi agent: [`AGENTS.md`](./AGENTS.md).
+
 Always follow `./.claude/rules/*`. Default order for fresh sessions:
 
 1. `workflow.md` — task lifecycle + delegation protocol
@@ -63,6 +65,14 @@ Follow **ADR-001** (`docs/adr-001-state-boundary.md`) for state boundary rules:
 
 ## Runtime and safety notes
 
+### Kiểm runtime / trình duyệt: hỏi trước
+
+Chỉ thị của chủ repo, áp dụng cho mọi skill/agent/plan và cho cả hướng dẫn "verify sau khi sửa" của ứng dụng Claude:
+
+- Sau khi sửa code, kiểm bằng typecheck/lint/test liên quan. Không tự mở trình duyệt, Browser pane, dev-server preview, Chrome hay agent `tester` để kiểm UI.
+- Khi thay đổi cần xem trên giao diện, ghi "chưa kiểm runtime" và liệt kê route/luồng nên xem; hỏi người dùng có muốn kiểm trên trình duyệt không rồi mới chạy.
+- Cờ `verify.requireRuntimeUi` trong `.claude/.ck.json` (mặc định `false`) điều khiển hook `an-verify-enforcer`.
+
 ### Privacy block hook (`@@PRIVACY_PROMPT@@`)
 
 When blocked, parse JSON between `@@PRIVACY_PROMPT_START@@` and `@@PRIVACY_PROMPT_END@@`, ask the user via `AskUserQuestion`, and proceed only after explicit approval.
@@ -74,6 +84,9 @@ Khi cần tìm API cho chức năng (load danh mục, CRUD, auth...), đọc **`
 ## Documentation boundary
 
 - `README.md` owns onboarding and runtime truth.
+- `AGENTS.md` owns conventions chung cho mọi agent; `docs/README.md` owns mục lục tài liệu.
+- `docs/screens/` owns hồ sơ từng màn + `screen-business-map.md` (nghiệp vụ theo màn); `docs/source-inventory.md` owns route → screen → họ màn.
+- `docs/design-patterns/reuse-catalog.md` owns component / hook / layout dùng chung.
 - `docs/codebase-summary.md` and `docs/system-architecture.md` own structure/tree detail.
 - `docs/api-reference-index.md` owns API lookup (integrated endpoints only) and integration progress tracking.
 - `./.claude/rules/*` own execution policy.

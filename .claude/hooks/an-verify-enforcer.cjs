@@ -9,6 +9,26 @@ try {
     process.exit(0);
   }
 
+  function isRuntimeUiRequired() {
+    const envValue = process.env.CK_VERIFY_REQUIRE_RUNTIME_UI;
+    if (envValue === '1' || envValue === 'true') return true;
+    if (envValue === '0' || envValue === 'false') return false;
+
+    const path = require('path');
+    const os = require('os');
+    let required = false;
+    for (const configPath of [
+      path.join(os.homedir(), '.claude', '.ck.json'),
+      path.join(process.cwd(), '.claude', '.ck.json')
+    ]) {
+      try {
+        const value = JSON.parse(fs.readFileSync(configPath, 'utf8'))?.verify?.requireRuntimeUi;
+        if (typeof value === 'boolean') required = value;
+      } catch { /* missing or unreadable config keeps the previous value */ }
+    }
+    return required;
+  }
+
   function emitContext(additionalContext = '') {
     const output = {
       hookSpecificOutput: {
@@ -52,7 +72,8 @@ try {
         taskSubject: payload.task_subject,
         taskDescription: payload.task_description,
         sessionState,
-        payload
+        payload,
+        requireRuntimeUi: isRuntimeUiRequired()
       });
 
       if (!result.enforced || result.allowed) {

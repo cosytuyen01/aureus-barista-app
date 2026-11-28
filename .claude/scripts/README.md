@@ -10,6 +10,29 @@ Install required dependencies:
 pip install -r requirements.txt
 ```
 
+## Đồng bộ kit giữa template và dự án
+
+`sync-kit.mjs` đọc `.claude/kit-manifest.json` (kit / seed / projectOwned / exclude). Mặc định chạy thử; `--write` mới ghi. Không xoá, không chạm file riêng dự án, không commit.
+
+```bash
+node .claude/scripts/sync-kit.mjs status <project>                       # A thiếu · M khác · P chỉ dự án có · S seed thiếu
+node .claude/scripts/sync-kit.mjs push   <project> [--write]             # template → dự án
+node .claude/scripts/sync-kit.mjs pull   <project> --only <path,…> [--write]   # dự án → template, từng file đã duyệt
+```
+
+Chạy từ dự án con: thêm `--template "<đường dẫn template>"`. Trước `push`, xem cột M: file dự án đã tự cải tiến thì `pull` về template trước, không thì bị ghi đè.
+
+## Docs sync (hồ sơ màn + catalog)
+
+Dùng trong `/an-docs sync` (`.claude/skills/an-docs/references/sync-workflow.md`). Chỉ cần python3, không cần venv.
+
+```bash
+python3 .claude/scripts/docs-sync-map.py [--base <ref>]        # file đổi -> tài liệu cần xem
+python3 .claude/scripts/check-screen-specs.py [--stale] [--strict] [file...]  # kiểm path/line/export/link/commit
+```
+
+`check-screen-specs.py` trả exit 1 khi có lỗi; mặc định kiểm `docs/screens/*.md` + `docs/design-patterns/reuse-catalog.md`.
+
 ## resolve_env.py
 
 Centralized environment variable resolver that follows Claude Code's hierarchy.

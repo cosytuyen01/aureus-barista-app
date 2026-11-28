@@ -1,13 +1,13 @@
 # Code Review Cycle
 
-Interactive review-fix cycle used in code workflows.
+Review-fix cycle used in code workflows. "Reviewer" = `code-reviewer` subagent above threshold (> 400 changed lines or > 8 files) or on user request; otherwise inline self-review. "Re-check" = inline `tsc` + `lint` + related tests (no `tester` agent).
 
-## Interactive Cycle (max 3 cycles)
+## Interactive Cycle (1 cycle; a 2nd only for critical issues)
 
 ```
 cycle = 0
 LOOP:
-  1. Run code-reviewer → score, critical_count, warnings, suggestions
+  1. Run reviewer → score, critical_count, warnings, suggestions
 
   2. DISPLAY FINDINGS:
      ┌─────────────────────────────────────────┐
@@ -26,17 +26,17 @@ LOOP:
 
   3. AskUserQuestion (header: "Review & Approve"):
      IF critical_count > 0:
-       - "Fix critical issues" → fix, re-run tester, cycle++, LOOP
-       - "Fix all issues" → fix all, re-run tester, cycle++, LOOP
+       - "Fix critical issues" → fix, re-check, cycle++, LOOP
+       - "Fix all issues" → fix all, re-check, cycle++, LOOP
        - "Approve anyway" → PROCEED
        - "Abort" → stop
      ELSE:
        - "Approve" → PROCEED
-       - "Fix warnings/suggestions" → fix, cycle++, LOOP
+       - "Fix warnings/suggestions" → fix, re-check, PROCEED (no new review cycle)
        - "Abort" → stop
 
-  4. IF cycle >= 3 AND user selects fix:
-     → "⚠ 3 review cycles completed. Final decision required."
+  4. IF cycle >= 2 AND user selects fix:
+     → "⚠ 2 review cycles completed. Final decision required."
      → AskUserQuestion: "Approve with noted issues" / "Abort workflow"
 ```
 
@@ -45,17 +45,17 @@ LOOP:
 ```
 cycle = 0
 LOOP:
-  1. Run code-reviewer → score, critical_count, warnings
+  1. Run reviewer → score, critical_count, warnings
 
   2. IF score >= 9.5 AND critical_count == 0:
      → Auto-approve, PROCEED
 
-  3. ELSE IF critical_count > 0 AND cycle < 3:
+  3. ELSE IF critical_count > 0 AND cycle < 2:
      → Auto-fix critical issues
-     → Re-run tester
+     → Re-check inline
      → cycle++, LOOP
 
-  4. ELSE IF critical_count > 0 AND cycle >= 3:
+  4. ELSE IF critical_count > 0 AND cycle >= 2:
      → ESCALATE TO USER
 
   5. ELSE (no critical, score < 9.5):

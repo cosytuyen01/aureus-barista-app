@@ -71,7 +71,9 @@ Rules:
 - Write state only after reading fresh verification output.
 - Workflow is mandatory for runtime enforcement. Always pass one of `an-fix`, `cook`, `code-review`, or `ship` when recording state.
 - Runtime hook prefers explicit workflow metadata or workflow-bearing task subjects; avoid relying on incidental description text.
-- UI/browser completion claims should record `--evidence-type` and `--runtime-health`; a `VERIFY_GATE_PASS` without runtime evidence can be blocked by policy.
+- Runtime/browser checks are opt-in. Ask the user before opening a browser, dev-server preview or tester agent; by default verify with static evidence (typecheck, lint, tests) and record `--evidence-type static`.
+- When a UI claim is not checked at runtime, write `chưa kiểm runtime` in the report and list the screens/flows the user should look at.
+- `.claude/.ck.json` `verify.requireRuntimeUi` (default `false`; env `CK_VERIFY_REQUIRE_RUNTIME_UI` overrides) decides whether a UI `VERIFY_GATE_PASS` without `--evidence-type runtime-ui|mixed` and `--runtime-health pass` is blocked. Only record runtime evidence after a check the user agreed to.
 - Token TTL defaults to 15 minutes and is capped at 30 minutes by the runtime writer; shorten only if the workflow context is unusually sensitive.
 - `ship` readiness requires `VERIFY_GATE_PASS`; `VERIFY_GATE_BYPASS` is insufficient for ship-ready completion.
 

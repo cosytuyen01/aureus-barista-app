@@ -109,8 +109,8 @@ git fetch origin <target> && git merge origin/<target> --no-edit
 **Skip if:** `--skip-tests` flag.
 
 1. Auto-detect test command (see `auto-detect.md`)
-2. Delegate to `tester` subagent — don't inline test execution
-3. Check pass/fail from agent result
+2. Run inline: `pnpm exec tsc --noEmit`, `pnpm lint`, then the test command
+3. Check pass/fail from the command output (exit codes, failure lines)
 
 - **If any test fails:** Show failures and **STOP**. Do not proceed.
 - **If all pass:** Note counts briefly and continue.
@@ -123,7 +123,7 @@ git fetch origin <target> && git merge origin/<target> --no-edit
 **Skip if:** `--skip-review` flag.
 
 1. Run `git diff origin/<target>` to get the full diff
-2. Delegate to `code-reviewer` subagent with the diff
+2. Measure: `git diff --shortstat origin/<target>`. Above threshold (> 400 changed lines or > 8 files) or `--review` → delegate to `code-reviewer` subagent with the changed-file list; otherwise review the diff inline
 3. Two-pass model:
    - **Pass 1 (CRITICAL):** Security, injection, race conditions, auth bypass
    - **Pass 2 (INFORMATIONAL):** Dead code, magic numbers, test gaps, style
@@ -179,9 +179,9 @@ If the gate fails or is bypassed without an explicit workflow allowance, stop be
 
 **Do NOT ask user to describe changes.** Infer from diff and commits.
 
-## Step 8: Journal (background)
+## Step 8: Journal (opt-in)
 
-**Skip if:** `--skip-journal` flag.
+**Run only with:** `--journal` flag.
 
 Write a technical journal entry capturing this ship session. Run as **background task** to not block pipeline.
 
@@ -191,16 +191,12 @@ Write a technical journal entry capturing this ship session. Run as **background
    - Output: saved to `./docs/journals/` directory
 2. Don't wait for completion — continue to next step immediately.
 
-## Step 9: Docs Update (conditional, background)
+## Step 9: Docs Sync (conditional, inline)
 
 **Skip if:** `--skip-docs` flag OR ship mode is `beta`.
 
-Update project documentation for official releases. Run as **background task**.
-
-1. Invoke `/an-docs update` skill via `docs-manager` subagent in background:
-   - Analyzes code changes since last release
-   - Updates relevant docs in `./docs/` directory
-2. Don't wait for completion — continue to next step immediately.
+1. Run `/an-docs sync --base origin/<target>` inline (see `.claude/skills/an-docs/references/sync-workflow.md`).
+2. Nothing to review → note "Docs: nothing to sync" and continue; edited docs are staged in Step 10.
 
 ## Step 10: Commit
 
