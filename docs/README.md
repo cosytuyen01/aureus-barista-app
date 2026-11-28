@@ -33,6 +33,7 @@
 
 | File | Vai trò |
 | --- | --- |
+| [ai/agent-workflow-guide.md](ai/agent-workflow-guide.md) | **Quy trình theo trường hợp** (sơ đồ): dự án mới, phiên mới, build / sửa màn, plan, sửa lỗi, tài liệu, commit, đồng bộ kit |
 | [ai/skill-catalog.md](ai/skill-catalog.md) | Inventory skill + mức áp dụng |
 | [ai/skill-usage-guide.md](ai/skill-usage-guide.md) | Khi nào dùng skill nào, vòng lặp chuẩn mỗi màn |
 

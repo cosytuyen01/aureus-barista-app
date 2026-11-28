@@ -1,6 +1,6 @@
 # Component Patterns
 
-Component architecture for Next.js 16 App Router + Tailwind CSS + shadcn/ui.
+Component architecture for TanStack Start + React 19 + Tailwind v4 + shadcn (`base-mira`, Base UI).
 
 ---
 
@@ -31,67 +31,35 @@ export function MyComponent({ title, isActive, className, onAction }: MyComponen
 
 ---
 
-## Client vs Server Components
+## Chạy ở đâu
 
-### Server Component (default)
-
-```typescript
-// src/app/(dashboard)/projects/page.tsx
-// No "use client" — runs on server
-import { AppCard } from "@/components/ui/app-card";
-
-export default function ProjectsPage() {
-  return <AppCard title="Projects">...</AppCard>;
-}
-```
-
-### Client Component (opt-in)
-
-```typescript
-"use client";
-
-import { useState } from "react";
-
-export function Counter() {
-  const [count, setCount] = useState(0);
-  return <button onClick={() => setCount(count + 1)}>{count}</button>;
-}
-```
-
-**When to use `"use client"`:**
-- useState, useEffect, useRef, useCallback, useMemo
-- Browser APIs (window, document, localStorage)
-- Event handlers on elements
-- React Context providers/consumers
+Không có Server Component và không dùng `"use client"`: mọi component là React thường, được render SSR rồi hydrate. Code chỉ chạy server nằm ở `createServerFn` hoặc file `*.server.ts` (có import protection). Thư viện chỉ chạy trình duyệt (bản đồ, devtools) bọc bằng `clientOnly` (`src/lib/client-only.tsx`).
 
 ---
 
 ## Component Structure
 
 ```typescript
-// 1. "use client" directive (only when needed)
-"use client";
-
-// 2. Imports
+// 1. Imports
 import { useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import notify from "@/components/feedback/app-notify";
 
-// 3. Types
+// 2. Types
 type Props = {
   id: string;
   onSaved?: () => void;
 };
 
-// 4. Component
+// 3. Component
 export function EditPanel({ id, onSaved }: Props) {
   // hooks
   const [value, setValue] = useState("");
 
   // handlers
   const handleSave = useCallback(() => {
-    toast.success("Saved");
+    notify.success("Saved");
     onSaved?.();
   }, [onSaved]);
 
@@ -142,8 +110,8 @@ import { cn } from "@/lib/utils";
 // Named export (preferred for module components)
 export function MyComponent() { ... }
 
-// Default export (for page.tsx entries)
-export default function ProjectsPage() { ... }
+// Default export (screen được route import)
+export default function UsersListScreen() { ... }
 
 // Barrel export (module index.ts)
 export { MyComponent } from "./components/my-component";

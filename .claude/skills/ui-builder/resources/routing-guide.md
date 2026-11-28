@@ -1,129 +1,59 @@
 # Routing Guide
 
-Next.js 16 App Router conventions used in this project.
+TanStack Start / TanStack Router file routes. Route inventory thật: `docs/source-inventory.md` §2 (không suy từ `src/config/nav/`).
 
----
+## Tên file → URL
 
-## Route Structure
+Một file phẳng trong `src/routes/`, dấu `.` = một đoạn URL. URL luôn có `/` cuối.
 
-```
-src/app/
-  layout.tsx                    ← Root layout (fonts, providers)
-  page.tsx                      ← / (redirect or landing)
-  not-found.tsx                 ← Global 404
-  global-error.tsx              ← Global error boundary
-  (public)/
-    layout.tsx                  ← Public layout (no sidebar)
-    auth/
-      login/page.tsx            ← /auth/login
-      error.tsx                 ← Auth error boundary
-      not-found.tsx
-  (dashboard)/
-    layout.tsx                  ← Dashboard layout (sidebar + header)
-    dashboard/page.tsx          ← /dashboard
-    projects/page.tsx           ← /projects
-    products/page.tsx           ← /products
-    transactions/page.tsx       ← /transactions
-    finance/page.tsx            ← /finance
-    reports/page.tsx            ← /reports
-    settings/page.tsx           ← /settings
-    crm/page.tsx                ← /crm
-    dev/ui/page.tsx             ← /dev/ui (UI playground)
-```
+| File | URL | Vai trò |
+|---|---|---|
+| `__root.tsx` | — | Root: provider, head, 404 |
+| `_app.tsx` | pathless | Layout App Portal: gate phiên + `ProtectedShell` |
+| `_app.users.tsx` | `/users/` | Route con của `_app` |
+| `_app.users_.$userId.tsx` | `/users/$userId/` | `users_` thoát layout của `_app.users` để chi tiết không lồng trong danh sách |
+| `_dev.tsx`, `_landing.tsx` | pathless | Layout Dev Portal / trang công khai |
+| `auth.login.tsx` | `/auth/login/` | Route độc lập |
+| `api.proxy.$.ts`, `robots[.]txt.ts` | server route | Handler server, không có component |
+| `-components/` | — | Tiền tố `-` = thư mục không thành route |
 
-**Route groups:** `(public)` and `(dashboard)` are route groups — affect layout, not URL.
+## Route mới
 
----
-
-## Page Pattern
-
-Pages are Server Components by default. Keep thin — push logic to modules.
-
-```typescript
-// src/app/(dashboard)/projects/page.tsx
-import { PageHeader } from "@/components/layout/page-header";
-import { AppCard } from "@/components/ui/app-card";
-
-export default function ProjectsPage() {
-  return (
-    <div className="space-y-6">
-      <PageHeader title="Projects" />
-      <AppCard title="Project List">
-        {/* Module components here */}
-      </AppCard>
-    </div>
-  );
-}
+```tsx
+export const Route = createFileRoute("/_app/orders")({
+  validateSearch: (search) => validateOrdersSearch(search), // cùng parser với screen
+  search: { middlewares: [stripSearchParams(ORDERS_SEARCH_DEFAULTS)] },
+  loaderDeps: ({ search }) => ({ ...search }),
+  head: () => createPageHead({ title: m["orders.title"]({}, { locale: DEFAULT_LOCALE }) }),
+  loader: ({ context, deps }) => context.queryClient.prefetchQuery(ordersListQueryOptions(deps)),
+  component: OrdersListScreen,
+})
 ```
 
----
+Mẫu đầy đủ: `src/routes/_app.users.tsx`. Route chỉ giữ search/head/loader rồi render **screen** ở `src/features/<area>/screens/`.
 
-## Layout Pattern
+## Gate và layout
 
-Layouts wrap child routes. Dashboard layout includes sidebar + header:
+- `beforeLoad` của layout (`resolvePortalGate`) quyết phiên + portal; route con đọc `useAuthSession()`. Gate chỉ là UX — quyền dữ liệu nằm ở server function và BE.
+- Header cache: layout cá nhân trả `Cache-Control: private, no-store`.
+- Lỗi render trong portal: `errorComponent` của layout (`_app.tsx`), shell vẫn còn.
 
-```typescript
-// src/app/(dashboard)/layout.tsx
-"use client";
+## Điều hướng
 
-import { useSidebar } from "@/context/SidebarContext";
-import AppHeader from "@/components/layout/app-header";
-import AppSidebar from "@/components/layout/app-sidebar";
-import Backdrop from "@/components/layout/backdrop";
+```tsx
+import { AppLink } from "@/components/navigation/app-link"
+import { useRouter } from "@/lib/navigation"
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { isExpanded, isHovered, isMobileOpen } = useSidebar();
-
-  const mainMargin = isMobileOpen
-    ? "ml-0"
-    : isExpanded || isHovered
-      ? "md:ml-[var(--sidebar-width)]"
-      : "md:ml-[var(--sidebar-collapsed-width)]";
-
-  return (
-    <div className="min-h-screen xl:flex">
-      <AppSidebar />
-      <Backdrop />
-      <div className={`flex-1 transition-all duration-300 ease-in-out ${mainMargin}`}>
-        <AppHeader />
-        <div className="mx-auto max-w-(--breakpoint-2xl) px-4 pb-4 pt-2 md:px-6 md:pb-6 md:pt-3">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
+<AppLink href={APP_ROUTES.users}>…</AppLink>   // giữ trailing slash
+const router = useRouter(); router.push(APP_ROUTES.users)
 ```
 
----
+Đường dẫn khai ở `src/config/routes.ts` (`APP_ROUTES`, `routeWithQuery`). Chuyển hướng phía server: `throw redirectToPath(path)` trong `beforeLoad`.
 
-## Error & Loading States
+## Search param
 
-Error: `error.tsx` per route (see [loading-and-error-states.md](loading-and-error-states.md)).
-Loading: `loading.tsx` per route using `LoadingBlock`.
+Filter / phân trang sống trên URL: `useSearchStates(parsers)` (`src/lib/url-state/`), route và screen **dùng chung parser + default** để prefetch trúng đúng cache entry.
 
----
+## Server code
 
-## Navigation
-
-```typescript
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-
-<Link href="/projects">Projects</Link>           // declarative
-const router = useRouter(); router.push("/projects"); // programmatic (client only)
-```
-
----
-
-## Dynamic Routes
-
-```
-src/app/(dashboard)/projects/[id]/page.tsx
-```
-
-```typescript
-export default function ProjectDetailPage({ params }: { params: { id: string } }) {
-  return <div>Project {params.id}</div>;
-}
-```
+`createServerFn` (vd `src/features/auth/server/auth-functions.ts`) và file `*.server.ts`. Không có Server Component, không dùng `"use client"`. Đọc README của `@tanstack/react-start` đã cài trước khi viết code server.

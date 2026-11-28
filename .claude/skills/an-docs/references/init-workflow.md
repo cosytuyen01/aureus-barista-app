@@ -14,7 +14,7 @@ Topic names below **must match** `ag:report-templates` §5 taxonomy (same values
 
 | Topic (§5) | Slug | Evidence Sources |
 |------------|------|-----------------|
-| project-overview-pdr | {project-name} | README, package.json, project config |
+| project-overview-pdr | {project-name} | README, package.json, project config, **tài liệu nghiệp vụ thô người dùng chỉ ra** (vd `docs/raw/`, `docs/business/`) — nguồn chính cho vision, phạm vi, người dùng |
 | generic-doc | codebase-summary | Scout directory reports, file counts |
 | generic-doc | code-standards | ESLint/Prettier config, tsconfig, patterns |
 | system-architecture | system-architecture | src/ structure, modules, dependencies |

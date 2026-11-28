@@ -153,6 +153,8 @@ def check_file(spec: Path, problems: list[tuple[str, str, int, str]], stale: boo
         commit_match = CHECKED_COMMIT.search(line)
         if commit_match:
             checked_commit = commit_match.group(1)
+            if not git("rev-parse", "HEAD"):
+                continue  # no git history (fresh copy): nothing to compare
             exists = subprocess.run(
                 ["git", "cat-file", "-e", f"{checked_commit}^{{commit}}"], cwd=ROOT, capture_output=True
             ).returncode == 0

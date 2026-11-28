@@ -1,150 +1,43 @@
 # File Organization
 
-Module-first structure for Next.js App Router project.
-
----
-
-## Top-Level Structure
+Module-first. Cây `src/` chi tiết: `docs/codebase-summary.md`; ranh giới: `AGENTS.md` §4.
 
 ```
 src/
-  app/              ← Routes, layouts, pages (Next.js App Router)
-  modules/          ← Domain logic & components per business area
-  components/       ← Shared UI across modules
-  lib/              ← Utilities, configs, i18n
-  context/          ← React Context providers
-  types/            ← Shared TypeScript types
-  store/            ← Global state (if needed)
+  routes/        ← TanStack file routes (mỏng: search/head/loader → screen)
+  features/<area>/<module>/   ← logic + UI của một nghiệp vụ
+  components/    ← UI dùng chung theo nhóm (layout, feedback, data-display, data-entry, data-table…)
+  hooks/ lib/ config/ store/ types/ layouts/
 ```
 
----
+## Module chuẩn (mẫu `src/features/app/users/`)
 
-## modules/ (Domain Logic)
+| Thư mục | Vai trò |
+|---|---|
+| `screens/` | Màn ghép cuối; route chỉ import screen |
+| `components/` | UI của module (list desktop / mobile, sheet, form) |
+| `hooks/` | Query / mutation + `*-keys.ts` |
+| `services/` | Contract + adapter; `index.ts` chọn mock/API |
+| `server/` | `createServerFn` của module |
+| `mocks/`, `schemas/`, `stores/`, `types/`, `lib/` | Mock, zod, Zustand module, type, helper |
 
-Each business domain has its own module:
+## Import
 
-```
-src/features/
-  auth/
-    components/       ← login-form, auth-input, auth-checkbox
-    hooks/            ← use-login-form
-    helpers/
-    types/
-    index.ts          ← Public exports
-  dashboard/
-  projects/
-  products/
-  transactions/
-  finance/
-  reports/
-  settings/
-```
+Chỉ alias `@/`; trong cùng module dùng đường dẫn tương đối. Thứ tự: React → thư viện ngoài → `@/…` → tương đối.
 
-### Module Subdirectories
-
-| Dir | Purpose | When to Create |
-|-----|---------|---------------|
-| `components/` | Module-specific UI | Always |
-| `hooks/` | Custom hooks | When logic is reusable |
-| `helpers/` | Utilities, formatters | When >2 utility functions |
-| `types/` | TypeScript types | When types are complex |
-| `index.ts` | Public API barrel | Always |
-
-### Module index.ts Pattern
-
-```typescript
-// src/features/auth/index.ts
-export { LoginForm } from "./components/login-form";
-export { useLoginForm } from "./hooks/use-login-form";
-export type { LoginValues, LoginErrors } from "./types";
+```ts
+import { useState } from "react"
+import { Plus } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { useUsersTable } from "../hooks/use-users-table"
 ```
 
----
+Feature được dùng **component** công khai của domain khác; UI dùng chung dưới `src/components` **không** import hook/state của feature.
 
-## components/ (Shared UI)
+## Đặt tên
 
-```
-src/components/
-  ui/               ← shadcn/ui primitives + wrappers
-    button.tsx
-    card.tsx
-    app-card.tsx    ← App-specific wrapper
-    metric-card.tsx ← Dashboard KPI (MetricCard)
-    badge.tsx
-    dialog.tsx
-    table.tsx
-    ...
-  common/           ← Shared compound components
-    data-table.tsx  ← Generic table with loading/empty states
-    empty-state.tsx
-    loading-block.tsx
-    status-badge.tsx
-    filter-bar.tsx
-    language-switcher.tsx
-  layout/           ← App shell components
-    app-header.tsx
-    app-sidebar.tsx
-    page-header.tsx
-    user-menu.tsx
-    backdrop.tsx
-  icons/            ← SVG icons (inline)
-    index.tsx
-  dashboard/        ← Dashboard-specific widgets
-```
+kebab-case cho mọi file (`user-create-sheet.tsx`, `use-users-query.ts`). Route theo quy ước TanStack (`_app.users.tsx`). Tên nói rõ mục đích; giới hạn LOC: `.claude/rules/execution-policy.md`.
 
----
+## Khi nào tạo module mới
 
-## Import Conventions
-
-```typescript
-// Only @/ alias — no ~features, ~components etc.
-import { Button } from "@/components/ui/button";
-import { AppCard } from "@/components/ui/app-card";
-import { useLoginForm } from "@/features/auth/hooks/use-login-form";
-import { useT } from "@/lib/i18n/context";
-import { cn } from "@/lib/utils";
-```
-
----
-
-## Import Order
-
-```typescript
-// 1. React / Next.js
-import { useState, useCallback } from "react";
-import Link from "next/link";
-
-// 2. Third-party (lucide-react, sonner, recharts)
-import { Search, Plus } from "lucide-react";
-import { toast } from "sonner";
-
-// 3. @/ aliases
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { AppCard } from "@/components/ui/app-card";
-
-// 4. Relative (within same module)
-import { useLoginForm } from "../hooks/use-login-form";
-import type { LoginFormValues } from "../types";
-```
-
----
-
-## File Naming
-
-| Type | Convention | Example |
-|------|-----------|---------|
-| Components | kebab-case.tsx | `login-form.tsx`, `metric-card.tsx` |
-| Hooks | kebab-case.ts | `use-login-form.ts` |
-| Helpers | kebab-case.ts | `format-currency.ts` |
-| Types | kebab-case.ts or index.ts | `index.ts`, `auth-types.ts` |
-| Pages | page.tsx (Next.js) | `page.tsx` |
-| Layouts | layout.tsx (Next.js) | `layout.tsx` |
-| Configs | kebab-case.ts | `status-config.ts` |
-
----
-
-## When to Create New Module
-
-Create when: >3 related components, own API endpoints, domain-specific logic, will grow independently.
-Add to existing when: related to existing feature, shares data context, extends functionality.
+Tạo khi có > 3 component liên quan, endpoint riêng, logic nghiệp vụ riêng, sẽ lớn độc lập. Còn lại thêm vào module hiện có. Trước khi tạo component dùng chung: tra `docs/design-patterns/reuse-catalog.md`.

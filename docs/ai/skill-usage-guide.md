@@ -1,5 +1,8 @@
 # Skill Usage Guide
 
+
+> Quy trình từng trường hợp (sơ đồ luồng): [agent-workflow-guide.md](agent-workflow-guide.md).
+
 Hướng dẫn chọn skill phù hợp cho từng loại task trong dự án.
 Nguyên tắc cốt lõi: Chỉ activate skill khi nó **thay đổi kết quả** — không phải để "đủ bộ".
 

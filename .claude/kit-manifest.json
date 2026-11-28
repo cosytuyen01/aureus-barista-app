@@ -19,7 +19,8 @@
     "docs/design-patterns/screen-spec-template.md",
     "docs/design-patterns/cli-phase-template.md",
     "docs/design-patterns/task-report/",
-    "docs/design-patterns/api-report/"
+    "docs/design-patterns/api-report/",
+    "docs/ai/agent-workflow-guide.md"
   ],
   "seed": [
     "AGENTS.md",

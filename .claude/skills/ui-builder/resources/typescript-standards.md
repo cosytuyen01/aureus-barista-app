@@ -1,6 +1,6 @@
 # TypeScript Standards
 
-TypeScript conventions for this Next.js project.
+TypeScript conventions for this TanStack Start project (strict mode; kiểm bằng `pnpm typecheck`).
 
 ---
 

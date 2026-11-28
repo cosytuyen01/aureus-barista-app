@@ -1,154 +1,44 @@
 # Common Patterns
 
-Frequently used patterns: forms, DataTable, StatusBadge, i18n, notifications.
+Mẫu hay gặp: form, bảng, nhãn trạng thái, i18n, thông báo, khung trang. Thứ dùng chung nằm ở `docs/design-patterns/reuse-catalog.md` — tra ở đó trước.
 
----
+## Form
 
-## Forms (Custom Hook Pattern)
+`react-hook-form` + zod + `FormField` / `InputApp`; form trong sheet dùng `FormSheet` với `formId` trỏ tới `<form id>`. Mẫu: `src/features/app/users/components/user-create-form.tsx` + `user-create-sheet.tsx`, schema `schemas/user-form-schema.ts`.
 
-Project uses custom form hooks (no React Hook Form yet). See `src/features/auth/hooks/use-login-form.ts` for full example.
+- Message của zod là **khoá i18n** (`"fullName"`, `"usernameFormat"`), `FormField` dịch khi hiển thị.
+- Lỗi service ném khoá, hiển thị qua `resolveErrorMessage` (`src/lib/i18n`).
+- Nút Lưu khoá khi đang lưu (`usePendingUser`-style: `useIsMutating`).
 
-Pattern: `useState` for values/errors/touched/loading, `useCallback` for handlers, return all state + setters.
+## Bảng
 
-```typescript
-type FormValues = { email: string; password: string; rememberMe: boolean };
-export function useLoginForm() {
-  const [values, setValues] = useState<FormValues>({ email: "", password: "", rememberMe: false });
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [isLoading, setIsLoading] = useState(false);
-  // ... validation + submit logic
-  return { values, errors, isLoading, setValue, handleSubmit };
-}
+`DataTable` (`src/components/data-table/`) + `useServerTable` + kit cột (`createTableSettingsKit`). Mẫu: `src/features/app/users/hooks/use-users-table.tsx`, `lib/users-table-settings.ts`, `lib/user-columns.tsx`. Cột không sort được phải `enableSorting: false`.
+
+## Nhãn trạng thái / vai trò
+
+`BadgeStatus` (`src/components/data-display/badge-status.tsx`), `RoleBadge`. Màu theo trạng thái khai ở config, không rải class trong component.
+
+## i18n
+
+```tsx
+import { m } from "@/lib/i18n/messages"
+<h1>{m["users.title"]()}</h1>
+m["users.row.deleted"]({ name })          // có tham số
 ```
 
----
+Chuỗi ở `messages/{vi,en}.json` — thêm khoá vào **cả hai** file; sau đó `pnpm i18n:compile` (chạy sẵn trong `typecheck` / `test`). Khoá động: `lookupMessage`.
 
-## AdminDataGrid (MRT)
+## Thông báo
 
-```typescript
-import { AdminDataGrid } from "@/components/data-table/admin-data-grid";
-import { useAdminTable } from "@/lib/hooks/use-admin-table";
-import { type MRT_ColumnDef } from "material-react-table";
-
-const columns: MRT_ColumnDef<MyType>[] = [
-  { accessorKey: "name", header: "Tên" },
-  { accessorKey: "status", header: "Trạng thái", Cell: ({ cell }) => <StatusBadge status={cell.getValue<string>()} label={statusLabel(cell.getValue<string>())} /> },
-];
-
-const table = useAdminTable<MyType>({
-  columns,
-  data,
-  getRowId: (row) => row.id,
-  renderRowActions: ({ row }) => <Button variant="ghost" size="sm" onClick={() => edit(row.original.id)}>Sửa</Button>,
-});
-
-<AdminDataGrid table={table} />
+```tsx
+import notify from "@/components/feedback/app-notify"
+notify.success(m["users.created"]())
 ```
 
----
+Không dùng thư viện toast khác.
 
-## StatusBadge
+## Khung trang và bố cục
 
-```typescript
-import { StatusBadge } from "@/components/feedback/status-badge";
-<StatusBadge status={project.status} label={project.statusLabel} />
-```
-
-Mapping: `getStatusClasses()` in `src/lib/configs/status-config.ts`.
-
----
-
-## i18n (useT Hook)
-
-```typescript
-"use client";
-
-import { useT } from "@/lib/i18n/context";
-
-export function MyComponent() {
-  const { dict } = useT();
-
-  return (
-    <div>
-      <h1>{dict.dashboard.title}</h1>
-      <p>{dict.dashboard.description}</p>
-    </div>
-  );
-}
-```
-
-**Locale files:** `src/lib/i18n/dictionaries/` (vi.ts, en.ts)
-**Switcher:** `<LanguageSwitcher />` component
-**Cookie:** `NEXT_LOCALE` persists selection
-
----
-
-## Notifications (sonner)
-
-```typescript
-import { toast } from "sonner";
-
-// Success
-toast.success("Dự án đã được tạo");
-
-// Error
-toast.error("Không thể lưu thay đổi");
-
-// With action
-toast("Xóa dự án?", {
-  action: { label: "Xóa", onClick: () => handleDelete() },
-});
-
-// Promise
-toast.promise(saveProject(data), {
-  loading: "Đang lưu...",
-  success: "Đã lưu thành công",
-  error: "Lưu thất bại",
-});
-```
-
-**NOT:** useMuiSnackbar, react-toastify, or custom notification system.
-
----
-
-## AppCard & MetricCard
-
-```typescript
-import { AppCard } from "@/components/ui-elements/app-card";
-import { MetricCard } from "@/components/ui-elements/metric-card";
-
-// Content card
-<AppCard title="Tiêu đề" actions={<Button>Thêm</Button>}>
-  {children}
-</AppCard>
-
-// KPI metric card
-<MetricCard
-  tone="collected"
-  title="Tổng thu"
-  value="36.2 tỷ"
-  icon={<Wallet />}
-  sparkline={[21, 24, 26, 30, 32, 36]}
-  delta={<span className="text-[var(--color-success-text)]">+14%</span>}
-/>
-```
-
----
-
-## PageHeader & Layouts
-
-```typescript
-import { PageHeader } from "@/components/layout/page-header";
-<PageHeader title="Dự án" />
-
-// Responsive grid
-<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-  {items.map((item) => <Card key={item.id} />)}
-</div>
-
-// Flex layout
-<div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-  <h2>Title</h2>
-  <div className="flex gap-2">Actions</div>
-</div>
-```
+- Trang trong app: `AppContentShell` (+ `isTableShell` cho bảng), mobile `MobilePageShell`; khối `AppCard`; thanh công cụ `AppToolBar` / `AppToolBarFilters` / `AppToolBarActions`.
+- Trang chi tiết hai cột: `TwoColumnLayout`; nhiều tab: `DetailPanelTabs`.
+- Lưới responsive: `grid gap-4 sm:grid-cols-2 lg:grid-cols-3`. Đừng lặp `gap-4`/`p-4` đều tăm tắp — xem `.claude/rules/anti-ai-look.md`.

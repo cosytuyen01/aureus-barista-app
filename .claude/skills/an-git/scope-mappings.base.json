@@ -1,61 +1,134 @@
 {
-  "_comment": "Base scope mappings — portable, dùng cho mọi dự án. Project-specific scopes đặt tại scope-mappings.project.json. detect_scope.py merge cả 2 file.",
+  "_comment": "Base scope mappings cho dự án frontend TanStack Start — portable. Scope theo module đặt tại scope-mappings.project.json (ưu tiên hơn). detect_scope.py merge cả 2 file.",
   "_format": "{ scope, patterns: [substring_match], description }",
   "mappings": [
     {
       "scope": "auth",
-      "patterns": ["Auth", "Jwt", "Token", "Login", "Logout", "Password", "Permission", "Role"],
-      "description": "Xác thực, phân quyền: JWT, token, đăng nhập, RBAC"
+      "patterns": [
+        "features/auth/",
+        "lib/auth/",
+        "portal-gate",
+        "auth.login"
+      ],
+      "description": "Đăng nhập, phiên, gate portal"
     },
     {
       "scope": "api",
-      "patterns": ["ApiHost", "Controllers", "Middleware", "Filters", "Program.cs", "api/", "src/api"],
-      "description": "API endpoints, controllers, middleware"
+      "patterns": [
+        "lib/api/",
+        "/server/",
+        "api.proxy",
+        "api.v1",
+        "*.server.ts",
+        ".server."
+      ],
+      "description": "Server function, proxy, client gọi backend"
     },
     {
-      "scope": "infra",
-      "patterns": ["Infrastructure", "Repositories", "Persistence", "Migrations", "infra/"],
-      "description": "Infrastructure layer: repositories, ORM, migrations"
+      "scope": "routes",
+      "patterns": [
+        "src/routes/"
+      ],
+      "description": "File route TanStack Router"
     },
     {
-      "scope": "domain",
-      "patterns": ["src/Domain", "domain/"],
-      "description": "Domain layer: entities, value objects, domain events"
+      "scope": "i18n",
+      "patterns": [
+        "messages/",
+        "project.inlang",
+        "lib/i18n/"
+      ],
+      "description": "Chuỗi giao diện (Paraglide)"
     },
     {
-      "scope": "shared",
-      "patterns": ["src/Shared", "shared/", "common/"],
-      "description": "Shared utilities, extensions, base classes"
+      "scope": "ui",
+      "patterns": [
+        "src/components/",
+        "src/layouts/",
+        "src/hooks/"
+      ],
+      "description": "Component, layout, hook dùng chung"
+    },
+    {
+      "scope": "state",
+      "patterns": [
+        "src/store/",
+        "/stores/",
+        "lib/query/"
+      ],
+      "description": "Zustand, TanStack Query dùng chung"
+    },
+    {
+      "scope": "styles",
+      "patterns": [
+        "src/styles/",
+        ".css",
+        "tokens"
+      ],
+      "description": "CSS, design token"
     },
     {
       "scope": "docs",
-      "patterns": [".md", ".txt", "docs/", "README", "CHANGELOG", "CONTRIBUTING"],
-      "description": "Tài liệu kỹ thuật"
+      "patterns": [
+        ".md",
+        ".txt",
+        "docs/",
+        "README"
+      ],
+      "description": "Tài liệu"
     },
     {
       "scope": "config",
-      "patterns": ["appsettings", ".csproj", ".sln", ".slnx", "Directory.Build", ".editorconfig", ".gitignore", "docker-compose", "Dockerfile", "tsconfig", "package.json"],
-      "description": "Cấu hình, project files, build setup"
+      "patterns": [
+        "vite.config",
+        "tsconfig",
+        "package.json",
+        "pnpm-",
+        "eslint",
+        "prettier",
+        "components.json",
+        ".env.example",
+        "vitest.config",
+        "playwright.config",
+        "src/config/"
+      ],
+      "description": "Cấu hình, build setup"
     },
     {
       "scope": "ci",
-      "patterns": [".github/workflows", ".gitlab-ci", ".circleci", "azure-pipelines", "jenkinsfile"],
-      "description": "CI/CD pipelines"
+      "patterns": [
+        ".github/workflows",
+        ".gitlab-ci",
+        "azure-pipelines"
+      ],
+      "description": "CI/CD"
     },
     {
       "scope": "skill",
-      "patterns": [".claude/skills", ".claude/rules", ".claude/scripts", ".claude/hooks", ".claude/agents"],
+      "patterns": [
+        ".claude/skills",
+        ".claude/rules",
+        ".claude/scripts",
+        ".claude/hooks",
+        ".claude/agents",
+        ".claude/kit-manifest"
+      ],
       "description": "Claude skills và AI workflow config"
     },
     {
       "scope": "test",
-      "patterns": ["tests/", "Test", "Spec", ".Tests", "__tests__", ".spec.", ".test."],
+      "patterns": [
+        "tests/",
+        "__tests__",
+        ".spec.",
+        ".test."
+      ],
       "description": "Test files"
     }
   ],
   "_detection_rules": {
     "multiple_matches": "scope xuất hiện nhiều nhất thắng",
     "no_match": "trả về null, user tự nhập scope",
-    "priority_override": "auth > api > infra > domain > shared (business trước technical)"
+    "priority_override": "auth > api > routes > i18n > ui (business trước technical); scope module ở project.json thắng base"
   }
 }
