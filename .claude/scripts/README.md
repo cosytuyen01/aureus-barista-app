@@ -10,17 +10,31 @@ Install required dependencies:
 pip install -r requirements.txt
 ```
 
-## Đồng bộ kit giữa template và dự án
+## Đồng bộ kit và code dùng chung giữa template và dự án
 
-`sync-kit.mjs` đọc `.claude/kit-manifest.json` (kit / seed / projectOwned / exclude). Mặc định chạy thử; `--write` mới ghi. Không xoá, không chạm file riêng dự án, không commit.
+`sync-kit.mjs` đọc `.claude/kit-manifest.json`. Hai phạm vi:
+
+- mặc định — **kit**: `.claude/` + khuôn tài liệu (`kit` / `seed` / `projectOwned` / `exclude`);
+- `--code` — **code dùng chung** `src/` (mục `code.include` / `code.projectOwned`; hiện là `src/components/`, `src/hooks/`, `src/lib/`, trừ `src/components/ui/`).
+
+File khác nhau được phân loại theo lịch sử git của cả hai repo:
+
+| Nhãn | Nghĩa | Làm gì |
+|---|---|---|
+| `A` | Dự án chưa có | `push` thêm |
+| `B` BEHIND | Dự án còn bản cũ của template | `push` an toàn |
+| `H` AHEAD | Template còn bản cũ của dự án | `pull` về template |
+| `D` DIVERGED | Hai bên cùng sửa / không chung lịch sử | `diff` rồi gộp tay |
+| `P` | Chỉ dự án có | `pull` nếu dùng chung |
 
 ```bash
-node .claude/scripts/sync-kit.mjs status <project>                       # A thiếu · M khác · P chỉ dự án có · S seed thiếu
-node .claude/scripts/sync-kit.mjs push   <project> [--write]             # template → dự án
-node .claude/scripts/sync-kit.mjs pull   <project> --only <path,…> [--write]   # dự án → template, từng file đã duyệt
+node .claude/scripts/sync-kit.mjs status <project> [--code] [--all]
+node .claude/scripts/sync-kit.mjs diff   <project> [--code] --only <path>
+node .claude/scripts/sync-kit.mjs push   <project> [--code] [--only a,b] [--write]   # A + B; --only ghi thêm H/D đã duyệt
+node .claude/scripts/sync-kit.mjs pull   <project> [--code] --only a,b [--write]     # chặn file B (trừ --force)
 ```
 
-Chạy từ dự án con: thêm `--template "<đường dẫn template>"`. Trước `push`, xem cột M: file dự án đã tự cải tiến thì `pull` về template trước, không thì bị ghi đè.
+Mặc định chạy thử; `--write` mới ghi. Không xoá, không chạm file riêng dự án, không commit. Chạy từ dự án con: thêm `--template "<đường dẫn template>"`. Code trong `src/features/` không thuộc phạm vi — chép tay phần dùng chung. Sau khi ghi code: `tsc --noEmit --incremental false`, `vitest`, `lint`, và grep chỗ gọi component đổi props (tsc không báo prop thừa).
 
 ## Docs sync (hồ sơ màn + catalog)
 

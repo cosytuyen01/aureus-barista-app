@@ -1,47 +1,69 @@
 #!/usr/bin/env node
 /**
- * Sync the shared agent kit between the template and a project built from it.
+ * Sync shared files between the template and a project built from it.
  * Rules come from .claude/kit-manifest.json of the template.
  *
- *   node .claude/scripts/sync-kit.mjs status <project> [--template <dir>]
- *   node .claude/scripts/sync-kit.mjs push   <project> [--template <dir>] [--write]
- *   node .claude/scripts/sync-kit.mjs pull   <project> --only <path>[,<path>…] [--template <dir>] [--write]
+ *   node .claude/scripts/sync-kit.mjs status <project> [--code] [--template <dir>] [--all]
+ *   node .claude/scripts/sync-kit.mjs push   <project> [--code] [--only a,b] [--template <dir>] [--write]
+ *   node .claude/scripts/sync-kit.mjs pull   <project> [--code] --only a,b [--force] [--template <dir>] [--write]
+ *   node .claude/scripts/sync-kit.mjs diff   <project> [--code] --only <path> [--template <dir>]
  *
- * status  kit files missing (A) / different (M) in the project, project-only files inside kit dirs (P),
- *         missing seed files (S)
- * push    template → project: write A + M kit files and missing seed files. Dry-run unless --write.
- * pull    project → template: copy the listed, reviewed paths back. Dry-run unless --write.
+ * Scope: agent kit (.claude/ + doc templates) by default; `--code` = shared src/ (manifest.code).
  *
- * Never deletes, never touches projectOwned paths, never commits.
+ * A file that differs is classified from both repos' git history:
+ *   BEHIND    project still has an older committed version of the template file → push is safe
+ *   AHEAD     template still has an older committed version of the project file → pull is safe
+ *   DIVERGED  both sides changed (or no shared history)                         → merge by hand
+ *
+ * push   writes missing (A) + BEHIND files (+ missing seed). `--only` also writes the listed
+ *        AHEAD/DIVERGED files — use it after reviewing `diff`.
+ * pull   copies the listed files project → template. Refuses BEHIND (would regress the
+ *        template) unless --force.
+ * Dry-run unless --write. Never deletes, never touches projectOwned paths, never commits.
  * --template defaults to the repo that contains this script.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const HISTORY_DEPTH = 100;
+const COMMANDS = ['status', 'push', 'pull', 'diff'];
 
 function parseArgs(argv) {
   const [command, project, ...rest] = argv;
-  const options = { command, project, template: SCRIPT_ROOT, write: false, only: [] };
+  const options = { command, project, template: SCRIPT_ROOT, write: false, only: [], code: false, force: false, all: false };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     if (arg === '--write') options.write = true;
+    else if (arg === '--code') options.code = true;
+    else if (arg === '--force') options.force = true;
+    else if (arg === '--all') options.all = true;
     else if (arg === '--template') options.template = path.resolve(rest[++i] ?? '');
     else if (arg === '--only') options.only = (rest[++i] ?? '').split(',').map((p) => p.trim()).filter(Boolean);
     else throw new Error(`unknown argument: ${arg}`);
   }
-  if (!['status', 'push', 'pull'].includes(command) || !project) {
-    throw new Error('usage: sync-kit.mjs <status|push|pull> <project> [--template <dir>] [--only a,b] [--write]');
+  if (!COMMANDS.includes(command) || !project) {
+    throw new Error('usage: sync-kit.mjs <status|push|pull|diff> <project> [--code] [--only a,b] [--force] [--template <dir>] [--write]');
   }
   options.project = path.resolve(project);
   return options;
 }
 
-function loadManifest(templateRoot) {
+function loadManifest(templateRoot, code) {
   const file = path.join(templateRoot, '.claude', 'kit-manifest.json');
   if (!fs.existsSync(file)) throw new Error(`no kit manifest at ${file}`);
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!code) return { ...manifest, label: 'kit' };
+  if (!manifest.code?.include) throw new Error('kit-manifest.json has no "code" section');
+  return {
+    label: 'code',
+    kit: manifest.code.include,
+    seed: [],
+    projectOwned: manifest.code.projectOwned ?? [],
+    exclude: [...(manifest.exclude ?? []), ...(manifest.code.exclude ?? [])],
+  };
 }
 
 function matcher(patterns) {
@@ -78,12 +100,43 @@ function walk(root, entry, isExcluded) {
   return out;
 }
 
+function readEntry(abs) {
+  const stat = lstat(abs);
+  if (!stat) return null;
+  return stat.isSymbolicLink() ? Buffer.from(fs.readlinkSync(abs)) : fs.readFileSync(abs); // git stores a symlink as its target
+}
+
 function sameContent(a, b) {
-  const sa = lstat(a);
-  const sb = lstat(b);
-  if (!sa || !sb || sa.isSymbolicLink() !== sb.isSymbolicLink()) return false;
-  if (sa.isSymbolicLink()) return fs.readlinkSync(a) === fs.readlinkSync(b);
-  return fs.readFileSync(a).equals(fs.readFileSync(b));
+  const ca = readEntry(a);
+  const cb = readEntry(b);
+  return ca !== null && cb !== null && ca.equals(cb);
+}
+
+function git(root, args) {
+  try {
+    return execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  } catch {
+    return null;
+  }
+}
+
+/** True when `content` equals some committed version of `rel` in `root`'s history. */
+function inHistory(root, rel, content) {
+  const log = git(root, ['log', `-n${HISTORY_DEPTH}`, '--format=%H', '--', rel]);
+  if (!log) return false;
+  for (const sha of log.toString().split('\n').filter(Boolean)) {
+    const blob = git(root, ['show', `${sha}:${rel}`]);
+    if (blob && blob.equals(content)) return true;
+  }
+  return false;
+}
+
+function classify(templateRoot, projectRoot, rel) {
+  const t = readEntry(path.join(templateRoot, rel));
+  const p = readEntry(path.join(projectRoot, rel));
+  if (inHistory(templateRoot, rel, p)) return 'BEHIND';
+  if (inHistory(projectRoot, rel, t)) return 'AHEAD';
+  return 'DIVERGED';
 }
 
 function compare(templateRoot, projectRoot, manifest) {
@@ -93,18 +146,18 @@ function compare(templateRoot, projectRoot, manifest) {
   const templateFiles = new Set(manifest.kit.flatMap((entry) => walk(templateRoot, entry, skip)));
   const projectFiles = manifest.kit.flatMap((entry) => walk(projectRoot, entry, skip));
 
-  const added = [];
-  const modified = [];
+  const result = { added: [], BEHIND: [], AHEAD: [], DIVERGED: [], same: 0 };
   for (const rel of [...templateFiles].sort()) {
     const target = path.join(projectRoot, rel);
-    if (!lstat(target)) added.push(rel);
-    else if (!sameContent(path.join(templateRoot, rel), target)) modified.push(rel);
+    if (!lstat(target)) result.added.push(rel);
+    else if (sameContent(path.join(templateRoot, rel), target)) result.same += 1;
+    else result[classify(templateRoot, projectRoot, rel)].push(rel);
   }
-  const projectOnly = projectFiles.filter((rel) => !templateFiles.has(rel)).sort();
-  const seedMissing = (manifest.seed ?? [])
+  result.projectOnly = projectFiles.filter((rel) => !templateFiles.has(rel)).sort();
+  result.seedMissing = (manifest.seed ?? [])
     .flatMap((entry) => (entry.endsWith('/') ? walk(templateRoot, entry, isExcluded) : [entry]))
     .filter((rel) => lstat(path.join(templateRoot, rel)) && !lstat(path.join(projectRoot, rel)));
-  return { added, modified, projectOnly, seedMissing };
+  return result;
 }
 
 function copy(fromRoot, toRoot, rel, write) {
@@ -123,49 +176,96 @@ function copy(fromRoot, toRoot, rel, write) {
 function printList(label, items, limit = 40) {
   console.log(`${label}: ${items.length}`);
   for (const item of items.slice(0, limit)) console.log(`  ${item}`);
-  if (items.length > limit) console.log(`  … +${items.length - limit}`);
+  if (items.length > limit) console.log(`  … +${items.length - limit} (thêm --all để xem hết)`);
+}
+
+function assertInScope(manifest, rel) {
+  const isOwned = matcher(manifest.projectOwned ?? []);
+  const inScope = matcher(manifest.kit);
+  if (isOwned(rel) || !inScope(rel)) throw new Error(`not a ${manifest.label} path (or project-owned): ${rel}`);
+}
+
+function afterWriteHints(options) {
+  if (!options.write) {
+    console.log('\nChạy thử — thêm --write để ghi. Không commit.');
+    return;
+  }
+  const where = options.command === 'pull' ? 'template' : 'dự án';
+  console.log(`\nĐã ghi. Kiểm ở ${where} trước khi commit:`);
+  if (options.code) {
+    console.log('  pnpm exec tsc --noEmit --incremental false   # chỗ gọi bị vỡ khi đổi props / export');
+    console.log('  pnpm exec vitest run && pnpm lint');
+    console.log('  grep tên component đã đổi props — tsc không báo prop thừa trên JSX');
+    console.log('  khoá i18n mới: thêm vào cả messages/vi.json và messages/en.json');
+  } else {
+    console.log('  node --test .claude/hooks/__tests__/*.test.cjs');
+  }
 }
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.project === options.template) throw new Error('project and template are the same directory');
-  const manifest = loadManifest(options.template);
-  const result = compare(options.template, options.project, manifest);
-  const mode = options.write ? 'WRITE' : 'DRY-RUN';
-  console.log(`template: ${options.template}\nproject:  ${options.project}\n`);
+  const manifest = loadManifest(options.template, options.code);
+  const limit = options.all ? Infinity : 40;
+  console.log(`[${manifest.label}] template: ${options.template}\n[${manifest.label}] project:  ${options.project}\n`);
 
-  if (options.command === 'status') {
-    printList('A  kit thiếu ở dự án', result.added);
-    printList('M  kit khác template', result.modified);
-    printList('P  chỉ dự án có (trong vùng kit — xem có nên pull)', result.projectOnly);
-    printList('S  seed chưa có ở dự án', result.seedMissing);
+  if (options.command === 'diff') {
+    if (options.only.length !== 1) throw new Error('diff needs exactly one --only <path>');
+    const rel = options.only[0];
+    try {
+      execFileSync('git', ['--no-pager', 'diff', '--no-index', '--', path.join(options.template, rel), path.join(options.project, rel)], { stdio: 'inherit' });
+      console.log('Giống nhau.');
+    } catch {
+      /* git diff --no-index exits 1 when files differ; output already printed */
+    }
     return;
   }
 
+  const result = compare(options.template, options.project, manifest);
+
+  if (options.command === 'status') {
+    console.log(`=  giống nhau: ${result.same}`);
+    printList('A  thiếu ở dự án (push thêm)', result.added, limit);
+    printList('B  BEHIND — dự án còn bản cũ của template (push an toàn)', result.BEHIND, limit);
+    printList('H  AHEAD — dự án mới hơn template (pull về template)', result.AHEAD, limit);
+    printList('D  DIVERGED — hai bên cùng sửa (xem diff, gộp tay)', result.DIVERGED, limit);
+    printList('P  chỉ dự án có (cân nhắc pull nếu dùng chung)', result.projectOnly, options.all ? Infinity : 15);
+    if (manifest.seed?.length) printList('S  seed chưa có ở dự án', result.seedMissing, limit);
+    return;
+  }
+
+  const mode = options.write ? 'WRITE' : 'DRY-RUN';
+
   if (options.command === 'push') {
-    for (const rel of [...result.added, ...result.modified, ...result.seedMissing]) {
-      copy(options.template, options.project, rel, options.write);
+    const reviewed = new Set(options.only);
+    for (const rel of options.only) assertInScope(manifest, rel);
+    const forced = [...result.AHEAD, ...result.DIVERGED].filter((rel) => reviewed.has(rel));
+    const writes = [...result.added, ...result.BEHIND, ...result.seedMissing, ...forced];
+    for (const rel of writes) copy(options.template, options.project, rel, options.write);
+    printList(`[${mode}] A thêm`, result.added, limit);
+    printList(`[${mode}] B cập nhật (BEHIND)`, result.BEHIND, limit);
+    if (result.seedMissing.length) printList(`[${mode}] S seed`, result.seedMissing, limit);
+    if (forced.length) printList(`[${mode}] ghi đè theo --only (đã duyệt)`, forced, limit);
+    const held = [...result.AHEAD, ...result.DIVERGED].filter((rel) => !reviewed.has(rel));
+    if (held.length) {
+      printList('Giữ lại — AHEAD/DIVERGED, cần duyệt (diff → pull hoặc push --only)', held, limit);
     }
-    printList(`[${mode}] A thêm`, result.added);
-    printList(`[${mode}] M ghi đè`, result.modified);
-    printList(`[${mode}] S seed`, result.seedMissing);
-    if (result.projectOnly.length) printList('Giữ nguyên (chỉ dự án có)', result.projectOnly, 15);
-    if (!options.write) console.log('\nChạy lại với --write để ghi. Không commit.');
+    afterWriteHints(options);
     return;
   }
 
   if (options.only.length === 0) throw new Error('pull needs --only <path>[,<path>…] (paths reviewed from `status`)');
-  const isOwned = matcher(manifest.projectOwned ?? []);
-  const isKit = matcher(manifest.kit);
+  const behind = new Set(result.BEHIND);
   for (const rel of options.only) {
-    if (isOwned(rel) || !isKit(rel)) {
-      throw new Error(`not a kit path (or project-owned): ${rel}`);
-    }
+    assertInScope(manifest, rel);
     if (!lstat(path.join(options.project, rel))) throw new Error(`missing in project: ${rel}`);
-    copy(options.project, options.template, rel, options.write);
+    if (behind.has(rel) && !options.force) {
+      throw new Error(`${rel} ở dự án là bản CŨ của template (BEHIND) — pull sẽ lùi template. Dùng push, hoặc --force nếu chắc chắn.`);
+    }
   }
+  for (const rel of options.only) copy(options.project, options.template, rel, options.write);
   printList(`[${mode}] pull → template`, options.only);
-  if (!options.write) console.log('\nChạy lại với --write để ghi. Không commit.');
+  afterWriteHints(options);
 }
 
 try {

@@ -12,6 +12,7 @@
 | `brainstorm` | Brainstorm giải pháp với phân tích trade-off, thẳng thắn |
 | `an-plan` | Thiết kế kiến trúc, tạo kế hoạch triển khai chi tiết |
 | `an-blueprint` | Dựng dự án mới từ template: `init` (điền tên/công ty/URL → `/an-docs init` sinh nghiệp vụ từ tài liệu thô → `business` nối vào khung tài liệu) + `verify` (kiểm tài liệu, chữ template còn sót, tsc) |
+| `an-sync` | Đồng bộ kit + code dùng chung template ↔ dự án theo bí danh (`~/.claude/sync-targets.json`): `status` / `diff` / `push` / `pull`, phân loại BEHIND/AHEAD/DIVERGED, hỏi trước khi ghi, kiểm sau khi ghi |
 | `an-context` | Nạp ngữ cảnh đầu phiên: brief cố định ≤ 25 dòng (nghiệp vụ, họ màn → màn chuẩn, ranh giới, catalog khớp việc), cache theo nội dung tài liệu |
 | `cook` | Thực thi feature theo plan; verify inline, reviewer chỉ khi > 400 dòng / > 8 file, docs qua `/an-docs sync`, không tự commit |
 | `an-fix` | Sửa bugs, errors, test failures, CI/CD issues |

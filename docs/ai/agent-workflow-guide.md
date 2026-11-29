@@ -22,8 +22,8 @@ Một trang để biết **gõ lệnh gì, theo thứ tự nào** cho từng vi�
 | 9 | Kiểm trên trình duyệt | chỉ khi bạn đồng ý |
 | 10 | Review code | tự động theo ngưỡng / `/code-review` |
 | 11 | Commit, ship | `/an-git cm`, `/ship` |
-| 12 | Kéo kit mới từ template xuống dự án | `sync-kit push` |
-| 13 | Đưa cải tiến của dự án về template | `sync-kit status` → `pull` |
+| 12 | Kéo kit / code dùng chung từ template xuống dự án | `/an-sync push <dự án>` (hoặc tự chạy `sync-kit`) |
+| 13 | Đưa cải tiến (kit hoặc code) của dự án về template | `/an-sync pull <dự án> <file>` (hoặc tự chạy `sync-kit`) |
 
 ---
 
@@ -237,28 +237,22 @@ Scope tự nhận theo `.claude/skills/an-git/scope-mappings.project.json` (modu
 
 ---
 
-## 12. Kéo kit mới từ template xuống dự án
+## 12. Kéo kit / code dùng chung từ template xuống dự án
 
 ```mermaid
 flowchart TD
-  A[Template có kit mới] --> B["node .claude/scripts/sync-kit.mjs status dự-án"]
-  B --> C{Cột M có file<br/>dự án tự cải tiến?}
-  C -->|Có| D[Trường hợp 13 trước]
-  C -->|Không| E["sync-kit push dự-án (chạy thử)"]
-  D --> E
-  E --> F[Xem danh sách A / M / S]
-  F --> G["sync-kit push dự-án --write"]
-  G --> H[Chạy test hook ở dự án<br/>node --test .claude/hooks/__tests__/*.test.cjs]
-  H --> I[status = 0 lệch · chưa commit]
+  A[Template có thay đổi đã commit] --> B["sync-kit status dự-án [--code]"]
+  B --> C{Nhãn}
+  C -->|A thiếu / B BEHIND| D["sync-kit push dự-án [--code] --write"]
+  C -->|H AHEAD / D DIVERGED| E[Trường hợp 13 trước,<br/>hoặc diff rồi push --only file]
+  D --> F[Kiểm ở dự án:<br/>kit → test hook<br/>code → tsc · vitest · lint]
+  E --> F
+  F --> G[Commit ở dự án]
 ```
 
-Chạy từ template; từ dự án con thêm `--template "<đường dẫn template>"`. Danh sách file ở `.claude/kit-manifest.json`:
+Nhờ AI: `/an-sync push eco-farm` (kit) hoặc `/an-sync push all --code` — skill đọc đường dẫn ở `~/.claude/sync-targets.json`, chạy thử, hỏi, ghi rồi kiểm. Tự chạy: các lệnh `sync-kit` trong sơ đồ.
 
-- **kit** — template là nguồn, push ghi đè.
-- **seed** — chỉ chép khi dự án chưa có.
-- **projectOwned** — không bao giờ ghi đè (`CLAUDE.md`, `.ck.json`, `anti-ai-look.md`, `be-request-report`, `ui-builder/resources/`, `docs/api/templates/`, `docs/screens/`…).
-
-Không xoá file chỉ dự án có, không commit.
+Hai phạm vi: mặc định là **kit** (`.claude/` + khuôn tài liệu), `--code` là **code dùng chung** (`src/components/`, `src/hooks/`, `src/lib/`, trừ `src/components/ui/`). Danh sách ở `.claude/kit-manifest.json`. `push` chỉ tự ghi file dự án chưa có (A) hoặc còn bản cũ của template (BEHIND); file dự án đã tự sửa (AHEAD / DIVERGED) được **giữ lại** để bạn duyệt. Template phải commit trước — script so theo lịch sử git.
 
 ---
 
@@ -266,19 +260,22 @@ Không xoá file chỉ dự án có, không commit.
 
 ```mermaid
 flowchart TD
-  A["sync-kit status dự-án"] --> B[Với mỗi file M: so 3 phía<br/>base = template cũ · template · dự án]
-  B --> C{Ai đã sửa?}
-  C -->|Chỉ dự án| D{Có nội dung riêng<br/>dự án?}
-  D -->|Không| E["sync-kit pull dự-án --only file --write"]
-  D -->|Có| F[Đưa phần chung vào template bằng tay<br/>hoặc chuyển file sang projectOwned]
-  C -->|Chỉ template| G[Để push ở trường hợp 12]
-  C -->|Cả hai| H[Gộp tay: lấy phần đúng của mỗi bên]
-  E --> I[Push lại xuống mọi dự án]
-  F --> I
-  H --> I
+  A["sync-kit status dự-án [--code]"] --> B{Nhãn của file}
+  B -->|H AHEAD| C["sync-kit pull dự-án [--code] --only file --write"]
+  B -->|D DIVERGED| D["sync-kit diff dự-án [--code] --only file"]
+  D --> E{Phần thay đổi}
+  E -->|Chung, không chứa nghiệp vụ| C
+  E -->|Lẫn phần riêng dự án| F[Gộp tay vào template]
+  B -->|P chỉ dự án có, dùng chung| C
+  C --> G[Kiểm ở template:<br/>tsc · vitest · lint · grep chỗ gọi]
+  F --> G
+  G --> H["/an-docs sync ở template<br/>(reuse-catalog, hồ sơ màn)"]
+  H --> I[Commit template → trường hợp 12 cho các dự án khác]
 ```
 
-`pull` chỉ chép đúng file bạn duyệt (`--only`). File chứa tên / nghiệp vụ riêng (vd tên dự án khác sót lại, ví dụ theo nghiệp vụ) không kéo nguyên vẹn. Sau khi template đổi, push lại để các dự án cùng mốc.
+Nhờ AI: `/an-sync pull eco-farm src/components/data-entry/app-input.tsx`. Tự chạy:
+
+Ví dụ: sửa `src/components/data-entry/app-input.tsx` ở dự án → commit ở dự án → `status --code` → `diff --code --only src/components/data-entry/app-input.tsx` → `pull --code --only … --write` → ở template chạy `tsc` để thấy mọi chỗ gọi bị vỡ, sửa, thêm khoá i18n nếu thiếu, `/an-docs sync`, commit → `push --code` xuống các dự án còn lại. `pull` từ chối file BEHIND (bản dự án cũ hơn template) để không lùi template. Code trong `src/features/` (vd `login-form.tsx`) không thuộc phạm vi — chép tay phần dùng chung.
 
 ---
 

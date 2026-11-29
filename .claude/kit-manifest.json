@@ -59,5 +59,16 @@
     "**/node_modules/",
     "**/.venv/",
     "**/package-lock.json"
-  ]
+  ],
+  "code": {
+    "$comment": "Code dùng chung (src/) — chạy sync-kit với --code. File trong include là của template; projectOwned không bao giờ ghi đè. push chỉ ghi file dự án còn bản cũ của template (BEHIND); file hai bên cùng sửa (DIVERGED) phải gộp tay.",
+    "include": [
+      "src/components/",
+      "src/hooks/",
+      "src/lib/"
+    ],
+    "projectOwned": [
+      "src/components/ui/"
+    ]
+  }
 }
