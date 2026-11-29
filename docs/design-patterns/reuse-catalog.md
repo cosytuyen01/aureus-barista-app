@@ -78,6 +78,7 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 | Chọn có tìm kiếm, có nhóm | `AppCommand` | `src/components/data-entry/app-command.tsx` | Option có `group` thì vẽ thành nhóm |
 | Chọn một trong vài lựa chọn | `AppRadioGroup` | `src/components/data-entry/app-radio-group.tsx` | |
 | Ô tìm kiếm | `SearchInput` | `src/components/data-entry/search-input.tsx` | |
+| Ô nhập chữ trong form react-hook-form (nhãn nổi, icon đầu, nút hiện/ẩn mật khẩu) | `InputApp` (`name`, `control`, `label` bắt buộc, `icon`, `size` (`sm` 32px · `md` 40px mặc định · `lg` 48px), `type`, `required`, `wrapperClassName`, `inputClassName`, `formatErrorMessage`) | `src/components/data-entry/app-input.tsx` | Nhãn nằm trong ô và nổi lên mép viền khi focus / có giá trị / autofill (CSS `peer`, không cần sự kiện `change`); không có `hideLabel`. Lỗi hiện dưới ô qua `FormControllerField` (`inputId` → id `${inputId}-error` cho `aria-describedby`) |
 | Chọn giao diện sáng, tối | `ToggleGroupTheme` | `src/components/data-entry/toggle-group-theme.tsx` | |
 
 ## State, dữ liệu, i18n
@@ -103,7 +104,7 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 | Cần | Dùng | Đường dẫn | Mẫu / lưu ý |
 |-----|------|-----------|-------------|
 | Thông báo thành công, lỗi, đang xử lý | `notifySuccess`, `notifyError`, `notifyMutation`, `notifyErrorFromException` | `src/components/feedback/app-notify.tsx` | Dùng thay vì tự gọi `toast` |
-| Ô form có nhãn và lỗi | `FormField` | `src/components/data-entry/form-field.tsx` | Mẫu: `src/features/app/users/components/user-create-form.tsx` |
+| Ô form có nhãn và lỗi | `FormField`, `FormControllerField` | `src/components/data-entry/form-field.tsx` | Mẫu: `src/features/app/users/components/user-create-form.tsx`. `FormControllerField` bọc sẵn `Controller` + `FormField` cho ô tự vẽ (select, date picker…): `<FormControllerField name control label required>{({ field }) => <TeamSelect {...field} />}</FormControllerField>` — nhãn, dấu `*` và lỗi (đã dịch khoá i18n) giống mọi ô khác. Không tự ghép `Controller` + `FormField` |
 | Khung nội dung trang, khối trang chủ | `AppContentShell`, `HomeSection` | `src/components/layout/app-content-shell.tsx`, `home-section.tsx` | |
 | Huy hiệu chung | `BadgeApp` (export mặc định) | `src/components/data-display/app-badge.tsx` | Nhãn trạng thái theo nghiệp vụ dùng `BadgeStatus` |
 | Cài đặt cột, mật độ, xuất bảng | `table/settings` | `src/components/table/settings/` | |

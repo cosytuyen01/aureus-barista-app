@@ -68,6 +68,8 @@
   "auth.mobileFormDescription": "Vui lòng nhập thông tin bên dưới để đăng nhập",
   "auth.usernameLabel": "Tên đăng nhập",
   "auth.passwordLabel": "Mật khẩu",
+  "auth.showPassword": "Hiện mật khẩu",
+  "auth.hidePassword": "Ẩn mật khẩu",
   "auth.rememberMe": "Ghi nhớ đăng nhập",
   "auth.forgotPassword": "Quên mật khẩu?",
   "auth.submit": "Đăng nhập",

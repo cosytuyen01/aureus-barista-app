@@ -68,6 +68,8 @@
   "auth.mobileFormDescription": "Enter your details below to sign in",
   "auth.usernameLabel": "Username",
   "auth.passwordLabel": "Password",
+  "auth.showPassword": "Show password",
+  "auth.hidePassword": "Hide password",
   "auth.rememberMe": "Remember login",
   "auth.forgotPassword": "Forgot password?",
   "auth.submit": "Sign in",

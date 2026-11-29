@@ -4,7 +4,13 @@ export { SidebarStylePicker, BrandColorPicker } from "./appearance-picker"
 export { default as InputApp } from "./app-input"
 export { default as AppFloatingInput } from "./app-floating-input"
 export { FloatingInput } from "./floating-input"
-export { FormField, FormField as AppField } from "./form-field"
+export {
+  FormControllerField,
+  FormField,
+  FormField as AppField,
+  type FormControllerFieldProps,
+  type FormFieldProps,
+} from "./form-field"
 export {
   AppRadioGroup,
   type AppRadioGroupProps,
