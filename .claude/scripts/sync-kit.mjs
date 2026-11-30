@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Sync shared files between the template and a project built from it.
- * Rules come from .claude/kit-manifest.json of the template.
+ * Rules come from .claude/kit-manifest.json of the template, or the profile given by
+ * --manifest <path inside the template> (e.g. .claude/kit-manifest.be-shared.json for a
+ * backend that only takes the stack-agnostic part of the kit).
  *
  *   node .claude/scripts/sync-kit.mjs status <project> [--code] [--template <dir>] [--all]
  *   node .claude/scripts/sync-kit.mjs push   <project> [--code] [--only a,b] [--template <dir>] [--write]
@@ -21,6 +23,8 @@
  *        template) unless --force.
  * Dry-run unless --write. Never deletes, never touches projectOwned paths, never commits.
  * --template defaults to the repo that contains this script.
+ * --manifest defaults to .claude/kit-manifest.json; a profile without a "code" section
+ *            rejects --code, so shared src/ never reaches a project of another stack.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -33,7 +37,7 @@ const COMMANDS = ['status', 'push', 'pull', 'diff'];
 
 function parseArgs(argv) {
   const [command, project, ...rest] = argv;
-  const options = { command, project, template: SCRIPT_ROOT, write: false, only: [], code: false, force: false, all: false };
+  const options = { command, project, template: SCRIPT_ROOT, manifest: '', write: false, only: [], code: false, force: false, all: false };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     if (arg === '--write') options.write = true;
@@ -41,22 +45,24 @@ function parseArgs(argv) {
     else if (arg === '--force') options.force = true;
     else if (arg === '--all') options.all = true;
     else if (arg === '--template') options.template = path.resolve(rest[++i] ?? '');
+    else if (arg === '--manifest') options.manifest = rest[++i] ?? '';
     else if (arg === '--only') options.only = (rest[++i] ?? '').split(',').map((p) => p.trim()).filter(Boolean);
     else throw new Error(`unknown argument: ${arg}`);
   }
   if (!COMMANDS.includes(command) || !project) {
-    throw new Error('usage: sync-kit.mjs <status|push|pull|diff> <project> [--code] [--only a,b] [--force] [--template <dir>] [--write]');
+    throw new Error('usage: sync-kit.mjs <status|push|pull|diff> <project> [--code] [--only a,b] [--force] [--template <dir>] [--manifest <file>] [--write]');
   }
   options.project = path.resolve(project);
   return options;
 }
 
-function loadManifest(templateRoot, code) {
-  const file = path.join(templateRoot, '.claude', 'kit-manifest.json');
+function loadManifest(templateRoot, code, manifestPath) {
+  const file = path.resolve(templateRoot, manifestPath || path.join('.claude', 'kit-manifest.json'));
+  if (!file.startsWith(templateRoot + path.sep)) throw new Error('--manifest must point inside the template');
   if (!fs.existsSync(file)) throw new Error(`no kit manifest at ${file}`);
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!code) return { ...manifest, label: 'kit' };
-  if (!manifest.code?.include) throw new Error('kit-manifest.json has no "code" section');
+  if (!manifest.code?.include) throw new Error(`${path.basename(file)} has no "code" section`);
   return {
     label: 'code',
     kit: manifest.code.include,
@@ -205,7 +211,7 @@ function afterWriteHints(options) {
 function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.project === options.template) throw new Error('project and template are the same directory');
-  const manifest = loadManifest(options.template, options.code);
+  const manifest = loadManifest(options.template, options.code, options.manifest);
   const limit = options.all ? Infinity : 40;
   console.log(`[${manifest.label}] template: ${options.template}\n[${manifest.label}] project:  ${options.project}\n`);
 

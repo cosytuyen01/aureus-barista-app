@@ -41,6 +41,14 @@ export const APP_SHOW_ERROR_DETAILS = APP_ENV !== "production"
 export const APP_USE_MOCK =
   (import.meta.env.VITE_USE_MOCK ?? "true").trim() !== "false"
 
+/**
+ * Địa chỉ công khai của site (og:url, sitemap, robots, JSON-LD). Mỗi môi trường
+ * đặt riêng qua `VITE_SITE_URL`; mặc định là placeholder của template.
+ */
+export const APP_SITE_URL = (
+  import.meta.env.VITE_SITE_URL ?? "https://example.com/"
+).trim()
+
 /** Base path of the generic data proxy that axios calls go through. */
 export const APP_API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ?? "/api/proxy"

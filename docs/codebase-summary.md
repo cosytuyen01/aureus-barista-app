@@ -142,7 +142,7 @@ Auth có thêm `providers/` (AuthSessionProvider) và `server/` (server function
 
 ## Cấu hình chính
 
-- **Env** (`.env.example`): công khai đọc tại `src/config/env.ts` — `VITE_APP_ENV` (development/staging/production, fail-closed về production), `VITE_USE_MOCK_AUTH`, `VITE_USE_MOCK` (mặc định `true`), `VITE_API_BASE_URL` (mặc định `/api/proxy`); server-only — `API_PROXY_TARGET`, `DEV_SECRET` (`src/config/env.server.ts`), `JWT_SECRET` (ký token mock), `REFRESH_TOKEN_MAX_AGE_DAYS`. Biến `VITE_*` được nhúng lúc build.
+- **Env** (`.env.example`): công khai đọc tại `src/config/env.ts` — `VITE_APP_ENV` (development/staging/production, fail-closed về production), `VITE_USE_MOCK_AUTH`, `VITE_USE_MOCK` (mặc định `true`), `VITE_SITE_URL` (URL công khai, mặc định `https://example.com/`), `VITE_API_BASE_URL` (mặc định `/api/proxy`); server-only — `API_PROXY_TARGET`, `DEV_SECRET` (`src/config/env.server.ts`), `JWT_SECRET` (ký token mock), `REFRESH_TOKEN_MAX_AGE_DAYS`. Biến `VITE_*` được nhúng lúc build.
 - **Vite** (`vite.config.ts`): port 3005; plugin `tanstackStart`, `nitro`, `@vitejs/plugin-react`, `vite-plugin-svgr` (`import Icon from "./x.svg?react"`), `@tailwindcss/vite`.
 - **TLS dev**: `backend-client.server.ts` bỏ TLS verify chỉ khi không phải production (`NODE_TLS_REJECT_UNAUTHORIZED=0`).
 - **i18n**: Paraglide JS; locale mặc định `vi`, cookie `PARAGLIDE_LOCALE`; chuỗi `messages/{vi,en}.json`; parity kiểm trong `pnpm test`.

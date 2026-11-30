@@ -36,6 +36,8 @@ node .claude/scripts/sync-kit.mjs pull   <project> [--code] --only a,b [--write]
 
 Mặc định chạy thử; `--write` mới ghi. Không xoá, không chạm file riêng dự án, không commit. Chạy từ dự án con: thêm `--template "<đường dẫn template>"`. Code trong `src/features/` không thuộc phạm vi — chép tay phần dùng chung. Sau khi ghi code: `tsc --noEmit --incremental false`, `vitest`, `lint`, và grep chỗ gọi component đổi props (tsc không báo prop thừa).
 
+Dự án khác stack (backend Node) chỉ nhận phần kit không phụ thuộc stack: thêm `--manifest .claude/kit-manifest.be-shared.json`. Hồ sơ này không có mục `code`, nên `--code` bị từ chối. Mục dự án trong `~/.claude/sync-targets.json` ghi sẵn `manifest` để `/an-sync` tự thêm cờ.
+
 ## Docs sync (hồ sơ màn + catalog)
 
 Dùng trong `/an-docs sync` (`.claude/skills/an-docs/references/sync-workflow.md`). Chỉ cần python3, không cần venv.

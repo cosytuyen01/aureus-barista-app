@@ -182,6 +182,7 @@ curl -I https://app.example.com/
 | `VITE_APP_ENV` | yes (build) | `development` / `staging` / `production` — quyết định có hiện chi tiết lỗi kỹ thuật (status, endpoint, stack); không set thì coi là production |
 | `VITE_USE_MOCK_AUTH` | yes (build, default `true`) | `true` = đăng nhập dùng mock; `false` khi đã nối backend |
 | `VITE_USE_MOCK` | yes (build, default `true`) | `true` = dữ liệu module dùng mock |
+| `VITE_SITE_URL` | yes (build, default `https://example.com/`) | Địa chỉ công khai của site (og:url, sitemap, robots); mỗi môi trường đặt riêng |
 | `VITE_API_BASE_URL` | yes (build, default `/api/proxy`) | Base URL cho axios client (module chưa chuyển sang server function) |
 | `API_PROXY_TARGET` | optional (server) | Backend mà server function và proxy route gọi tới, vd `https://api.example.com/api/v1`; để trống khi còn mock |
 | `JWT_SECRET` | yes khi mock auth (server) | Secret dùng để KÝ token mock (cổng phía app không kiểm chữ ký — token thật do backend ký) |

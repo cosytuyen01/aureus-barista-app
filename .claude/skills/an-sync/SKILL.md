@@ -13,14 +13,23 @@ Bọc `.claude/scripts/sync-kit.mjs` (luật phân loại, phạm vi: `.claude/s
 Đọc `~/.claude/sync-targets.json`:
 
 ```json
-{ "template": "<thư mục template>", "projects": { "eco-farm": "<…>", "engloop": "<…>" } }
+{
+  "template": "<thư mục template FE>",
+  "templates": { "fe": "<thư mục template FE>" },
+  "projects": {
+    "eco-farm": "<…>",
+    "be-engloop": { "path": "<…>", "template": "fe", "manifest": ".claude/kit-manifest.be-shared.json" }
+  }
+}
 ```
 
+- Mục dự án là **chuỗi** (đường dẫn, dùng `template` gốc và manifest mặc định) hoặc **object** `{ path, template, manifest }`: `template` là khoá trong `templates`, `manifest` là hồ sơ kit nằm trong template đó.
+- Dự án có `manifest` riêng (vd backend nhận phần kit chung) → **không có code dùng chung**: từ chối `--code` / đường dẫn `src/` và nói rõ lý do (khác stack).
 - Bí danh lạ / file chưa có → hỏi người dùng đường dẫn, **thêm vào file** rồi tiếp tục.
-- `all` = mọi dự án trong `projects`.
-- Luôn chạy script **của template** với `--template`:
+- `all` = mọi dự án trong `projects`; với `--code` bỏ qua dự án có `manifest` riêng.
+- Luôn chạy script **của template** với `--template`, thêm `--manifest` khi mục dự án có:
   ```bash
-  node "<template>/.claude/scripts/sync-kit.mjs" <lệnh> "<dự án>" --template "<template>" [--code] [--only …]
+  node "<template>/.claude/scripts/sync-kit.mjs" <lệnh> "<dự án>" --template "<template>" [--manifest <hồ sơ>] [--code] [--only …]
   ```
 
 ## Bước 1 — Hiểu yêu cầu

@@ -8,7 +8,7 @@ last_updated: 2026-10-22
 
 > **Nguồn sự thật:**
 >
-> - `src/app/globals.css` — Tailwind v4 + token oklch, `--radius: 0.625rem`
+> - `src/styles/globals.css` — Tailwind v4 + token oklch, `--radius: 0.625rem`
 > - `src/lib/configs/admin-grid-tokens.ts`, `admin-page-styles.ts`, `admin-typography.ts` — token list admin
 > - `src/config/appearance.ts` + `src/store/appearance-store.ts` — cấu hình giao diện (kiểu sidebar, brand)
 > - `components.json` — cấu hình shadcn
@@ -28,7 +28,7 @@ last_updated: 2026-10-22
 
 ## 2. Brand & token
 
-- Token màu + radius nằm ở `src/app/globals.css` (oklch, `--radius: 0.625rem`).
+- Token màu + radius nằm ở `src/styles/globals.css` (oklch, `--radius: 0.625rem`).
 - Đổi brand không cần sửa component: `src/config/appearance.ts` định nghĩa
   `BRAND_COLORS` (`primary`/`amber`/`terracotta`/`ocean`) và `SIDEBAR_STYLES`
   (`default`/`solid`/`gradient`/`tint`); store ghi `data-brand` /
@@ -43,14 +43,14 @@ last_updated: 2026-10-22
 
 Base scale từ `--radius: 0.625rem` (~10px):
 
-| Token | Ước lượng | Dùng cho |
-| --- | --- | --- |
-| `rounded-sm` | ~6px | control nhỏ (`icon-xs`, `xs`) |
-| `rounded-md` | ~8px | input, toolbar |
-| `rounded-lg` | ~10px | card, button, sheet |
-| `rounded-xl` | ~14px | dialog |
-| `rounded-4xl` | ~26px | badge/pill |
-| `rounded-full` | 9999px | avatar, icon badge |
+| Token          | Ước lượng | Dùng cho                      |
+| -------------- | --------- | ----------------------------- |
+| `rounded-sm`   | ~6px      | control nhỏ (`icon-xs`, `xs`) |
+| `rounded-md`   | ~8px      | input, toolbar                |
+| `rounded-lg`   | ~10px     | card, button, sheet           |
+| `rounded-xl`   | ~14px     | dialog                        |
+| `rounded-4xl`  | ~26px     | badge/pill                    |
+| `rounded-full` | 9999px    | avatar, icon badge            |
 
 Quy tắc anti-AI-look:
 
@@ -91,16 +91,16 @@ Quy tắc anti-AI-look:
 
 ### Layout shells
 
-| Shell | Dùng cho |
-| --- | --- |
-| `AppContentShell` | Wrapper trang admin (title + actions + body) |
-| `AppCard` | Section card |
-| `AppToolBar` | Toolbar trên list admin |
-| `MobilePageShell` | Bố cục mobile |
-| `MasterDetailLayout` | List + detail (desktop) |
-| `ChartCard` / `StatisticsCard`(+`Grid`) | Chart / KPI tile |
-| `HomeSection` + `HomeSectionHeader` / `Section` | Landing/home sections |
-| `PageBackground` | Nền trang |
+| Shell                                           | Dùng cho                                     |
+| ----------------------------------------------- | -------------------------------------------- |
+| `AppContentShell`                               | Wrapper trang admin (title + actions + body) |
+| `AppCard`                                       | Section card                                 |
+| `AppToolBar`                                    | Toolbar trên list admin                      |
+| `MobilePageShell`                               | Bố cục mobile                                |
+| `MasterDetailLayout`                            | List + detail (desktop)                      |
+| `ChartCard` / `StatisticsCard`(+`Grid`)         | Chart / KPI tile                             |
+| `HomeSection` + `HomeSectionHeader` / `Section` | Landing/home sections                        |
+| `PageBackground`                                | Nền trang                                    |
 
 ### Form
 
@@ -164,13 +164,13 @@ Quy tắc anti-AI-look:
 
 ## 7. Responsive
 
-| Breakpoint | Width | Dùng cho |
-| --- | --- | --- |
-| (mobile) | < 768px | 1 cột, mobile bottom nav |
-| `md` | ≥ 768px | Sidebar toggle |
-| `lg` | ≥ 1024px | Sidebar persistent |
-| `xl` | ≥ 1280px | 2 cột admin |
-| `2xl` | ≥ 1536px | Màn rộng |
+| Breakpoint | Width    | Dùng cho                 |
+| ---------- | -------- | ------------------------ |
+| (mobile)   | < 768px  | 1 cột, mobile bottom nav |
+| `md`       | ≥ 768px  | Sidebar toggle           |
+| `lg`       | ≥ 1024px | Sidebar persistent       |
+| `xl`       | ≥ 1280px | 2 cột admin              |
+| `2xl`      | ≥ 1536px | Màn rộng                 |
 
 Breakpoint container query (`@container`) cho responsive theo component; toolbar
 admin có breakpoint riêng (`@max-5xl/shell-main`) trong `admin-page-styles.ts`.
@@ -178,7 +178,7 @@ admin có breakpoint riêng (`@max-5xl/shell-main`) trong `admin-page-styles.ts`
 ## 8. Tham chiếu
 
 - `.claude/rules/anti-ai-look.md` — checklist chống AI look.
-- `src/app/globals.css` — nguồn token duy nhất.
+- `src/styles/globals.css` — nguồn token duy nhất.
 - `src/lib/configs/admin-*` — token list admin.
 - `docs/design-patterns/reuse-catalog.md` — catalog component dùng lại.
 - `docs/design-patterns/codebase/` — pattern code (module, form, table hook…).

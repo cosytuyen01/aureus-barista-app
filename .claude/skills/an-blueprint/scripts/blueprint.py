@@ -33,6 +33,8 @@ PLACEHOLDERS = {
     "AGENTS.md": ["<Tên dự án>", "File khung của template"],
     "package.json": ['"my-app"'],
     "src/config/site.ts": ["My App", "My Company", "My Team", "example.com", "Khung dự án Next.js"],
+    "src/config/env.ts": ["example.com"],
+    ".env.example": ["VITE_SITE_URL=https://example.com"],
     BUSINESS_MAP: ["Template frontend-first"],
 }
 AGENTS_ROW = "| Nghiệp vụ gốc: sản phẩm, người dùng, phạm vi |"
@@ -75,8 +77,10 @@ def init(a: argparse.Namespace) -> int:
         sub("src/config/site.ts", r'name: "My Team"', f'name: "{a.company}"')
         done.append("siteConfig copyright/authors")
     if a.url:
-        write("src/config/site.ts", read("src/config/site.ts").replace("https://example.com/", a.url))
-        done.append("siteConfig urls")
+        for path in ("src/config/site.ts", "src/config/env.ts"):
+            write(path, read(path).replace("https://example.com/", a.url))
+        write(".env.example", read(".env.example").replace("VITE_SITE_URL=https://example.com/", f"VITE_SITE_URL={a.url}"))
+        done.append("siteConfig urls + VITE_SITE_URL")
     if a.description and set_description(a.description):
         done.append("siteConfig.description")
 

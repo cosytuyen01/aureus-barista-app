@@ -1,3 +1,5 @@
+import { APP_SITE_URL } from "./env"
+
 export type SiteConfig = typeof siteConfig;
 
 /** Một chỗ đổi tên, mô tả, URL và chủ sở hữu khi bắt đầu dự án mới. */
@@ -13,5 +15,5 @@ export const siteConfig = {
   },
   description:
     "Khung dự án Next.js có sẵn đăng nhập, phân quyền và bố cục quản trị.",
-  url: "https://example.com/",
+  url: APP_SITE_URL,
 };
