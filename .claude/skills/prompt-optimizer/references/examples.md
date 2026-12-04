@@ -10,7 +10,7 @@
 # Cập nhật nhãn nút xuất Excel ở danh sách tổ
 
 **Yêu cầu:** Hiển thị “Xuất Excel” khi dùng tiếng Việt và “Export Excel” khi dùng tiếng Anh.
-**Phạm vi:** Component hiển thị nút và hai từ điển `messages/vi.json`, `messages/en.json`.
+**Phạm vi:** Component hiển thị nút và mọi từ điển `messages/{locale}.json` trong `project.inlang/settings.json`.
 **Hoàn thành khi:** Nút lấy đúng nhãn theo ngôn ngữ qua `@/lib/i18n`. Chạy `pnpm lint`.
 **Báo cáo:** Viết ba dòng bằng tiếng Anh, nêu thay đổi và kết quả lint.
 ````

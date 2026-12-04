@@ -155,7 +155,7 @@ Quy tắc anti-AI-look:
 
 ## 6. Accessibility
 
-- `focus-visible:ring-2` cho mọi interactive element.
+- `focus-visible:ring-2` cho mọi interactive element. Token `--ring` trỏ tới `var(--primary)` ở cả light và dark để input/select focus theo màu thương hiệu đang chọn.
 - Icon-only button phải có `aria-label`; dialog/sheet có `aria-describedby`.
 - ESC đóng dialog/sheet; tab order hợp lý.
 - Contrast WCAG AA; tôn trọng `prefers-reduced-motion`.

@@ -51,7 +51,7 @@ Before creating anything new, grep `src/components/{category}/` for existing wra
 ### i18n
 
 - User-facing strings must go through `@/lib/i18n` (`m["key"]()` / `lookupMessage`; strings in `messages/{vi,en}.json`, Paraglide).
-- When adding new copy, update both `messages/vi.json` and `messages/en.json` in the same change.
+- When adding new copy, update every `messages/{locale}.json` listed in `project.inlang/settings.json` (`baseLocale` + `locales`) in the same change. If that list is only the base locale, do not add another language. Add or remove a locale with `/an-i18n`.
 
 ### State management
 

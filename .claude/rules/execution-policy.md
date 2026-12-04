@@ -186,9 +186,10 @@ Follow **ADR-001** (`docs/adr-001-state-boundary.md`):
 
 ## i18n
 
-- User-facing strings through `@/lib/i18n` messages (`m["key"]()`; VI/EN in `messages/{vi,en}.json`). No hardcoded Vietnamese/English when key exists for same concept.
-- Locale state driven by Paraglide (`PARAGLIDE_LOCALE` cookie, `useLocale`/`switchLocale`). `LanguageSwitcher` = canonical UI affordance.
-- Add new copy: update both `messages/vi.json` and `messages/en.json` in same change (`messages-parity.test.ts` checks keys and placeholders).
+- User-facing strings through `@/lib/i18n` messages (`m["key"]()`). The product locale list is `baseLocale` + `locales` in `project.inlang/settings.json` — not a hardcoded VI/EN pair. No hardcoded copy when a key exists for the same concept.
+- Locale state driven by Paraglide (`PARAGLIDE_LOCALE` cookie, `useLocale`/`switchLocale`). `LanguageSwitcher` = canonical UI affordance. It hides itself when the list has one locale.
+- Add new copy: update every `messages/{locale}.json` in that list in the same change. A list of only the base locale means do not create any other language. `messages-parity.test.ts` checks keys and placeholders.
+- Add a locale with `/an-i18n add`, translate with `/an-i18n sync`, remove one with `/an-i18n remove`. Do not edit the locale list by hand across files.
 
 ## Pre-commit/Push
 

@@ -64,7 +64,7 @@ Bỏ mục phân tích và đánh số lại nếu công việc không cần bư
 |---|---|
 | Sửa code | Tuân thủ `CLAUDE.md` và `.claude/rules/*`. |
 | Kiểm tra kiểu và lint | Chạy `pnpm exec tsc --noEmit` và `pnpm lint`. Báo cáo kết quả và lệnh chưa chạy được. |
-| Nội dung hiển thị | Dùng `@/lib/i18n`, cập nhật cả `messages/vi.json` và `messages/en.json`. |
+| Nội dung hiển thị | Dùng `@/lib/i18n`, cập nhật mọi `messages/{locale}.json` trong `project.inlang/settings.json`. |
 | API | Tra cứu `docs/api-reference-index.md` để tìm nguồn đối chiếu endpoint. |
 | Dữ liệu chia phạm vi (tenant) | Nếu `CLAUDE.md` của dự án có chia phạm vi, đưa khoá phạm vi vào query key; không có thì bỏ dòng này. |
 | UI dùng chung | Kiểm tra component hiện có trong `src/components/` trước khi tạo mới. |

@@ -1,6 +1,6 @@
 # Danh mục Skills
 
-> **Nguồn:** Scan thực tế từ `.claude/skills/` — 75 skills + 3 special folders
+> **Nguồn:** Scan thực tế từ `.claude/skills/` — 76 skills + 3 special folders
 > **Cập nhật:** 2026-06-20
 
 ---
@@ -60,6 +60,7 @@
 | Skill | Mô tả |
 |-------|-------|
 | `an-docs` | Analyze codebase, quản lý docs (init/update/summarize/sync — `sync` ghi thay đổi code vào hồ sơ màn + catalog, kiểm bằng script) |
+| `an-i18n` | Locale sản phẩm: `status` / `add` / `sync` / `remove` theo `project.inlang/settings.json` |
 | `docs-seeker` | Tìm kiếm library docs (context7.com llms.txt) |
 | `mintlify` | Build documentation site với Mintlify |
 | `repomix` | Đóng gói codebase cho LLM (XML/MD/plain) |

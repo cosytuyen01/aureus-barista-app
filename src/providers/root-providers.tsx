@@ -1,7 +1,11 @@
 import { Fragment, type ReactNode } from "react"
 
+import { DateSelectorLocalizationBridge } from "@/providers/date-selector-localization-bridge"
 import { TableLocalizationBridge } from "@/providers/table-localization-bridge"
-import { AppNotifyLocaleBridge, notifyError } from "@/components/feedback/app-notify"
+import {
+  AppNotifyLocaleBridge,
+  notifyError,
+} from "@/components/feedback/app-notify"
 import { RouterProgressBar } from "@/components/feedback/router-progress-bar"
 import { ThemeProvider } from "@/components/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -41,9 +45,11 @@ export function RootProviders({ children }: { children: ReactNode }) {
       <Fragment key={locale}>
         <AppNotifyLocaleBridge />
         <TableLocalizationBridge>
-          <ThemeProvider>
-            <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
-          </ThemeProvider>
+          <DateSelectorLocalizationBridge>
+            <ThemeProvider>
+              <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+            </ThemeProvider>
+          </DateSelectorLocalizationBridge>
         </TableLocalizationBridge>
       </Fragment>
     </>

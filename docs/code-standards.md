@@ -86,8 +86,9 @@ Lưu ý `src/context/` không tồn tại — Context thật nằm ở i18n + au
   kiểm kiểu) hoặc `lookupMessage(key)` (key ghép lúc chạy). Locale theo cookie
   `PARAGLIDE_LOCALE` (`useLocale`/`switchLocale`); switcher chuẩn là
   `LanguageSwitcher` (`src/lib/i18n/language-switcher.tsx`).
-- Thêm copy mới: cập nhật cả `messages/vi.json` và `messages/en.json` trong
-  cùng change; `pnpm test` chạy parity test.
+- Thêm copy mới: cập nhật mọi `messages/{locale}.json` trong `project.inlang/settings.json`
+  trong cùng change. Danh sách chỉ có locale gốc thì không thêm ngôn ngữ khác.
+  Thêm/gỡ locale bằng `/an-i18n`. `pnpm test` chạy parity test.
 
 ## Components
 

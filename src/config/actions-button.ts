@@ -255,7 +255,7 @@ export const PRESET_CONFIG: Record<ActionPreset, PresetConfig> = {
     i18nKey: null,
   },
   DISTRIBUTE: {
-    icon: "Layers2",
+    icon: "Layers01Icon",
     variant: "success",
     alertState: "success",
     needsConfirm: false,

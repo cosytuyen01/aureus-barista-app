@@ -37,6 +37,19 @@ const [base, ...others] = [
 ]
 const baseMessages = readMessages(base)
 
+describe("locale registry", () => {
+  it("locale-meta.json lists exactly the Inlang locales", () => {
+    const meta = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "src/lib/i18n/locale-meta.json"), "utf8")
+    ) as Record<string, { label?: string; short?: string }>
+    expect(Object.keys(meta).sort()).toEqual([...settings.locales].sort())
+    for (const locale of settings.locales) {
+      expect(meta[locale]?.label).toEqual(expect.any(String))
+      expect(meta[locale]?.short).toEqual(expect.any(String))
+    }
+  })
+})
+
 describe.each(others)("messages/%s.json", (locale) => {
   const messages = readMessages(locale)
 

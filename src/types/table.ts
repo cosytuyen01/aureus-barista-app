@@ -154,7 +154,7 @@ export function resolveSlotProp<TContext, TProps>(
  * Ba tầng phân giải, xem `resolveLocalization` và `useTableLocalization`:
  *   1. prop `labels` tại chỗ gọi
  *   2. `table.options.localization` hoặc `TableLocalizationProvider`
- *   3. `defaultTableLocalization` (tiếng Anh, nhúng sẵn trong mã nguồn)
+ *   3. `defaultTableLocalization` (en nếu còn file, không thì locale gốc)
  *
  * Tầng 3 là lý do component copy sang project khác chạy được ngay mà không
  * cần khai báo dictionary nào.

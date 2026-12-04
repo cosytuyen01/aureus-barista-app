@@ -103,8 +103,8 @@ export function FloatingInput({
         )}
       >
         {startIcon ? (
-          <span className="pointer-events-none flex shrink-0 items-center pl-3 text-muted-foreground">
-            <AppHugeIcon icon={startIcon} className="size-4" />
+          <span className="pointer-events-none flex shrink-0 items-center pl-3 text-primary">
+            <AppHugeIcon icon={startIcon} className="size-4 text-primary" />
           </span>
         ) : null}
 
@@ -170,7 +170,7 @@ export function FloatingInput({
               type="button"
               tabIndex={-1}
               aria-label="Xóa"
-              className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex size-7 items-center justify-center rounded-full text-primary transition-colors hover:bg-muted hover:text-primary/80"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 if (!isControlled) setUncontrolled("")
@@ -187,7 +187,7 @@ export function FloatingInput({
                 el?.focus()
               }}
             >
-              <AppHugeIcon icon="CancelCircleIcon" className="size-4" />
+              <AppHugeIcon icon="CancelCircleIcon" className="size-4 text-primary" />
             </button>
           ) : null}
 
@@ -196,13 +196,13 @@ export function FloatingInput({
               type="button"
               tabIndex={-1}
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex size-7 items-center justify-center rounded-full text-primary transition-colors hover:bg-muted hover:text-primary/80"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowPassword((v) => !v)}
             >
               <AppHugeIcon
                 icon={showPassword ? "ViewIcon" : "ViewOffSlashIcon"}
-                className="size-4"
+                className="size-4 text-primary"
               />
             </button>
           ) : null}

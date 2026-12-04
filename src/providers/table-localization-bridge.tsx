@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { useLocale } from "@/lib/i18n/locale";
 import {
   TableLocalizationProvider,
-  tableLocalizationEn,
-  tableLocalizationVi,
+  fallbackTableLocalization,
+  tableLocalizationByLocale,
 } from "@/lib/table/localization";
 
 /**
@@ -18,7 +18,7 @@ import {
  */
 export function TableLocalizationBridge({ children }: { children: ReactNode }) {
   const locale = useLocale();
-  const value = locale === "en" ? tableLocalizationEn : tableLocalizationVi;
+  const value = tableLocalizationByLocale[locale] ?? fallbackTableLocalization;
 
   return (
     <TableLocalizationProvider value={value}>

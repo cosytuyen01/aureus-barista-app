@@ -72,7 +72,7 @@ Chạy lại với `--write`, rồi kiểm **ở repo vừa bị ghi**:
 
 Với code:
 - tsc báo chỗ gọi vỡ → sửa chỗ gọi ở repo đó (đổi props / export). Tsc **không** báo prop thừa trên JSX → grep tên component đã đổi props.
-- Khoá i18n mới mà repo chưa có → thêm vào **cả** `messages/vi.json` và `messages/en.json` (lấy chữ từ repo nguồn).
+- Khoá i18n mới mà repo chưa có → thêm vào **mọi** `messages/{locale}.json` trong `project.inlang/settings.json` (lấy chữ từ repo nguồn). Không tạo locale nằm ngoài danh sách đó.
 - Pull về template xong → `/an-docs sync` ở template (dòng `reuse-catalog.md`, hồ sơ màn liên quan).
 
 ## Bước 4 — Báo cáo (≤ 10 dòng)

@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from "react"
 import type { IconSvgElement } from "@hugeicons/react"
-import { HelpCircleIcon } from "@hugeicons/core-free-icons"
 
 import { AppTooltip } from "@/components/data-display/app-tooltip"
 import { AppHugeIcon, type IconName } from "@/components/general"
@@ -19,12 +18,12 @@ import {
   FieldLabel,
   FieldTitle,
 } from "@/components/ui/field"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { RadioGroup, RadioGroupItem } from "@/components/ui-compat/radio-group"
+import { m } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import { m } from "@/lib/i18n/messages";
 
 /**
- * Nhóm lựa chọn một-trong-nhiều dùng chung (phương thức, hình thức
+ * Nhóm lựa chọn một-trong-nhiều dùng chung (phương thức thu hoạch, hình thức
  * thanh toán thu mua, phẩm cấp, vai trò xã viên…). Bọc `ui/radio-group` +
  * `ui/field` bằng API khai báo `options[]`.
  *
@@ -40,7 +39,8 @@ import { m } from "@/lib/i18n/messages";
  */
 
 export type AppRadioGroupVariant = "list" | "card" | "group" | "tile"
-export type AppRadioTone = "primary" | "success" | "warning" | "info" | "destructive"
+export type AppRadioTone =
+  "primary" | "success" | "warning" | "info" | "destructive"
 
 export interface AppRadioOption<V extends string = string> {
   value: V
@@ -131,9 +131,9 @@ function OptionHint({ hint }: { hint: ReactNode }) {
         role="img"
         tabIndex={0}
         aria-label={m["common.radioGroup.hintLabel"]()}
-        className="inline-flex shrink-0 rounded-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="inline-flex shrink-0 rounded-sm text-primary transition-colors duration-150 outline-none hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-ring/40"
       >
-        <AppHugeIcon icon={HelpCircleIcon} size={14} strokeWidth={2} />
+        <AppHugeIcon icon="HelpCircleIcon" size={14} strokeWidth={2} className="text-primary" />
       </span>
     </AppTooltip>
   )
@@ -151,7 +151,11 @@ function OptionHeading<V extends string>({
 }) {
   const title =
     as === "label" ? (
-      <FieldLabel id={ids.title} htmlFor={ids.radio} className="text-sm leading-5 font-normal">
+      <FieldLabel
+        id={ids.title}
+        htmlFor={ids.radio}
+        className="text-sm leading-5 font-normal"
+      >
         {option.label}
       </FieldLabel>
     ) : (
@@ -161,7 +165,7 @@ function OptionHeading<V extends string>({
             icon={option.icon}
             size={16}
             strokeWidth={1.75}
-            className="text-muted-foreground"
+            className="text-primary"
           />
         )}
         {option.label}
@@ -182,7 +186,13 @@ function OptionHeading<V extends string>({
   )
 }
 
-function OptionDescription({ id, children }: { id: string; children: ReactNode }) {
+function OptionDescription({
+  id,
+  children,
+}: {
+  id: string
+  children: ReactNode
+}) {
   return (
     <FieldDescription id={id} className="text-xs leading-5">
       {children}
@@ -218,8 +228,9 @@ export function AppRadioGroup<V extends string = string>({
 
   const invalid = invalidProp || Boolean(error)
   const describedBy =
-    [description && descriptionId, error && errorId].filter(Boolean).join(" ") ||
-    undefined
+    [description && descriptionId, error && errorId]
+      .filter(Boolean)
+      .join(" ") || undefined
   const isHorizontalList = variant === "list" && orientation === "horizontal"
 
   const idsFor = (index: number): OptionIds => ({
@@ -228,7 +239,11 @@ export function AppRadioGroup<V extends string = string>({
     description: `${baseId}-opt-${index}-description`,
   })
 
-  const radioFor = (option: AppRadioOption<V>, ids: OptionIds, extra?: string) => (
+  const radioFor = (
+    option: AppRadioOption<V>,
+    ids: OptionIds,
+    extra?: string
+  ) => (
     <RadioGroupItem
       id={ids.radio}
       value={option.value}
@@ -253,7 +268,9 @@ export function AppRadioGroup<V extends string = string>({
       <FieldContent className="min-w-0">
         <OptionHeading option={option} ids={ids} as="label" />
         {option.description && (
-          <OptionDescription id={ids.description}>{option.description}</OptionDescription>
+          <OptionDescription id={ids.description}>
+            {option.description}
+          </OptionDescription>
         )}
       </FieldContent>
     </Field>
@@ -276,15 +293,17 @@ export function AppRadioGroup<V extends string = string>({
         data-disabled={option.disabled || disabled || undefined}
         className="gap-3 *:data-[slot=field-content]:min-w-0"
       >
-        {indicator === "start" && radioFor(option, ids)}
+        {indicator === "start" && radioFor(option, ids, "self-center mt-0!")}
         {option.media && <div className="shrink-0">{option.media}</div>}
         <FieldContent>
           <OptionHeading option={option} ids={ids} as="title" />
           {option.description && (
-            <OptionDescription id={ids.description}>{option.description}</OptionDescription>
+            <OptionDescription id={ids.description}>
+              {option.description}
+            </OptionDescription>
           )}
         </FieldContent>
-        {indicator === "end" && radioFor(option, ids)}
+        {indicator === "end" && radioFor(option, ids, "self-center mt-0!")}
       </Field>
     </FieldLabel>
   )
@@ -304,7 +323,9 @@ export function AppRadioGroup<V extends string = string>({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <OptionHeading option={option} ids={ids} as="title" />
         {option.description && (
-          <OptionDescription id={ids.description}>{option.description}</OptionDescription>
+          <OptionDescription id={ids.description}>
+            {option.description}
+          </OptionDescription>
         )}
       </div>
       {indicator === "end" && radioFor(option, ids)}
@@ -331,13 +352,21 @@ export function AppRadioGroup<V extends string = string>({
         {(option.media || option.icon) && (
           <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground shadow-xs shadow-black/5 *:max-h-full *:max-w-full">
             {option.media ??
-              (option.icon && <AppHugeIcon icon={option.icon} size={16} strokeWidth={1.75} />)}
+              (option.icon && (
+                <AppHugeIcon icon={option.icon} size={16} strokeWidth={1.75} className="text-primary" />
+              ))}
           </div>
         )}
         <div className="flex min-w-0 flex-col gap-0.5">
-          <OptionHeading option={{ ...option, icon: undefined }} ids={ids} as="title" />
+          <OptionHeading
+            option={{ ...option, icon: undefined }}
+            ids={ids}
+            as="title"
+          />
           {option.description && (
-            <OptionDescription id={ids.description}>{option.description}</OptionDescription>
+            <OptionDescription id={ids.description}>
+              {option.description}
+            </OptionDescription>
           )}
         </div>
       </Field>
@@ -364,7 +393,9 @@ export function AppRadioGroup<V extends string = string>({
 
   const group =
     options.length === 0 ? (
-      <p className="py-2 text-xs text-muted-foreground">{emptyText ?? m["common.radioGroup.empty"]()}</p>
+      <p className="py-2 text-xs text-muted-foreground">
+        {emptyText ?? m["common.radioGroup.empty"]()}
+      </p>
     ) : (
       <RadioGroup
         value={value === undefined ? undefined : (value ?? "")}
@@ -396,14 +427,22 @@ export function AppRadioGroup<V extends string = string>({
   )
 
   return (
-    <div className={cn("@container/app-radio flex w-full flex-col gap-2.5", className)}>
+    <div
+      className={cn(
+        "@container/app-radio flex w-full flex-col gap-2.5",
+        className
+      )}
+    >
       {variant === "group" ? (
         <Frame spacing="sm">
           {(label || description) && (
             <FrameHeader>
               {label && <FrameTitle id={labelId}>{labelNode}</FrameTitle>}
               {description && (
-                <FrameDescription id={descriptionId} className="text-xs leading-5">
+                <FrameDescription
+                  id={descriptionId}
+                  className="text-xs leading-5"
+                >
                   {description}
                 </FrameDescription>
               )}
@@ -418,12 +457,18 @@ export function AppRadioGroup<V extends string = string>({
           {(label || description) && (
             <div className="flex flex-col gap-0.5">
               {label && (
-                <div id={labelId} className="text-sm leading-5 font-medium tracking-tight">
+                <div
+                  id={labelId}
+                  className="text-sm leading-5 font-medium tracking-tight"
+                >
                   {labelNode}
                 </div>
               )}
               {description && (
-                <p id={descriptionId} className="text-xs leading-5 text-muted-foreground">
+                <p
+                  id={descriptionId}
+                  className="text-xs leading-5 text-muted-foreground"
+                >
                   {description}
                 </p>
               )}

@@ -11,9 +11,9 @@ import * as React from "react";
 
 import type { TableLocalization } from "@/types/table";
 
-// Lấy thẳng từ `./en`, không qua `./index` — index đã re-export file này nên
-// đi vòng qua đó sẽ tạo phụ thuộc vòng.
-import { tableLocalizationEn } from "./en";
+// Lấy từ registry, không qua `./index` — index re-export file này nên đi vòng
+// qua đó sẽ tạo phụ thuộc vòng.
+import { fallbackTableLocalization } from "./by-locale";
 
 const TableLocalizationContext = React.createContext<TableLocalization | null>(
   null,
@@ -55,7 +55,7 @@ export function useTableLocalizationContext(): TableLocalization | null {
 type LocalizationCarrier = { options?: unknown };
 
 /**
- * Thứ tự ưu tiên: `table.options.localization` → context → mặc định tiếng Anh.
+ * Thứ tự ưu tiên: `table.options.localization` → context → fallback (en nếu còn, không thì locale gốc).
  *
  * Bảng thắng context để một bảng lẻ đặt chuỗi riêng được mà không phải bọc
  * thêm provider quanh nó.
@@ -67,5 +67,5 @@ export function useTableLocalization(
   const options = table?.options as
     | { localization?: TableLocalization }
     | undefined;
-  return options?.localization ?? fromContext ?? tableLocalizationEn;
+  return options?.localization ?? fromContext ?? fallbackTableLocalization;
 }

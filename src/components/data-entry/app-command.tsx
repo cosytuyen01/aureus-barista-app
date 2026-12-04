@@ -16,12 +16,11 @@
 import * as React from "react"
 import { defaultFilter } from "cmdk"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Check, ChevronDown, Loader2, X } from "lucide-react"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover"
+} from "@/components/ui-compat/popover"
 import {
   Command,
   CommandEmpty,
@@ -30,16 +29,22 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/components/ui/command"
-import { Badge } from "@/components/ui/badge"
+} from "@/components/ui-compat/command"
+import { Badge } from "@/components/ui-compat/badge"
 import { cn } from "@/lib/utils"
-import { Spinner } from "../ui/spinner"
+import AppHugeIcon from "@/components/general/app-huge-icon"
+import { Spinner } from "@/components/ui-compat/spinner"
 import { Skeleton } from "../ui/skeleton"
+import { inputFieldClass, inputWrapFieldClass } from "./app-input"
+import { FloatingFieldOutline } from "./floating-field-outline"
 
 // ─── Shared types ─────────────────────────────────────────────────────────────
 
 export type SelectOption = {
   label: string
+  labelNode?: React.ReactNode
+  /** Secondary text in dropdown items; the trigger keeps the primary label. */
+  description?: string
   value: string | number | boolean | null
   group?: string
   disabled?: boolean
@@ -69,6 +74,10 @@ export const Transformers = {
 
 type CommandCommonProps = {
   options?: SelectOption[]
+  /** Tìm từ server; không lọc lại các kết quả server theo chuỗi cục bộ. */
+  onSearch?: (query: string) => void
+  /** Nội dung cuối danh sách, ví dụ nút tải trang tiếp. */
+  listFooter?: React.ReactNode
   placeholder?: string
   searchPlaceholder?: string
   emptyText?: string
@@ -76,10 +85,17 @@ type CommandCommonProps = {
   disabled?: boolean
   isLoading?: boolean
   isClearable?: boolean
+  /** Hiện ô tìm kiếm trong PopoverContent. Truyền false để ẩn và tắt lọc. @default true */
   isSearchable?: boolean
   className?: string
   onBlur?: () => void
   name?: string
+  /**
+   * Accessible name của trigger. Mặc định lấy `placeholder` — set khi muốn
+   * tên khác placeholder (VD form không hiện label: placeholder là gợi ý nhập,
+   * còn tên điều khiển phải là tên trường thật).
+   */
+  ariaLabel?: string
   /** Icon bên trái trigger — giống InputGroupAddon của ComboBoxApp */
   icon?: React.ReactNode
   /**
@@ -119,7 +135,7 @@ function groupOptions(
 
 /**
  * cmdk mặc định lấy text của item làm `value` → hai option trùng label (vd.
- * hai bản ghi cùng tên) bị coi là một: cùng highlight, cùng lọc. Mỗi item nhận
+ * hai nông hộ cùng tên) bị coi là một: cùng highlight, cùng lọc. Mỗi item nhận
  * `value` riêng theo id; prefix giữ value không rỗng vì cmdk bỏ qua item có
  * value "" khi highlight/lọc (option "Tất cả" thường mang value "").
  */
@@ -132,7 +148,7 @@ const toItemValue = (strVal: string) => `opt:${strVal}`
  * cmdk chỉ điều hướng phím qua `[cmdk-item]`, heading không bao giờ nhận focus.
  */
 const treeGroupClass = cn(
-  "**:[[cmdk-group-heading]]:text-[0.6875rem] **:[[cmdk-group-heading]]:font-semibold **:[[cmdk-group-heading]]:tracking-wide **:[[cmdk-group-heading]]:text-foreground/80 **:[[cmdk-group-heading]]:uppercase",
+  "**:[[cmdk-group-heading]]:text-sm **:[[cmdk-group-heading]]:font-semibold **:[[cmdk-group-heading]]:tracking-wide **:[[cmdk-group-heading]]:text-foreground/80 **:[[cmdk-group-heading]]:uppercase",
   "[&_[cmdk-group-items]]:ml-3 [&_[cmdk-group-items]]:border-l [&_[cmdk-group-items]]:border-border [&_[cmdk-group-items]]:pl-1.5"
 )
 
@@ -152,10 +168,10 @@ const triggerVariants = cva(
     variants: {
       size: {
         default:
-          "h-7 rounded-[min(var(--radius-md),12px)] px-2.5 text-sm/relaxed",
-        xs: "h-5 rounded-sm px-2.5 text-[0.625rem]",
-        sm: "h-6 rounded-[min(var(--radius-md),12px)] px-2.5 text-sm/relaxed",
-        lg: "h-9 rounded-[min(var(--radius-md),12px)] px-3 text-sm/relaxed",
+          "h-7 rounded-[min(var(--radius-md),12px)] px-2.5 text-sm/normal",
+        xs: "h-5 rounded-sm px-2.5 text-2xs",
+        sm: "h-6 rounded-[min(var(--radius-md),12px)] px-2.5 text-sm/normal",
+        lg: "h-9 rounded-[min(var(--radius-md),12px)] px-4 text-sm/normal",
       },
     },
     defaultVariants: { size: "default" },
@@ -169,13 +185,13 @@ const triggerIconVariants = cva("", {
       default: "[&>svg:not([class*='size-'])]:size-4",
       xs: "rounded-sm [&>svg:not([class*='size-'])]:size-3",
       sm: "[&>svg:not([class*='size-'])]:size-3.5",
-      lg: "[&>svg:not([class*='size-'])]:size-4",
+      lg: "size-4 [&>svg]:size-4",
     },
   },
   defaultVariants: { size: "default" },
 })
 
-const trailingIconVariants = cva("shrink-0 text-muted-foreground opacity-50", {
+const trailingIconVariants = cva("shrink-0 text-primary", {
   variants: {
     size: {
       default: "size-4",
@@ -187,7 +203,7 @@ const trailingIconVariants = cva("shrink-0 text-muted-foreground opacity-50", {
   defaultVariants: { size: "default" },
 })
 
-const clearIconVariants = cva("shrink-0", {
+const clearIconVariants = cva("shrink-0 text-primary", {
   variants: {
     size: {
       default: "size-3.5",
@@ -199,17 +215,48 @@ const clearIconVariants = cva("shrink-0", {
   defaultVariants: { size: "default" },
 })
 
-const itemVariants = cva("gap-2", {
+const itemVariants = cva("h-auto gap-2", {
   variants: {
     size: {
-      default: "h-7 rounded-[min(var(--radius-md),12px)] px-2 text-xs/relaxed",
-      xs: "h-5 rounded-sm px-1.5 text-[0.625rem]",
-      sm: "h-6 rounded-[min(var(--radius-md),12px)] px-2 text-xs/relaxed",
-      lg: "h-8 rounded-[min(var(--radius-md),12px)] px-2.5 text-xs/relaxed",
+      default: "rounded-[min(var(--radius-md),12px)] px-2 text-sm/normal",
+      xs: "rounded-sm px-1.5 text-2xs",
+      sm: "rounded-[min(var(--radius-md),12px)] px-2 text-sm/normal",
+      lg: "rounded-[min(var(--radius-md),12px)] px-2.5 text-sm/normal",
+    },
+    multiline: {
+      false: "py-0",
+      true: "py-2",
     },
   },
-  defaultVariants: { size: "default" },
+  compoundVariants: [
+    { size: "default", multiline: false, className: "min-h-7" },
+    { size: "xs", multiline: false, className: "min-h-5" },
+    { size: "sm", multiline: false, className: "min-h-6" },
+    { size: "lg", multiline: false, className: "min-h-8" },
+    { size: "default", multiline: true, className: "min-h-12" },
+    { size: "xs", multiline: true, className: "min-h-10" },
+    { size: "sm", multiline: true, className: "min-h-11" },
+    { size: "lg", multiline: true, className: "min-h-14" },
+  ],
+  defaultVariants: { size: "default", multiline: false },
 })
+
+function OptionLabel({ option }: { option: SelectOption }) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-normal">
+      {option.labelNode != null ? (
+        <span className="min-w-0 whitespace-normal">{option.labelNode}</span>
+      ) : (
+        <span className="truncate">{option.label}</span>
+      )}
+      {option.description && (
+        <span className="truncate text-xs leading-normal font-normal text-muted-foreground">
+          {option.description}
+        </span>
+      )}
+    </span>
+  )
+}
 
 export type AppCommandSize = NonNullable<
   VariantProps<typeof triggerVariants>["size"]
@@ -218,7 +265,10 @@ export type AppCommandSize = NonNullable<
 function LoadingContent() {
   return (
     <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-      <Loader2 className="size-4 animate-spin" />
+      <AppHugeIcon
+        icon="Loading03Icon"
+        className="size-4 animate-spin text-primary"
+      />
       Đang tải...
     </div>
   )
@@ -245,13 +295,12 @@ function useCommandListWheelFix<T extends HTMLElement>() {
 
 /**
  * Addon icon bên trái trigger — bắt chước InputGroupAddon của ComboBoxApp.
- * Hiển thị icon (hoặc spinner khi loading) với divider mờ ngăn cách label.
+ * Icon 16px, cách giá trị 12px; cùng gutter với các ô nhập.
  */
 function TriggerAddon({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 pr-2 text-muted-foreground [&+*]:pl-0">
+    <span className="mr-3 flex size-4 shrink-0 items-center justify-center text-primary">
       {children}
-      <span className="h-4 w-px bg-border" aria-hidden />
     </span>
   )
 }
@@ -263,6 +312,9 @@ function TriggerAddon({ children }: { children: React.ReactNode }) {
 /**
  * @example String mode (tương thích ngược):
  * <AppCommand value={val} onChange={setVal} options={opts} />
+ *
+ * @example Ẩn ô tìm kiếm trong popover:
+ * <AppCommand value={val} onChange={setVal} options={opts} isSearchable={false} />
  *
  * @example Generic mode:
  * <AppCommand
@@ -280,6 +332,17 @@ function TriggerAddon({ children }: { children: React.ReactNode }) {
  * />
  */
 export type AppCommandProps<TValue = string> = CommandCommonProps & {
+  id?: string
+  required?: boolean
+  invalid?: boolean
+  /** Ẩn nhãn nổi nhưng giữ tên truy cập qua ariaLabel. */
+  hideLabel?: boolean
+  "aria-describedby"?: string
+  ref?: React.ForwardedRef<HTMLButtonElement>
+  /** Nhãn nổi; mặc định lấy placeholder. Với triggerLabel tuỳ biến, cần truyền label để bật nhãn nổi. */
+  label?: string
+  /** Custom selected-value display, e.g. an icon for a collapsed sidebar. */
+  triggerLabel?: React.ReactNode
   value?: TValue
   onChange?: (value: TValue) => void
   transformer?: ValueTransformer<TValue>
@@ -296,10 +359,16 @@ export type AppCommandProps<TValue = string> = CommandCommonProps & {
 function AppCommandInner<TValue = string>(
   {
     options = [],
+    id,
+    required,
+    invalid,
+    hideLabel,
+    "aria-describedby": describedBy,
     value,
     onChange,
     onBlur,
     name,
+    ariaLabel,
     placeholder = "Chọn giá trị...",
     searchPlaceholder = "Tìm kiếm...",
     emptyText = "Không tìm thấy.",
@@ -314,6 +383,10 @@ function AppCommandInner<TValue = string>(
     transformer,
     disableDeselect = false,
     groupVariant = "default",
+    triggerLabel,
+    label,
+    onSearch,
+    listFooter,
   }: AppCommandProps<TValue>,
   ref: React.ForwardedRef<HTMLButtonElement>
 ) {
@@ -340,6 +413,11 @@ function AppCommandInner<TValue = string>(
 
   // ── Derived ──────────────────────────────────────────────────────────────
   const internalValue = toInternal(value)
+  const floatingLabel = hideLabel
+    ? undefined
+    : (label ?? (triggerLabel == null ? placeholder : undefined))
+  const isLabelFloating =
+    open || internalValue !== "" || isLoading || triggerLabel != null
 
   const optionMap = React.useMemo(
     () => new Map(options.map((o) => [String(o.value), o])),
@@ -376,11 +454,25 @@ function AppCommandInner<TValue = string>(
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         ref={ref}
+        id={id}
+        aria-required={required || undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        type="button"
         disabled={disabled}
-        aria-label={placeholder}
+        aria-label={ariaLabel ?? floatingLabel ?? placeholder}
+        data-floating={isLabelFloating || undefined}
         className={cn(
+          inputFieldClass,
           triggerVariants({ size }),
-          !!(icon || isLoading) && "pr-3 pl-2",
+          inputWrapFieldClass,
+          "group/command relative bg-card leading-5 dark:bg-card",
+          floatingLabel &&
+            "border-transparent focus-visible:border-transparent focus-visible:ring-0",
+          invalid &&
+            !floatingLabel &&
+            "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+          !!(icon || isLoading) && "pr-4 pl-3",
           isLoading && "pointer-events-none",
           className
         )}
@@ -391,28 +483,84 @@ function AppCommandInner<TValue = string>(
         {(icon || isLoading) && (
           <TriggerAddon>
             {isLoading ? (
-              <Spinner className="size-4 animate-spin" />
+              <Spinner className="size-4 animate-spin text-primary" />
             ) : (
               <span className={triggerIconVariants({ size })}>{icon}</span>
             )}
           </TriggerAddon>
         )}
 
-        {/* Label vùng */}
-        <span className="min-w-0 flex-1 truncate px-0 text-left">
+        {floatingLabel && (
+          <FloatingFieldOutline
+            label={
+              <>
+                {floatingLabel}
+                {required ? <span className="ml-0.5">*</span> : null}
+              </>
+            }
+            className={
+              invalid
+                ? "border-destructive"
+                : "group-focus/command:border-ring group-data-[popup-open]/command:border-ring"
+            }
+            ringClassName={cn(
+              "group-focus/command:opacity-100 group-data-[popup-open]/command:opacity-100",
+              invalid &&
+                "border-destructive/20 opacity-100 dark:border-destructive/40"
+            )}
+            insetClassName="w-3"
+            labelClassName={
+              size === "xs" ? "text-2xs font-normal" : "text-xs font-normal"
+            }
+            notchClassName="group-focus/command:max-w-[calc(100%-3.5rem)] group-focus/command:border-t-transparent group-data-[floating]/command:max-w-[calc(100%-3.5rem)] group-data-[floating]/command:border-t-transparent"
+          />
+        )}
+        {floatingLabel && (
+          <span
+            aria-hidden="true"
+            data-slot="floating-label"
+            className={cn(
+              "pointer-events-none absolute top-1/2 z-10 max-w-[calc(100%-3.5rem)] -translate-y-1/2 truncate rounded-sm px-1 py-0.5 leading-normal text-muted-foreground transition-[top,left,font-size,color] duration-150 ease-out group-focus/command:top-0 group-focus/command:left-3 group-focus/command:text-xs group-focus/command:font-normal group-focus/command:text-primary group-disabled/command:opacity-50 group-data-[floating]/command:top-0 group-data-[floating]/command:left-3 group-data-[floating]/command:text-xs group-data-[floating]/command:font-normal group-data-[popup-open]/command:text-primary motion-reduce:transition-none",
+              icon || isLoading ? "left-9 max-w-[calc(100%-5rem)]" : "left-3",
+              size === "xs" &&
+                "text-2xs group-focus/command:text-2xs group-data-[floating]/command:text-2xs",
+              invalid &&
+                "text-destructive group-focus/command:text-destructive group-data-[popup-open]/command:text-destructive"
+            )}
+          >
+            {floatingLabel}
+            {required ? (
+              <span className="ml-0.5 text-destructive">*</span>
+            ) : null}
+          </span>
+        )}
+
+        {/* Giá trị và nhãn nổi dùng hai lớp để nhãn luôn giữ tên trường. */}
+        <span className="min-w-0 flex-1 truncate px-0 py-0.5 text-left leading-5">
           {isLoading ? (
             <Skeleton className="h-4 w-full" />
+          ) : triggerLabel != null ? (
+            triggerLabel
           ) : selectedOption ? (
-            <span className="flex items-center gap-1.5 text-foreground">
+            <span className="flex items-center gap-3 text-foreground">
               {selectedOption.icon && (
-                <span className="shrink-0 text-muted-foreground">
+                <span className="shrink-0 text-primary [&>svg]:size-4">
                   {selectedOption.icon}
                 </span>
               )}
-              {selectedOption.label}
+              {selectedOption.labelNode ?? selectedOption.label}
             </span>
           ) : (
-            <span className="text-muted-foreground">{placeholder}</span>
+            <span
+              className={cn(
+                "text-muted-foreground",
+                floatingLabel &&
+                  "opacity-0 group-focus/command:opacity-100 group-data-[floating]/command:opacity-100",
+                floatingLabel === placeholder && "invisible"
+              )}
+            >
+              {placeholder}
+            </span>
           )}
         </span>
 
@@ -420,29 +568,48 @@ function AppCommandInner<TValue = string>(
         <div className="ml-1.5 flex shrink-0 items-center gap-0.5">
           {isClearable && selectedOption && !isLoading && (
             <div
-              className="rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="rounded-sm p-0.5 text-primary hover:bg-muted hover:text-primary/80"
               aria-label={clearLabel}
               onClick={handleClear}
               onMouseDown={(e) => e.preventDefault()}
             >
-              <X className={clearIconVariants({ size })} aria-hidden />
+              <AppHugeIcon
+                icon="Cancel01Icon"
+                className={clearIconVariants({ size })}
+                aria-hidden
+              />
             </div>
           )}
-          <ChevronDown className={trailingIconVariants({ size })} aria-hidden />
+          <AppHugeIcon
+            icon="ArrowDown01Icon"
+            className={trailingIconVariants({ size })}
+            aria-hidden
+          />
         </div>
       </PopoverTrigger>
 
       <PopoverContent
         align="start"
         sideOffset={4}
-        className="w-[var(--anchor-width)] min-w-[12rem] gap-0 p-0"
+        // z-100: popover portal ra gốc DOM, ngoài subtree của AppSheet (z-index
+        // 51+ theo stack) — thiếu thì dropdown mở TẦM TẬM sau thân sheet khi
+        // component nằm trong sheet (vd bộ lọc trong AppDynamicFilters).
+        className="z-100 w-[var(--anchor-width)] min-w-[12rem] gap-0 p-0"
       >
-        <Command shouldFilter={isSearchable} filter={filterByLabel}>
+        <Command
+          shouldFilter={onSearch ? false : isSearchable}
+          filter={filterByLabel}
+          className="[&_[data-slot=command-input-wrapper]_svg]:text-primary [&_[data-slot=command-input-wrapper]_svg]:opacity-100"
+        >
           {isSearchable && (
-            <CommandInput placeholder={searchPlaceholder} className="h-8" />
+            <CommandInput
+              placeholder={searchPlaceholder}
+              onValueChange={onSearch}
+              className="h-8 text-sm/normal"
+            />
           )}
           <CommandList ref={listRef} className="max-h-64">
-            <CommandEmpty>{emptyText}</CommandEmpty>
+            <CommandEmpty className="text-sm/relaxed">{emptyText}</CommandEmpty>
             {isLoading ? (
               <LoadingContent />
             ) : (
@@ -451,11 +618,10 @@ function AppCommandInner<TValue = string>(
                   {gi > 0 && <CommandSeparator />}
                   <CommandGroup
                     heading={group ?? undefined}
-                    className={
-                      group && groupVariant === "tree"
-                        ? treeGroupClass
-                        : undefined
-                    }
+                    className={cn(
+                      "**:[[cmdk-group-heading]]:text-sm",
+                      group && groupVariant === "tree" && treeGroupClass
+                    )}
                   >
                     {items.map((opt) => {
                       const strVal = String(opt.value)
@@ -468,7 +634,10 @@ function AppCommandInner<TValue = string>(
                           disabled={opt.disabled}
                           data-checked={isSelected || undefined}
                           onSelect={() => handleSelect(strVal)}
-                          className={itemVariants({ size })}
+                          className={itemVariants({
+                            size,
+                            multiline: !!opt.description,
+                          })}
                         >
                           {/* Check indicator */}
                           {/* <span
@@ -479,16 +648,16 @@ function AppCommandInner<TValue = string>(
                                 : "opacity-40",
                             )}
                           >
-                            {isSelected && <Check className="size-2.5" />}
+                            {isSelected && (
+                              <AppHugeIcon icon="Tick01Icon" className="size-2.5" />
+                            )}
                           </span> */}
                           {opt.icon && (
-                            <span className="shrink-0 text-muted-foreground">
+                            <span className="shrink-0 text-primary">
                               {opt.icon}
                             </span>
                           )}
-                          <span title={opt.label} className="flex-1 truncate">
-                            {opt.label}
-                          </span>
+                          <OptionLabel option={opt} />
                         </CommandItem>
                       )
                     })}
@@ -496,6 +665,7 @@ function AppCommandInner<TValue = string>(
                 </React.Fragment>
               ))
             )}
+            {listFooter}
           </CommandList>
         </Command>
       </PopoverContent>
@@ -551,6 +721,7 @@ export const CommandMultiApp = React.forwardRef<
       onChange,
       onBlur,
       name,
+      ariaLabel,
       placeholder = "Chọn giá trị...",
       searchPlaceholder = "Tìm kiếm...",
       emptyText = "Không tìm thấy.",
@@ -562,6 +733,8 @@ export const CommandMultiApp = React.forwardRef<
       className,
       icon,
       size = "lg",
+      onSearch,
+      listFooter,
     },
     ref
   ) => {
@@ -596,11 +769,15 @@ export const CommandMultiApp = React.forwardRef<
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           ref={ref}
+          type="button"
           disabled={disabled}
-          aria-label={placeholder}
+          aria-label={ariaLabel ?? placeholder}
           className={cn(
+            inputFieldClass,
             triggerVariants({ size }),
-            !!(icon || isLoading) && "pr-3 pl-2",
+            inputWrapFieldClass,
+            "bg-card leading-5 dark:bg-card",
+            !!(icon || isLoading) && "pr-4 pl-3",
             isLoading && "pointer-events-none",
             className
           )}
@@ -611,7 +788,7 @@ export const CommandMultiApp = React.forwardRef<
           {(icon || isLoading) && (
             <TriggerAddon>
               {isLoading ? (
-                <Spinner />
+                <Spinner className="text-primary" />
               ) : (
                 <span className={triggerIconVariants({ size })}>{icon}</span>
               )}
@@ -626,7 +803,7 @@ export const CommandMultiApp = React.forwardRef<
               <span className="flex items-center gap-1.5">
                 <Badge
                   variant="secondary"
-                  className="h-5 rounded-sm px-1.5 text-xs font-medium"
+                  className="h-5 rounded-sm px-1.5 text-sm font-medium"
                 >
                   {value.length}
                 </Badge>
@@ -647,15 +824,20 @@ export const CommandMultiApp = React.forwardRef<
               <span
                 role="button"
                 tabIndex={-1}
-                className="rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="rounded-sm p-0.5 text-primary hover:bg-muted hover:text-primary/80"
                 aria-label={clearLabel}
                 onClick={handleClear}
                 onMouseDown={(e) => e.preventDefault()}
               >
-                <X className={clearIconVariants({ size })} aria-hidden />
+                <AppHugeIcon
+                  icon="Cancel01Icon"
+                  className={clearIconVariants({ size })}
+                  aria-hidden
+                />
               </span>
             )}
-            <ChevronDown
+            <AppHugeIcon
+              icon="ArrowDown01Icon"
               className={trailingIconVariants({ size })}
               aria-hidden
             />
@@ -665,21 +847,36 @@ export const CommandMultiApp = React.forwardRef<
         <PopoverContent
           align="start"
           sideOffset={4}
-          className="w-[var(--anchor-width)] min-w-[12rem] gap-0 p-0"
+          // z-100 — cùng lý do với bản single-select ở trên: thắng z-index của
+          // AppSheet khi component nằm trong sheet.
+          className="z-100 w-[var(--anchor-width)] min-w-[12rem] gap-0 p-0"
         >
-          <Command shouldFilter={isSearchable} filter={filterByLabel}>
+          <Command
+            shouldFilter={onSearch ? false : isSearchable}
+            filter={filterByLabel}
+            className="[&_[data-slot=command-input-wrapper]_svg]:text-primary [&_[data-slot=command-input-wrapper]_svg]:opacity-100"
+          >
             {isSearchable && (
-              <CommandInput placeholder={searchPlaceholder} className="h-8" />
+              <CommandInput
+                placeholder={searchPlaceholder}
+                onValueChange={onSearch}
+                className="h-8 text-sm/normal"
+              />
             )}
             <CommandList ref={listRef} className="max-h-64">
-              <CommandEmpty>{emptyText}</CommandEmpty>
+              <CommandEmpty className="text-sm/relaxed">
+                {emptyText}
+              </CommandEmpty>
               {isLoading ? (
                 <LoadingContent />
               ) : (
                 grouped.map(({ group, items }, gi) => (
                   <React.Fragment key={group ?? "__flat"}>
                     {gi > 0 && <CommandSeparator />}
-                    <CommandGroup heading={group ?? undefined}>
+                    <CommandGroup
+                      heading={group ?? undefined}
+                      className="**:[[cmdk-group-heading]]:text-sm"
+                    >
                       {items.map((opt) => {
                         const strVal = String(opt.value)
                         const isSelected = value.includes(strVal)
@@ -691,7 +888,10 @@ export const CommandMultiApp = React.forwardRef<
                             disabled={opt.disabled}
                             data-checked={isSelected || undefined}
                             onSelect={() => handleToggle(strVal)}
-                            className={itemVariants({ size })}
+                            className={itemVariants({
+                              size,
+                              multiline: !!opt.description,
+                            })}
                           >
                             {/* Checkbox indicator */}
                             <span
@@ -702,14 +902,19 @@ export const CommandMultiApp = React.forwardRef<
                                   : "opacity-40"
                               )}
                             >
-                              {isSelected && <Check className="size-2.5" />}
+                              {isSelected && (
+                                <AppHugeIcon
+                                  icon="Tick01Icon"
+                                  className="size-2.5"
+                                />
+                              )}
                             </span>
                             {opt.icon && (
-                              <span className="shrink-0 text-muted-foreground">
+                              <span className="shrink-0 text-primary">
                                 {opt.icon}
                               </span>
                             )}
-                            <span className="flex-1 truncate">{opt.label}</span>
+                            <OptionLabel option={opt} />
                           </CommandItem>
                         )
                       })}
@@ -717,6 +922,7 @@ export const CommandMultiApp = React.forwardRef<
                   </React.Fragment>
                 ))
               )}
+              {listFooter}
             </CommandList>
           </Command>
         </PopoverContent>

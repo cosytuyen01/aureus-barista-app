@@ -27,8 +27,9 @@ Before marking any task complete, verify each item:
       exactly — no `any`
 - [ ] File ownership respected: only modified files listed in the phase's
       "File Ownership" section
-- [ ] i18n: new user-facing strings added to both `messages/vi.json` and
-      `messages/en.json` in the same change, referenced via `m["key"]()`
+- [ ] i18n: new user-facing strings added to every `messages/{locale}.json`
+      listed in `project.inlang/settings.json` in the same change, referenced
+      via `m["key"]()`. Do not add a locale that is not in that list.
 - [ ] Reuse checked: `docs/design-patterns/reuse-catalog.md` and
       `docs/codebase-summary.md` → "Màn hình và component mẫu" consulted before
       adding a new component/layout/hook — no parallel button/card/table system

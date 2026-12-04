@@ -433,5 +433,7 @@
   "users.noRole": "No role",
   "users.error.list": "Could not load users",
   "users.error.create": "Could not create the user",
-  "users.error.usernameTaken": "That username is already taken"
+  "users.error.usernameTaken": "That username is already taken",
+  "common.datePickerInvalid": "Invalid date. Use dd/MM/yyyy.",
+  "common.readonlyFieldHint": "This data is read-only and cannot be edited"
 }

@@ -433,5 +433,7 @@
   "users.noRole": "Chưa có vai trò",
   "users.error.list": "Không thể tải danh sách người dùng",
   "users.error.create": "Không thể tạo người dùng",
-  "users.error.usernameTaken": "Tên đăng nhập đã tồn tại"
+  "users.error.usernameTaken": "Tên đăng nhập đã tồn tại",
+  "common.datePickerInvalid": "Ngày không hợp lệ. Dùng định dạng dd/MM/yyyy.",
+  "common.readonlyFieldHint": "Dữ liệu chỉ xem không thể sửa"
 }

@@ -1,6 +1,6 @@
 # Ví dụ: Report Content → báo cáo
 
-Rút từ các yêu cầu thật đã gửi BE, viết lại theo template hiện hành. Một số yêu cầu BE đã làm xong; ví dụ chỉ minh hoạ khuôn. Với yêu cầu như vậy, bước 3 của quy trình (đối chiếu tài liệu API) sẽ thấy field đã có và báo user thay vì tạo báo cáo trùng.
+Rút từ các yêu cầu thật đã gửi BE, viết lại theo template hiện hành. Một số yêu cầu BE đã làm xong; ví dụ chỉ minh hoạ khuôn. Với yêu cầu như vậy, bước đối chiếu tài liệu API có thể phát hiện field đã có; vẫn giữ yêu cầu và báo riêng cho user.
 
 ## 1. `supplement` → `plans/reports/be-supplement-261015-1500-users-add-response-fields.md`
 
@@ -97,9 +97,9 @@ FE cần thêm API `GET /api/v1/users/{userId}/sessions` để xem phiên đăng
 
 ## Request
 
-| Name      | In     | Type   | Required | Mô tả                  |
-| --------- | ------ | ------ | -------- | ---------------------- |
-| `userId`  | `path` | `Guid` | Có       | ID user cần xem session |
+| Name     | In     | Mô tả                   |
+| -------- | ------ | ----------------------- |
+| `userId` | `path` | ID user cần xem session |
 
 ## Response
 

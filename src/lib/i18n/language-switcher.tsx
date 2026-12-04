@@ -7,7 +7,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { type Locale, SUPPORTED_LOCALES, switchLocale, useLocale } from "@/lib/i18n/locale";
+import localeMeta from "@/lib/i18n/locale-meta.json";
+import { SUPPORTED_LOCALES, switchLocale, useLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 interface LocaleMeta {
@@ -16,10 +17,7 @@ interface LocaleMeta {
 }
 
 /** Tên ngôn ngữ luôn hiển thị bằng chính ngôn ngữ đó nên không đưa vào messages. */
-const LOCALE_META: Record<Locale, LocaleMeta> = {
-  vi: { label: "Tiếng Việt", short: "VI" },
-  en: { label: "English", short: "EN" },
-};
+const LOCALE_META = localeMeta as Record<string, LocaleMeta>;
 
 interface LanguageSwitcherProps {
   className?: string;
@@ -27,7 +25,8 @@ interface LanguageSwitcherProps {
 
 export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
   const locale = useLocale();
-  const active = LOCALE_META[locale];
+  if (SUPPORTED_LOCALES.length < 2) return null;
+  const active = LOCALE_META[locale] ?? { label: locale, short: locale.toUpperCase() };
 
   return (
     <DropdownMenu>
@@ -50,7 +49,9 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
             key={supportedLocale}
             onSelect={() => switchLocale(supportedLocale)}
           >
-            <span className="flex-1">{LOCALE_META[supportedLocale].label}</span>
+            <span className="flex-1">
+              {(LOCALE_META[supportedLocale] ?? { label: supportedLocale }).label}
+            </span>
             {supportedLocale === locale ? (
               <CheckIcon className="size-4 opacity-70" aria-hidden="true" />
             ) : null}

@@ -8,7 +8,7 @@ Dùng khi API đã tồn tại và user muốn **thêm** field vào response dat
 | --------------------------------------- | ------------------ | ----------------------------------------------------- |
 | Resource + tên API (`List`, `GetById`…) | Bắt buộc           | Xác thực ở tài liệu API                               |
 | Tên field hoặc param cần thêm           | Bắt buộc           | Giữ nguyên hoa/thường                                 |
-| Param: `In`, `Type`, `Required`         | Bắt buộc với param | Thiếu → hỏi user; BE không thêm được param thiếu kiểu |
+| Param: `In`, `Type`, `Required`         | Tuỳ chọn           | Chỉ ghi chi tiết user cung cấp |
 | Field: kiểu dữ liệu                     | Tuỳ chọn           | Chỉ khi user nêu                                      |
 | Lý do / use case                        | Tuỳ chọn           | Chỉ khi user nêu; ghi sau dấu `—` ở Tóm tắt           |
 

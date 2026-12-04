@@ -1,15 +1,24 @@
-import { useState, useEffect, useRef, memo } from "react"
-import { Search, X } from "lucide-react"
+import { useState, useEffect, useRef, useId, memo } from "react"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/components/ui/input-group"
-import { Spinner } from "@/components/ui/spinner"
+} from "@/components/ui-compat/input-group"
+import { Spinner } from "@/components/ui-compat/spinner"
+import AppHugeIcon from "@/components/general/app-huge-icon"
 import { cn } from "@/lib"
-import { inputFieldClass } from "./app-input"
+import {
+  floatingLabelClass,
+  inputFieldClass,
+  inputStartAddonClass,
+  inputValueClass,
+  inputWrapFieldClass,
+} from "./app-input"
+import { FloatingFieldOutline } from "./floating-field-outline"
 
 interface InputSearchProps {
+  /** Nhãn nổi; mặc định lấy placeholder để tương thích các toolbar hiện có. */
+  label?: string
   placeholder?: string
   onChange?: (value: string) => void
   onSubmit?: (value: string) => void
@@ -26,6 +35,7 @@ interface InputSearchProps {
 }
 
 const SearchInput = ({
+  label,
   placeholder = "Nhập nội dung...",
   onChange,
   onSubmit,
@@ -35,6 +45,8 @@ const SearchInput = ({
   debounceTime = 500,
   isLoading = false,
 }: InputSearchProps) => {
+  const inputId = useId()
+  const floatingLabel = label ?? placeholder
   const [searchTerm, setSearchTerm] = useState(value ?? defaultValue)
   // Giá trị gần nhất mà ô và nơi gọi đã khớp nhau. Không bắn lại `onChange`
   // cho giá trị này — kể cả lúc mount hay khi `onChange` đổi identity — nên
@@ -64,28 +76,60 @@ const SearchInput = ({
   }
 
   return (
-    <InputGroup className={cn("h-9 w-80 overflow-hidden bg-card", className)}>
+    <InputGroup
+      className={cn(
+        inputFieldClass,
+        inputWrapFieldClass,
+        "w-80 border-transparent bg-card has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0",
+        className
+      )}
+    >
+      <FloatingFieldOutline
+        label={floatingLabel}
+        insetClassName="w-3"
+        className="group-has-[[data-slot=input-group-control]:focus]/input-group:border-ring"
+        ringClassName="group-has-[[data-slot=input-group-control]:focus-visible]/input-group:opacity-100"
+        notchClassName="group-has-[input:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]/input-group:max-w-[calc(100%-3rem)] group-has-[input:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]/input-group:border-t-transparent"
+      />
       {/* Icon kính lúp ở đầu */}
-      <InputGroupAddon>
+      <InputGroupAddon className={inputStartAddonClass}>
         {isLoading ? (
-          <Spinner />
+          <Spinner className="size-4 text-primary" />
         ) : (
-          <Search className="size-4 text-muted-foreground" />
+          <AppHugeIcon icon="Search01Icon" className="size-4 text-primary" />
         )}
       </InputGroupAddon>
 
-      <InputGroupInput
-        disabled={isLoading}
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            onSubmit?.(searchTerm)
-          }
-        }}
-        placeholder={placeholder}
-        className={cn(inputFieldClass, searchTerm ? "pr-10" : "pr-3")} // Tạo khoảng trống cho nút X ở cuối
-      />
+      <div className="contents">
+        <InputGroupInput
+          id={inputId}
+          disabled={isLoading}
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              onSubmit?.(searchTerm)
+            }
+          }}
+          placeholder={placeholder || " "}
+          className={cn(
+            inputFieldClass,
+            inputValueClass,
+            "peer pl-3 placeholder:opacity-0 focus:placeholder:opacity-100",
+            floatingLabel === placeholder && "focus:placeholder:opacity-0"
+          )}
+        />
+        <label
+          htmlFor={inputId}
+          data-slot="floating-label"
+          className={cn(
+            floatingLabelClass,
+            "left-9 text-sm peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:text-xs"
+          )}
+        >
+          {floatingLabel}
+        </label>
+      </div>
 
       {/* Nút X xóa nhanh - Chỉ hiện khi có nội dung */}
       {searchTerm && (
@@ -94,7 +138,7 @@ const SearchInput = ({
           className="cursor-pointer transition-colors hover:text-foreground"
           onClick={handleClear}
         >
-          <X className="size-4 text-muted-foreground" />
+          <AppHugeIcon icon="Cancel01Icon" className="size-4 text-primary" />
         </InputGroupAddon>
       )}
 

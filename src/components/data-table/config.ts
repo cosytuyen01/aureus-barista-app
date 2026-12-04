@@ -1,4 +1,4 @@
-import { tableLocalizationEn } from "@/lib/table/localization/en";
+import { fallbackTableLocalization } from "@/lib/table/localization/by-locale";
 import type { TableLocalization } from "@/types/table";
 
 /**
@@ -109,9 +109,10 @@ export function getDataTableOperators(loc: TableLocalization) {
 export type DataTableOperators = ReturnType<typeof getDataTableOperators>;
 
 /**
- * Bản tiếng Anh dựng sẵn, cho nơi gọi không tiện lấy localization (helper
+ * Bản fallback dựng sẵn, cho nơi gọi không tiện lấy localization (helper
  * thuần, không phải component). Nơi nào render ra màn hình thì nên truyền
  * localization thật vào `getDataTableOperators`.
  */
-export const defaultDataTableOperators =
-  getDataTableOperators(tableLocalizationEn);
+export const defaultDataTableOperators = getDataTableOperators(
+  fallbackTableLocalization,
+);

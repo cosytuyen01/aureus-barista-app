@@ -231,6 +231,7 @@ Nó **không phải** để: generate ideas, explain code, review code.
 /an-scenario → Generate edge cases
 /an-predict  → 5 experts debate changes
 /an-verify   → Verify completion claims
+/an-i18n     → Thêm, đối chiếu, gỡ ngôn ngữ giao diện
 ```
 
 ### Testing

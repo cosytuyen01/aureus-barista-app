@@ -9,7 +9,7 @@ Dùng khi API đã tồn tại và user muốn **đổi** nó: đổi tên field
 | Resource + tên API                        | Bắt buộc | Xác thực ở tài liệu API                                                                          |
 | Mục cần đổi (field, param, hành vi)       | Bắt buộc | Giữ nguyên tên                                                                                   |
 | Cần điều chỉnh thành gì                   | Bắt buộc | Nguyên văn user                                                                                  |
-| Hiện tại                                  | Tự điền  | Lấy **từ tài liệu API**; user nêu khác tài liệu → hỏi lại (xem `SKILL.md` → Thông tin còn thiếu) |
+| Hiện tại                                  | Tuỳ chọn | Chỉ ghi khi user nêu hoặc cần thiết để làm rõ yêu cầu |
 | Ảnh hưởng (breaking change, FE sẽ đổi gì) | Tuỳ chọn | Chỉ khi user nêu                                                                                 |
 
 ## Template
@@ -42,7 +42,7 @@ FE cần điều chỉnh <mục> của API <resource> **<Name>**.<— lý do n�
 
 ## Quy tắc riêng
 
-- Cột _Hiện tại_ trích từ tài liệu API (kiểu, ví dụ giá trị, mô tả) và giữ nguyên chữ; không diễn giải hành vi mà tài liệu không ghi.
+- Bỏ cột _Hiện tại_ khi không cần thiết; không tự phân tích hành vi phía BE.
 - Mỗi hàng là một thay đổi; thay đổi phụ thuộc nhau (vd đổi `name` kéo theo thêm `code`) ghi thành hàng riêng, theo thứ tự user nêu.
 - Có bảng ánh xạ giá trị (vd `Admin` → "Quản trị hệ thống") thì chép đúng bảng của user, mỗi ánh xạ một hàng trong mục _Nội dung điều chỉnh_ hoặc một bảng con ngay sau nó.
 - Bỏ mục _Ghi chú_ khi user không nêu ảnh hưởng nào.

@@ -1563,7 +1563,7 @@ export function statusFilterToApi(v: StatusFilterValue): boolean | null {
 □ Tạo hooks/use-module-query.ts (TanStack Query hooks)
 □ Tạo hooks/use-module-table.tsx (MRT table definition)
 □ Tạo screens/module-list-screen.tsx (composition root)
-□ Update i18n messages (vi + en) — thêm key `system.{module}.*` vào `messages/{vi,en}.json`
+□ Update i18n messages — thêm key `system.{module}.*` vào mọi `messages/{locale}.json` trong `project.inlang/settings.json`
 □ Kiểm tra route đã registered chưa
 □ Test: load list → create → edit → delete
 □ Test: URL params (filter, pagination) có hoạt động không

@@ -60,7 +60,7 @@ route → screen → component/hook → service → API
 ## 6. Vệ sinh
 
 - `pnpm lint` + `pnpm typecheck` trước commit; test trước push.
-- Copy user-facing qua `@/lib/i18n`; string mới → sửa cả `messages/vi.json` và `messages/en.json` trong cùng change.
+- Copy user-facing qua `@/lib/i18n`. Danh sách locale sản phẩm là `baseLocale` + `locales` trong `project.inlang/settings.json`. Thêm chuỗi thì sửa mọi `messages/{locale}.json` trong danh sách đó, cùng một change. Danh sách chỉ có locale gốc thì không tạo file hay nội dung locale khác. Thêm hoặc gỡ locale bằng `/an-i18n`.
 - Sau khi build / sửa màn: `/an-docs sync` trước commit.
 - Comment giải thích **ý nghĩa ổn định**, không tham chiếu số phase / mã finding.
 - Conventional Commits; không dùng `chore` / `docs` cho thay đổi trong `.claude/`.

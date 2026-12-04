@@ -24,6 +24,7 @@ Một trang để biết **gõ lệnh gì, theo thứ tự nào** cho từng vi�
 | 11 | Commit, ship | `/an-git cm`, `/ship` |
 | 12 | Kéo kit / code dùng chung từ template xuống dự án | `/an-sync push <dự án>` (hoặc tự chạy `sync-kit`) |
 | 13 | Đưa cải tiến (kit hoặc code) của dự án về template | `/an-sync pull <dự án> <file>` (hoặc tự chạy `sync-kit`) |
+| 14 | Thêm / đối chiếu / gỡ ngôn ngữ giao diện | `/an-i18n` |
 
 ---
 
@@ -279,6 +280,22 @@ Ví dụ: sửa `src/components/data-entry/app-input.tsx` ở dự án → commi
 
 ---
 
+
+## 14. Ngôn ngữ giao diện
+
+Danh sách locale sản phẩm là **một dòng** `locales` trong `project.inlang/settings.json` (kèm `baseLocale`). AI chỉ được viết copy cho các mã trong danh sách đó. Danh sách chỉ có `vi` thì không tạo tiếng Anh. Thêm `zh` là thêm một mã, rồi chạy sync để dịch.
+
+```bash
+python3 .claude/skills/an-i18n/scripts/locales.py status
+python3 .claude/skills/an-i18n/scripts/locales.py add zh --label "中文" --short ZH --write
+python3 .claude/skills/an-i18n/scripts/locales.py sync zh
+python3 .claude/skills/an-i18n/scripts/locales.py remove en --write
+```
+
+`add` và `remove` in dry-run trước; `--write` mới ghi. `add` sao file messages và chrome bảng từ locale gốc. `sync` báo key thiếu, key thừa, placeholder lệch, và chuỗi còn nguyên bản gốc (chưa dịch). `remove` không gỡ được `baseLocale`. Xong thì `pnpm i18n:compile`.
+
+---
+
 ## Cấu hình hay đổi
 
 | Muốn | Sửa |
@@ -288,3 +305,4 @@ Ví dụ: sửa `src/components/data-entry/app-input.tsx` ở dự án → commi
 | Đổi ngưỡng gọi code-reviewer | `.claude/.ck.json` → `simplify-gate.threshold` |
 | Scope commit theo module | `.claude/skills/an-git/scope-mappings.project.json` |
 | File nào là kit / riêng dự án | `.claude/kit-manifest.json` (ở template) |
+| Locale sản phẩm (thêm/gỡ ngôn ngữ) | `project.inlang/settings.json` → `locales`, rồi `/an-i18n` |

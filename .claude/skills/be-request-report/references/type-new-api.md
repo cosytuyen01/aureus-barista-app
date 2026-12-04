@@ -11,7 +11,7 @@ Dùng khi endpoint **chưa tồn tại** trong tài liệu API. Đã có endpoin
 | Resource (để chọn file tài liệu cần bổ sung) | Bắt buộc | Xác thực file `api-{resource}.md` có tồn tại                                                                                                                   |
 | Tên API (`Name`)                             | Tuỳ chọn | Của user; chưa có thì dùng tên chuẩn của BE docs (`List`, `GetById`, `Create`, `Update`, `Delete`, `BulkDelete`) khi khớp rõ ràng, nếu không thì bỏ cột `Name` |
 | Quy tắc nghiệp vụ                            | Tuỳ chọn | Chỉ khi user nêu                                                                                                                                               |
-| Request: `Name`, `In`, `Type`, `Required`    | Tuỳ chọn | Hỏi lại nếu user nêu param mà thiếu kiểu                                                                                                                       |
+| Request: `Name`, `In`, `Type`, `Required`    | Tuỳ chọn | Chỉ ghi chi tiết user cung cấp; không hỏi chỉ để đủ bảng                                                                                                                       |
 | Response: field hoặc JSON mẫu                | Tuỳ chọn | JSON user đưa → giữ nguyên                                                                                                                                     |
 
 ## Template
@@ -55,4 +55,4 @@ FE cần thêm API `METHOD /path` để <mục đích user nêu>.
 - Chỉ giữ các mục có thông tin; _Nghiệp vụ_, _Request_, _Response_ đều có thể bỏ.
 - Quy tắc nghiệp vụ là **kết quả** BE cần đảm bảo (vd "chỉ trả user chưa gán cho team này"). Các bước xử lý, truy vấn, thứ tự kiểm tra là việc của BE nên không ghi.
 - Response chỉ có danh sách field → dùng bảng `Field | Mô tả` thay cho JSON.
-- Dòng _Tóm tắt_ dùng đúng method + đường dẫn user nêu, kể cả khi khác convention của BE docs; muốn đề xuất đường dẫn khác thì báo user ở bước 7, vì quyết định đó thuộc user.
+- Dòng _Tóm tắt_ dùng đúng method + đường dẫn user nêu, kể cả khi khác convention của BE docs; không tự đề xuất đường dẫn khác.

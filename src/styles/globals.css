@@ -135,7 +135,7 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --ring: var(--primary);
     /* Dải màu biểu đồ suy từ --primary nên tự đi theo màu thương hiệu đang
        chọn. Bảng xám mặc định của shadcn khiến các lát donut gần như không
        phân biệt được. Dải đơn sắc (đậm → nhạt) hợp với dữ liệu có thứ bậc như
@@ -217,7 +217,7 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --ring: var(--primary);
     /* Nền tối: đi ngược lại, từ --primary nhạt dần xuống để giữ tương phản. */
     --chart-1: var(--primary);
     --chart-2: oklch(from var(--primary) calc(l - 0.09) calc(c * 0.88) h);

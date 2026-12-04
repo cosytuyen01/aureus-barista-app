@@ -3,17 +3,16 @@ import type {
   TableLocalizationOverrides,
 } from "@/types/table";
 
-import { tableLocalizationEn } from "./en";
-import { tableLocalizationVi } from "./vi";
+import { fallbackTableLocalization } from "./by-locale";
 
-export { tableLocalizationEn, tableLocalizationVi };
+export { fallbackTableLocalization, tableLocalizationByLocale } from "./by-locale";
 export {
   TableLocalizationProvider,
   useTableLocalization,
   useTableLocalizationContext,
 } from "./context";
 
-export const defaultTableLocalization = tableLocalizationEn;
+export const defaultTableLocalization = fallbackTableLocalization;
 
 /** Thay các `{placeholder}` trong chuỗi, ví dụ `filterByColumn`. */
 export function formatLocalized(

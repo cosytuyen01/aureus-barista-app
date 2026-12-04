@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 
 import AppHugeIcon, { type IconName } from "../general/app-huge-icon"
 import { FormControllerField } from "./form-field"
+import { FloatingFieldOutline } from "./floating-field-outline"
 
 export type InputAppSize = "sm" | "md" | "lg"
 
@@ -26,7 +27,7 @@ interface InputAppProps<T extends FieldValues> extends Pick<
   /** Chỉ hiện khi ô đang focus (lúc đó nhãn đã nổi lên khỏi vị trí placeholder). */
   placeholder?: string
   icon?: IconName
-  /** Cỡ ô: `sm` 32px · `md` 40px (mặc định) · `lg` 48px. */
+  /** Cỡ ô: `sm` 32px · `md` 36px (mặc định) · `lg` 48px. */
   size?: InputAppSize
   type?: "text" | "password" | "email" | "number"
   autoComplete?: string
@@ -43,11 +44,11 @@ interface InputAppProps<T extends FieldValues> extends Pick<
  * Nhãn nổi kiểu outlined: nằm giữa ô lúc nghỉ, nổi lên đè đường viền trên khi
  * focus, có giá trị hoặc trình duyệt tự điền. Trạng thái do CSS (`peer` +
  * `:placeholder-shown`) quyết định nên autofill không có sự kiện `change`
- * vẫn nổi đúng. Nền `bg-card` che đoạn viền phía sau — `--card` và `--popover`
- * cùng màu nên dùng được trong thẻ, sheet và dialog.
+ * vẫn nổi đúng. Viền mở khuyết theo chiều rộng nhãn; nhãn có nền trong suốt
+ * nên dùng được trên cả nền màu và gradient.
  */
-const floatingLabelClass =
-  "pointer-events-none absolute top-1/2 z-10 max-w-[calc(100%-0.5rem)] -translate-y-1/2 truncate rounded-sm px-1 leading-none text-muted-foreground transition-[top,font-size,color] duration-150 ease-out peer-disabled:opacity-50 peer-focus:text-primary peer-aria-invalid:text-destructive peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:top-0 peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:bg-card peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:font-medium motion-reduce:transition-none"
+export const floatingLabelClass =
+  "pointer-events-none absolute top-1/2 left-3 z-10 max-w-[calc(100%-2rem)] -translate-y-1/2 truncate rounded-sm px-1 py-0.5 leading-normal text-muted-foreground transition-[top,left,font-size,color] duration-150 ease-out peer-disabled:opacity-50 peer-focus:text-primary peer-aria-invalid:text-destructive peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:top-0 peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:left-3 peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:font-normal motion-reduce:transition-none"
 
 /**
  * Kích thước theo `size`. Class viết nguyên chữ (không ghép chuỗi) để Tailwind
@@ -65,12 +66,13 @@ const SIZE_CLASS: Record<
   sm: {
     group: "h-8",
     label:
-      "text-xs peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:text-2xs",
+      "text-sm peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:text-2xs",
     icon: "size-3.5",
     toggle: "icon-xs",
   },
   md: {
-    group: "h-10",
+    // Kích thước mặc định lấy từ inputFieldClass, cùng các ô nhập khác.
+    group: "",
     label:
       "text-sm peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:text-xs",
     icon: "size-4",
@@ -79,7 +81,7 @@ const SIZE_CLASS: Record<
   lg: {
     group: "h-12",
     label:
-      "text-base peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:text-xs",
+      "text-sm peer-[:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]:text-xs",
     icon: "size-5",
     toggle: "icon-sm",
   },
@@ -87,10 +89,14 @@ const SIZE_CLASS: Record<
 
 /**
  * Class chung cho mọi input field trong data-entry/. Export từ đây để 1 nguồn
- * sửa duy nhất (h-9 + placeholder:text-sm + md:text-sm). NumberInput và
+ * sửa duy nhất (h-9 + typography 14px). NumberInput và
  * InputDatePicker cùng import, đảm bảo visual đồng bộ khi đổi size/typography.
  */
-export const inputFieldClass = "h-9 placeholder:text-sm text-base md:text-sm"
+export const inputFieldClass =
+  "h-9 text-sm leading-5 placeholder:text-sm md:text-sm"
+/** Gutter mặc định: 12px trước icon 16px; ô có icon dùng gap 12px. */
+export const inputStartAddonClass = "pl-3 pr-0 py-0"
+export const inputValueClass = "h-full px-4 text-sm leading-5 md:text-sm"
 export const inputWrapFieldClass =
   "border-input/60 shadow-[0_2px_4px_rgba(15,23,42,0.03),0_10px_24px_-6px_rgba(15,23,42,0.09)] rounded-lg"
 
@@ -131,26 +137,39 @@ const InputApp = <T extends FieldValues>({
         <InputGroup
           className={cn(
             "bg-card",
+            inputFieldClass,
             sizeClass.group,
             inputWrapFieldClass,
+            "border-transparent has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-transparent has-[[data-slot][aria-invalid=true]]:ring-0",
             className,
             wrapperClassName
           )}
         >
+          <FloatingFieldOutline
+            label={
+              <>
+                {label}
+                {required ? <span className="ml-0.5">*</span> : null}
+              </>
+            }
+            insetClassName="w-3"
+            labelClassName={
+              size === "sm" ? "text-2xs font-normal" : "text-xs font-normal"
+            }
+            className="group-has-[[aria-invalid=true]]/input-group:border-destructive group-has-[[data-slot=input-group-control]:focus]/input-group:border-ring"
+            ringClassName="group-has-[[data-slot=input-group-control]:focus-visible]/input-group:opacity-100 group-has-[[aria-invalid=true]]/input-group:border-destructive/20 group-has-[[aria-invalid=true]]/input-group:opacity-100 dark:group-has-[[aria-invalid=true]]/input-group:border-destructive/40"
+            notchClassName="group-has-[input:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]/input-group:max-w-[calc(100%-2rem)] group-has-[input:is(:focus,:not(:placeholder-shown),:-webkit-autofill)]/input-group:border-t-transparent"
+          />
           {icon && (
-            <InputGroupAddon>
+            <InputGroupAddon className={inputStartAddonClass}>
               <AppHugeIcon
                 icon={icon}
-                className={cn("text-muted-foreground", sizeClass.icon)}
+                className={cn("text-primary", sizeClass.icon)}
               />
             </InputGroupAddon>
           )}
 
-          {/* Wrapper không `overflow-hidden` (nhãn nổi phải lòi lên trên viền), nên nền autofill
-              — vẽ theo hộp vuông của ô nhập — sẽ đè lên góc bo của InputGroup. Ô nhập vừa lấy
-              bo góc của wrapper, vừa bị `clip-path` cắt đúng bo đó: một số trình duyệt (Safari)
-              vẽ nền autofill không theo `border-radius`, `clip-path` thì cắt mọi thứ vẽ ra. */}
-          <div className="relative h-full min-w-0 flex-1 rounded-[inherit]">
+          <div className="contents">
             <InputGroupInput
               {...field}
               id={inputId}
@@ -162,8 +181,9 @@ const InputApp = <T extends FieldValues>({
               }
               value={field.value ?? ""}
               className={cn(
-                "peer h-full rounded-[inherit] [clip-path:inset(0_round_calc(var(--radius-md)-1px))] text-base placeholder:text-sm placeholder:opacity-0 placeholder:transition-opacity focus:placeholder:opacity-100 md:text-sm",
-                icon && "pl-1.5",
+                inputValueClass,
+                icon && "pl-3",
+                "peer placeholder:opacity-0 placeholder:transition-opacity focus:placeholder:opacity-100",
                 className,
                 inputClassName
               )}
@@ -182,7 +202,12 @@ const InputApp = <T extends FieldValues>({
               className={cn(
                 floatingLabelClass,
                 sizeClass.label,
-                icon ? "left-0.5" : "left-1"
+                icon &&
+                  (size === "lg"
+                    ? "left-10"
+                    : size === "sm"
+                      ? "left-[2.125rem]"
+                      : "left-9")
               )}
             >
               {label}
@@ -209,7 +234,7 @@ const InputApp = <T extends FieldValues>({
               >
                 <AppHugeIcon
                   icon={showPassword ? "ViewIcon" : "ViewOffSlashIcon"}
-                  className={cn("text-muted-foreground", sizeClass.icon)}
+                  className={cn("text-primary", sizeClass.icon)}
                   aria-hidden
                 />
               </InputGroupButton>
