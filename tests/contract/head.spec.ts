@@ -32,19 +32,19 @@ test.describe("public document head", () => {
     ).toBeVisible()
   })
 
-  test("theme-color follows the colour scheme", async ({ page }) => {
+  test("theme is fixed to light", async ({ page }) => {
     await page.goto("/")
 
-    await expect(
-      page.locator(
-        'meta[name="theme-color"][media="(prefers-color-scheme: light)"]'
-      )
-    ).toHaveAttribute("content", "#ffffff")
-    await expect(
-      page.locator(
-        'meta[name="theme-color"][media="(prefers-color-scheme: dark)"]'
-      )
-    ).toHaveAttribute("content", "#0a0a0a")
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      "#ffffff"
+    )
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
+      "content",
+      "light"
+    )
+    await expect(page.locator("html")).toHaveClass(/light/)
+    await expect(page.locator("html")).not.toHaveClass(/dark/)
   })
 
   test("login page uses the title template", async ({ page }) => {

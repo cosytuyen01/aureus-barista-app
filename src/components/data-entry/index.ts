@@ -1,4 +1,3 @@
-export { default as ToggleGroupTheme } from "./toggle-group-theme"
 export { SidebarStylePicker, BrandColorPicker } from "./appearance-picker"
 
 export { default as InputApp } from "./app-input"

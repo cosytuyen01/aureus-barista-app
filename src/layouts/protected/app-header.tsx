@@ -2,7 +2,6 @@ import { memo, useRef } from "react"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import UserMenu from "./user-menu"
-import { ModeToggleButton } from "@/components/general"
 import NotificationBell from "./notification-bell"
 import { useBreakpoint } from "@/hooks/use-breakpoint"
 import { useScrollPast } from "@/hooks/use-scroll-past"
@@ -61,7 +60,6 @@ const AppHeader = () => {
 
         <div className="flex shrink-0 items-center gap-1.5">
           <NotificationBell />
-          <ModeToggleButton />
           <UserMenu />
         </div>
       </div>

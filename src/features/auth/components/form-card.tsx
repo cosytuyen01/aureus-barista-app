@@ -10,16 +10,8 @@ import { Separator } from "@/components/ui/separator"
 import { APP_LOGO } from "@/config/assets"
 import { siteConfig } from "@/config/site"
 import { cn } from "@/lib/utils"
-import { useTheme } from "@/components/theme-provider"
 import { ClientOnly, Link } from "@tanstack/react-router"
-import {
-  lazy,
-  type ReactNode,
-  Suspense,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
+import { lazy, type ReactNode, Suspense } from "react"
 
 const ResizeImage = lazy(() => import("@/components/data-display/resize-image"))
 
@@ -48,13 +40,7 @@ export default function FormCard({
   footer,
   children,
 }: FormCardProps) {
-  const { resolvedTheme } = useTheme()
-
-  const defaultLogo = useMemo(() => {
-    return resolvedTheme === "dark"
-      ? APP_LOGO.horizontalDark
-      : APP_LOGO.horizontal
-  }, [resolvedTheme])
+  const defaultLogo = APP_LOGO.horizontal
 
   const displayTitle = mobileTitle ?? title
   const displayDescription = mobileDescription ?? description

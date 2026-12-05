@@ -12,8 +12,8 @@ export const SIDEBAR_STYLES = ["default", "solid", "gradient", "tint"] as const;
 export type SidebarStyle = (typeof SIDEBAR_STYLES)[number];
 
 export const SIDEBAR_STYLE_OPTIONS: Record<SidebarStyle, { label: string; description: string }> = {
-  default: { label: "Mặc định", description: "Nền hiện tại, đổi theo sáng/tối" },
-  solid: { label: "Đặc tối", description: "Mảng mực đặc, cố định dù đổi sáng/tối" },
+  default: { label: "Mặc định", description: "Nền sidebar theo token hiện tại" },
+  solid: { label: "Đặc tối", description: "Mảng mực đặc, cố định" },
   gradient: { label: "Gradient thương hiệu", description: "Dải màu nghiêng theo màu thương hiệu" },
   tint: { label: "Nhạt màu nhấn", description: "Nền pha loãng từ màu thương hiệu" },
 };
@@ -56,7 +56,7 @@ export function applyAppearanceToDocument(sidebarStyle: SidebarStyle, brand: Bra
 /**
  * Script chặn render, chạy trước hydrate để tránh nháy giao diện (FOUC) —
  * cùng cơ chế `createThemeInitScript` (`src/components/theme-provider.tsx`)
- * dùng cho dark/light, nhưng cho 2 thuộc tính này.
+ * dùng cho theme cố định light, nhưng cho 2 thuộc tính này.
  * Đọc thẳng localStorage bằng JS thuần vì chưa có React ở thời điểm này.
  * Đặt `try/catch` vì `localStorage` có thể ném lỗi ở chế độ duyệt web riêng tư.
  */

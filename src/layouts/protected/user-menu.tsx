@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { AppHugeIcon } from "@/components/general"
-import { ToggleGroupTheme } from "@/components/data-entry"
 import AppAvatar from "@/components/data-display/app-avatar"
 import { RoleBadge } from "@/components/data-display/role-badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -101,13 +100,6 @@ const UserMenu = ({ compact = false }: UserMenuProps) => {
             </p>
           </div>
         </DropdownMenuGroup>
-
-        <DropdownMenuSeparator />
-
-        <div className="flex items-center justify-between p-1 text-sm">
-          {m["header.settingsTheme"]()}
-          <ToggleGroupTheme />
-        </div>
 
         <DropdownMenuSeparator />
 

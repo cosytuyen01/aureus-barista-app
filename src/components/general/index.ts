@@ -4,7 +4,6 @@ export {
   type AppTitleLinkProps,
   type AppTitleLinkVariant,
 } from "./app-title-link"
-export { default as ModeToggleButton } from "./mode-toggle-button"
 export {
   ButtonApp,
   ButtonAdd,

@@ -22,6 +22,7 @@ const themeInitScript = createThemeInitScript()
 const FONT_VARIABLES = {
   "--font-sans": "'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif",
   "--font-mono": "'Geist Mono Variable', ui-monospace, monospace",
+  colorScheme: "light",
 } as CSSProperties
 
 export const Route = createRootRouteWithContext<{
@@ -31,7 +32,7 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "color-scheme", content: "light dark" },
+      { name: "color-scheme", content: "light" },
       { title: siteConfig.name },
       { name: "description", content: siteConfig.description },
       { name: "author", content: siteConfig.authors.name },
@@ -79,24 +80,15 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html
       lang={getLocale()}
       suppressHydrationWarning
-      className="font-sans antialiased"
+      className="light font-sans antialiased"
       style={FONT_VARIABLES}
     >
       <head>
-        {/* Applies the stored theme before first paint (no light flash in dark mode). */}
+        {/* Forces light theme before first paint (clears any stored dark preference). */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <HeadContent />
         {/* Rendered here, not in head(): the router keeps one meta per name. */}
-        <meta
-          name="theme-color"
-          content="#ffffff"
-          media="(prefers-color-scheme: light)"
-        />
-        <meta
-          name="theme-color"
-          content="#0a0a0a"
-          media="(prefers-color-scheme: dark)"
-        />
+        <meta name="theme-color" content="#ffffff" />
       </head>
       <body>
         <Toaster position="top-center" />
