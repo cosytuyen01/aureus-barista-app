@@ -51,9 +51,9 @@ export function LandingHeaderClient({
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 -z-10 transition-[background,box-shadow,border-color] duration-200 ease-out",
+          "pointer-events-none absolute inset-0 -z-10 transition-[background,box-shadow,backdrop-filter,border-color] duration-200 ease-out",
           compact
-            ? "landing-glass-strong border-b border-white/40 backdrop-blur-xl backdrop-saturate-150"
+            ? "landing-glass-strong border-b border-white/40"
             : "border-b border-transparent bg-transparent"
         )}
       />
