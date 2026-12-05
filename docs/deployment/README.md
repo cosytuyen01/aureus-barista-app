@@ -1,8 +1,11 @@
-# Triển khai template app lên VPS
+# Triển khai
 
-Cập nhật: 2026-12-04. Bộ hướng dẫn này thay thế `docs/deployment-guide.md` và `docs/deployment-vps-ubuntu.md`.
+Cập nhật: 2026-12-05.
 
-Ứng dụng chạy **TanStack Start SSR + Nitro Node server**, không xuất thành website tĩnh. Luồng phục vụ request:
+- **Vercel (nhanh):** [vercel.md](vercel.md) — TanStack Start + Nitro zero-config.
+- **VPS (PM2 + Nginx):** các mục bên dưới.
+
+Ứng dụng chạy **TanStack Start SSR + Nitro Node server**, không xuất thành website tĩnh. Luồng phục vụ request trên VPS:
 
 ```text
 Người dùng → HTTPS/Nginx → PM2 → .output/server/index.mjs → Backend (tuỳ cấu hình)

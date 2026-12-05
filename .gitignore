@@ -118,3 +118,4 @@ plans/*
 
 # WebP copies written by scripts/build-responsive-images.mjs
 /public/_img/
+.vercel-cli-home/
