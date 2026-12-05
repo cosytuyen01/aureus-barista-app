@@ -27,11 +27,11 @@ Người dùng → HTTPS/Nginx → PM2 → .output/server/index.mjs → Backend 
 
 | Giá trị | Production | Beta |
 | --- | --- | --- |
-| `APP_NAME` | `my-app` | `my-app` (cùng tên gốc) |
+| `APP_NAME` | `aureus-barista` | `aureus-barista` (cùng tên gốc) |
 | `ENV` | `prod` | `beta` |
 | Nhánh deploy mặc định | `main` | `staging` |
-| Thư mục | `/var/www/my-app` | `/var/www/my-app-beta` |
-| Process PM2 | `my-app` | `my-app-beta` |
+| Thư mục | `/var/www/aureus-barista` | `/var/www/aureus-barista-beta` |
+| Process PM2 | `aureus-barista` | `aureus-barista-beta` |
 | Cổng Node | `3005` | `3006` |
 | Domain ví dụ | `app.example.com` | `beta.example.com` |
 | URL smoke test | `https://app.example.com/` | `https://beta.example.com/` |

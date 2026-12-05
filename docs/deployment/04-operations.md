@@ -8,7 +8,7 @@ Ví dụ cho production, thay tên app/domain khi kiểm beta:
 
 ```bash
 pm2 status
-pm2 logs my-app --lines 100 --nostream
+pm2 logs aureus-barista --lines 100 --nostream
 curl -fI https://app.example.com/
 curl -I https://app.example.com/dashboard
 curl -fI https://app.example.com/auth/login/
@@ -43,8 +43,8 @@ Contract/E2E chạy riêng sau khi có server và tài khoản kiểm thử; xem
 Sau khi PR checks thành công và merge vào nhánh đích, chạy workflow tương ứng. Có thể deploy trực tiếp trên VPS bằng user `deploy`:
 
 ```bash
-APP_NAME=my-app ENV=beta BETA_URL=https://beta.example.com/ bash /var/www/my-app-beta/scripts/deploy.sh
-APP_NAME=my-app ENV=prod PROD_URL=https://app.example.com/ bash /var/www/my-app/scripts/deploy.sh
+APP_NAME=aureus-barista ENV=beta BETA_URL=https://beta.example.com/ bash /var/www/aureus-barista-beta/scripts/deploy.sh
+APP_NAME=aureus-barista ENV=prod PROD_URL=https://app.example.com/ bash /var/www/aureus-barista/scripts/deploy.sh
 ```
 
 Chọn lệnh cho môi trường cần deploy; kiểm beta xong mới chạy production. Không cần `chmod +x` vì gọi qua `bash`.
@@ -67,7 +67,7 @@ Theo [scripts/lib.sh](../../scripts/lib.sh):
 | Biến | Bắt buộc / mặc định |
 | --- | --- |
 | `ENV` | Bắt buộc: `prod` hoặc `beta` |
-| `APP_NAME` | Bắt buộc, ví dụ `my-app` |
+| `APP_NAME` | Bắt buộc, ví dụ `aureus-barista` |
 | `URL` | URL smoke test; nếu không đặt thì lấy `PROD_URL` hoặc `BETA_URL` tương ứng, thiếu cả hai thì dừng |
 | `APP_DIR` | Prod: `/var/www/$APP_NAME`; beta: `/var/www/$APP_NAME-beta` |
 | `BRANCH` | Prod: `main`; beta: `staging` |
@@ -89,15 +89,15 @@ Nếu dùng thư mục/process khác ví dụ, truyền `APP_DIR`/`PM2_APP` tư�
 Reload sau khi chỉ sửa biến server trong `.env`:
 
 ```bash
-pm2 reload /var/www/ecosystem.config.cjs --only my-app
+pm2 reload /var/www/ecosystem.config.cjs --only aureus-barista
 pm2 save
 ```
 
 Fork một instance vẫn có gián đoạn ngắn khi reload. Nếu đổi cấu hình khởi động process, ví dụ port hoặc đường dẫn env:
 
 ```bash
-pm2 delete my-app
-pm2 start /var/www/ecosystem.config.cjs --only my-app
+pm2 delete aureus-barista
+pm2 start /var/www/ecosystem.config.cjs --only aureus-barista
 pm2 save
 sudo nginx -t
 sudo systemctl reload nginx
@@ -116,8 +116,8 @@ tail -n 30 ~/deploy-history.log
 Log dùng chung cho prod/beta, chọn đúng dòng môi trường và SHA. Rollback beta hoặc production bằng **một** lệnh tương ứng:
 
 ```bash
-APP_NAME=my-app ENV=beta BETA_URL=https://beta.example.com/ bash /var/www/my-app-beta/scripts/rollback.sh <COMMIT_SHA>
-APP_NAME=my-app ENV=prod PROD_URL=https://app.example.com/ bash /var/www/my-app/scripts/rollback.sh <COMMIT_SHA>
+APP_NAME=aureus-barista ENV=beta BETA_URL=https://beta.example.com/ bash /var/www/aureus-barista-beta/scripts/rollback.sh <COMMIT_SHA>
+APP_NAME=aureus-barista ENV=prod PROD_URL=https://app.example.com/ bash /var/www/aureus-barista/scripts/rollback.sh <COMMIT_SHA>
 ```
 
 [rollback.sh](../../scripts/rollback.sh) reset checkout về SHA → install theo lockfile cũ → xoá `.output` → build → PM2 reload → smoke test → ghi history. Không chạy typecheck, không tự fetch SHA, không tự quay lại nếu rollback build lỗi. SHA phải có trong clone; nếu thiếu, fetch nhánh chứa commit trước khi thử lại.
@@ -130,8 +130,8 @@ Sau rollback, chạy đầy đủ checklist mục 1 và ghi lại SHA đang ph�
 
 ```bash
 pm2 status
-pm2 describe my-app
-pm2 logs my-app --lines 100 --nostream
+pm2 describe aureus-barista
+pm2 logs aureus-barista --lines 100 --nostream
 sudo tail -n 100 /var/log/nginx/error.log
 sudo ss -tlnp | rg '3005|3006'
 free -h

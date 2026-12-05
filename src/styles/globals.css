@@ -121,7 +121,7 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    /* Brand AgroMind: primary #6B952A · secondary #0F3C04 */
+    /* Brand Aureus Barista: primary #6B952A · secondary #0F3C04 */
     --primary: #6b952a;
     --primary-foreground: #f7fbf0;
     --brand-secondary: #0f3c04;
@@ -204,7 +204,7 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    /* Brand AgroMind (dark): primary sáng hơn một chút để đọc được trên nền tối */
+    /* Brand Aureus Barista (dark): primary sáng hơn một chút để đọc được trên nền tối */
     --primary: #7aae32;
     --primary-foreground: #0a1f03;
     --brand-secondary: #0f3c04;
@@ -718,7 +718,7 @@
             var(--landing-gradient-to) 100%);
 }
 
-/* Nền trang landing AgroMind (lá / mist). */
+/* Nền trang landing Aureus Barista (lá / mist). */
 .landing-page-bg {
     background-color: #f4f8ef;
     background-image: url("/images/landing/bg.png");

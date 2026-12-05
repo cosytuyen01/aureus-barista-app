@@ -58,9 +58,9 @@ Mẫu dùng SSH cổng 22. Nếu VPS dùng cổng SSH khác, mở đúng cổng 
 ## 3. Node 24, pnpm và PM2
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/my-app-nodesource.sh
+curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/aureus-barista-nodesource.sh
 # Đọc script cài đặt trước khi chạy bằng sudo.
-sudo bash /tmp/my-app-nodesource.sh
+sudo bash /tmp/aureus-barista-nodesource.sh
 sudo apt install -y nodejs
 sudo npm install -g pnpm@10.30.3 pm2
 node --version

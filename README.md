@@ -1,8 +1,6 @@
-# nextjs-init-template
+# Aureus Barista
 
-Template khởi điểm cho ứng dụng quản trị React chạy trên **TanStack Start** (SSR, Vite, Nitro): có sẵn đăng nhập (JWT + cookie httpOnly), phân quyền theo vai trò, hai portal (app + dev) trên cùng một origin và một module mẫu chạy bằng mock — clone là chạy, chưa cần backend.
-
-> Tên repo giữ nguyên từ thời Next.js; mã nguồn đã chuyển hẳn sang TanStack Start.
+Website giới thiệu nguyên liệu F&B **Aureus Barista** + khung ứng dụng quản trị React trên **TanStack Start** (SSR, Vite, Nitro): landing công khai, đăng nhập (JWT + cookie httpOnly), phân quyền theo vai trò, hai portal (app + dev) trên cùng một origin và module mẫu chạy bằng mock.
 
 Khi backend thật sẵn sàng, chỉ đổi nguồn dữ liệu ở service barrel của từng module; UI, hook và query key giữ nguyên.
 

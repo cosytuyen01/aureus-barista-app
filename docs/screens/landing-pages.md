@@ -8,7 +8,7 @@
 
 ## 1. Màn làm gì
 
-**Mục đích nghiệp vụ:** trang chủ AgroMind (W1) — positioning, 4 giá trị cốt lõi (Sạch / Ổn định / Hiệu quả / Tin cậy), nhóm sản phẩm, CTA **Nhận mẫu thử**. Không hiện giá công khai (giá chỉ khi đăng nhập — các màn sau).
+**Mục đích nghiệp vụ:** trang chủ Aureus Barista (W1) — positioning, 4 giá trị cốt lõi (Sạch / Ổn định / Hiệu quả / Tin cậy), nhóm sản phẩm, CTA **Nhận mẫu thử**. Không hiện giá công khai (giá chỉ khi đăng nhập — các màn sau).
 
 **Vai trò và quyền:** công khai. **Phạm vi dữ liệu:** Không có. **Luồng UI:** nav neo section trên trang; CTA mẫu → `#sample`; đăng nhập → `LANDING_LOGIN_HREF`.
 

@@ -4,9 +4,9 @@
 Routing, data loading and server code follow TanStack Start and TanStack Router: file routes in `src/routes/`, `beforeLoad`/`loader` instead of server components, `createServerFn` instead of route handlers, `*.server.ts` for server-only modules. APIs move fast; before writing code, read the installed version's README in `node_modules/@tanstack/react-start` and the official docs at https://tanstack.com/start and https://tanstack.com/router. Heed deprecation notices.
 <!-- END:tanstack-start-agent-rules -->
 
-# <Tên dự án> — agent entrypoint
+# Aureus Barista — agent entrypoint
 
-> File khung của template. `/an-blueprint init` điền tên dự án và phần nghiệp vụ; giữ các mục chung.
+> Website giới thiệu nguyên liệu F&B Aureus Barista + khung app/auth template.
 
 Đọc theo thứ tự. Không copy nguyên văn các file khác vào đây. Phiên mới, trước khi build / sửa màn hoặc lập plan: `/an-context "<việc sắp làm>"`.
 

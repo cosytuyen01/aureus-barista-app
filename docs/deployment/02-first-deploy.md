@@ -9,9 +9,9 @@ Chạy các bước bằng user `deploy`. Production và beta dùng cùng backen
 Repo GitHub cần có nhánh `main` và `staging` trước khi chạy:
 
 ```bash
-sudo install -d -o deploy -g deploy /var/www/my-app /var/www/my-app-beta
-git clone -b main https://github.com/<OWNER>/<REPO>.git /var/www/my-app
-git clone -b staging https://github.com/<OWNER>/<REPO>.git /var/www/my-app-beta
+sudo install -d -o deploy -g deploy /var/www/aureus-barista /var/www/aureus-barista-beta
+git clone -b main https://github.com/<OWNER>/<REPO>.git /var/www/aureus-barista
+git clone -b staging https://github.com/<OWNER>/<REPO>.git /var/www/aureus-barista-beta
 ```
 
 Nếu thư mục đã có ứng dụng, không clone đè; kiểm tra `git remote -v`, branch và thay đổi cục bộ trước. Script redeploy dùng `git reset --hard`, vì vậy không sửa source trực tiếp trên VPS.
@@ -19,7 +19,7 @@ Nếu thư mục đã có ứng dụng, không clone đè; kiểm tra `git remot
 ## 2. Tạo `.env` cho từng môi trường
 
 ```bash
-cd /var/www/my-app
+cd /var/www/aureus-barista
 cp .env.example .env
 chmod 600 .env
 nano .env
@@ -38,7 +38,7 @@ JWT_SECRET=<secret-random-riêng-của-môi-trường>
 REFRESH_TOKEN_MAX_AGE_DAYS=7
 ```
 
-Lặp lại trong `/var/www/my-app-beta`. Đặt `VITE_APP_ENV=staging`, `VITE_SITE_URL=https://beta.example.com/` và `JWT_SECRET` khác production.
+Lặp lại trong `/var/www/aureus-barista-beta`. Đặt `VITE_APP_ENV=staging`, `VITE_SITE_URL=https://beta.example.com/` và `JWT_SECRET` khác production.
 
 Tạo secret trên VPS rồi chép giá trị vào `.env` bằng editor; không đưa secret vào `VITE_*`:
 
@@ -78,7 +78,7 @@ Vite tự đọc `.env` khi build. Nitro chạy trực tiếp bằng Node không
 Chạy lần lượt trong **mỗi** thư mục app:
 
 ```bash
-cd /var/www/my-app
+cd /var/www/aureus-barista
 pnpm install --frozen-lockfile
 pnpm lint
 pnpm typecheck
@@ -88,7 +88,7 @@ test -f .output/server/index.mjs
 test -d .output/public
 ```
 
-Sau đó đổi `cd` sang `/var/www/my-app-beta` và chạy lại các lệnh. `pnpm build` tạo ảnh WebP qua `sharp` rồi build Vite/Nitro. Không đặt `NITRO_PRESET=node-cluster` cho cấu hình fork dưới đây.
+Sau đó đổi `cd` sang `/var/www/aureus-barista-beta` và chạy lại các lệnh. `pnpm build` tạo ảnh WebP qua `sharp` rồi build Vite/Nitro. Không đặt `NITRO_PRESET=node-cluster` cho cấu hình fork dưới đây.
 
 ## 4. Tạo ecosystem PM2 ngoài repo
 
@@ -102,10 +102,10 @@ Nếu file đã quản lý app khác, thêm hai entry vào mảng `apps` hiện 
 module.exports = {
   apps: [
     {
-      name: "my-app",
-      cwd: "/var/www/my-app",
+      name: "aureus-barista",
+      cwd: "/var/www/aureus-barista",
       script: ".output/server/index.mjs",
-      node_args: "--env-file=/var/www/my-app/.env",
+      node_args: "--env-file=/var/www/aureus-barista/.env",
       exec_mode: "fork",
       instances: 1,
       env: { NODE_ENV: "production", PORT: "3005", HOST: "127.0.0.1" },
@@ -113,10 +113,10 @@ module.exports = {
       time: true,
     },
     {
-      name: "my-app-beta",
-      cwd: "/var/www/my-app-beta",
+      name: "aureus-barista-beta",
+      cwd: "/var/www/aureus-barista-beta",
       script: ".output/server/index.mjs",
-      node_args: "--env-file=/var/www/my-app-beta/.env",
+      node_args: "--env-file=/var/www/aureus-barista-beta/.env",
       exec_mode: "fork",
       instances: 1,
       env: { NODE_ENV: "production", PORT: "3006", HOST: "127.0.0.1" },
@@ -130,8 +130,8 @@ module.exports = {
 `800M` là ngưỡng restart minh hoạ cho mỗi process, không phải lượng RAM được cấp sẵn. Chọn VPS đủ RAM cho cả backend nếu dùng chung, hai process FE và quá trình build; theo dõi RAM thực tế để điều chỉnh. Hai entry đặt `HOST=127.0.0.1` để chỉ Nginx truy cập được.
 
 ```bash
-pm2 start /var/www/ecosystem.config.cjs --only my-app
-pm2 start /var/www/ecosystem.config.cjs --only my-app-beta
+pm2 start /var/www/ecosystem.config.cjs --only aureus-barista
+pm2 start /var/www/ecosystem.config.cjs --only aureus-barista-beta
 pm2 save
 pm2 startup systemd
 ```
@@ -150,7 +150,7 @@ Cả hai process phải online, cổng chỉ nghe loopback. Log mặc định xe
 
 ## 5. Tạo Nginx HTTP trước khi cấp SSL
 
-Tạo `/etc/nginx/sites-available/my-app.conf`:
+Tạo `/etc/nginx/sites-available/aureus-barista.conf`:
 
 ```nginx
 server {
@@ -169,11 +169,11 @@ server {
 }
 ```
 
-Tạo file `/etc/nginx/sites-available/my-app-beta.conf` với cùng nội dung, thay domain thành `beta.example.com` và port thành `3006`.
+Tạo file `/etc/nginx/sites-available/aureus-barista-beta.conf` với cùng nội dung, thay domain thành `beta.example.com` và port thành `3006`.
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/my-app.conf /etc/nginx/sites-enabled/my-app.conf
-sudo ln -s /etc/nginx/sites-available/my-app-beta.conf /etc/nginx/sites-enabled/my-app-beta.conf
+sudo ln -s /etc/nginx/sites-available/aureus-barista.conf /etc/nginx/sites-enabled/aureus-barista.conf
+sudo ln -s /etc/nginx/sites-available/aureus-barista-beta.conf /etc/nginx/sites-enabled/aureus-barista-beta.conf
 sudo nginx -t
 sudo systemctl reload nginx
 curl -fI http://app.example.com/

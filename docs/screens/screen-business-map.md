@@ -6,7 +6,7 @@
 
 ## 1. Bức tranh chung
 
-Website giới thiệu AgroMind (công khai) + khung app/auth template. Hai vai trò `Admin`, `User` (`src/config/roles.ts`). **Dữ liệu không chia phạm vi** — mọi query trả toàn bộ tập dữ liệu. Giá SP không hiện công khai.
+Website giới thiệu Aureus Barista (công khai) + khung app/auth template. Hai vai trò `Admin`, `User` (`src/config/roles.ts`). **Dữ liệu không chia phạm vi** — mọi query trả toàn bộ tập dữ liệu. Giá SP không hiện công khai.
 
 Quy trình đã có màn:
 

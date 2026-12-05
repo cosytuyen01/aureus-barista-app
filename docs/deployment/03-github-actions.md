@@ -22,25 +22,25 @@ Workflow deploy là thao tác thủ công, không tự chờ PR checks. Nó depl
 Trên máy quản trị tin cậy hoặc VPS, bằng user `deploy`, tạo key mới; không ghi đè key đã tồn tại:
 
 ```bash
-ssh-keygen -t ed25519 -C "my-app-github-actions" -f ~/.ssh/my_app_ci -N ""
+ssh-keygen -t ed25519 -C "aureus-barista-github-actions" -f ~/.ssh/aureus_barista_ci -N ""
 ```
 
-Đưa nội dung file `my_app_ci.pub` vào `~deploy/.ssh/authorized_keys` trên VPS. Nếu vừa tạo key ngay trên VPS bằng user `deploy`:
+Đưa nội dung file `aureus_barista_ci.pub` vào `~deploy/.ssh/authorized_keys` trên VPS. Nếu vừa tạo key ngay trên VPS bằng user `deploy`:
 
 ```bash
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh
-cat ~/.ssh/my_app_ci.pub >> ~/.ssh/authorized_keys
+cat ~/.ssh/aureus_barista_ci.pub >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 ```
 
 Thử SSH bằng key mới trước khi lưu vào GitHub:
 
 ```bash
-ssh -i ~/.ssh/my_app_ci deploy@<VPS_IP> 'whoami'
+ssh -i ~/.ssh/aureus_barista_ci deploy@<VPS_IP> 'whoami'
 ```
 
-Kết quả phải là `deploy`. Dùng nội dung **private key** `my_app_ci` cho secret bên dưới; không gửi vào chat, log hay commit. Đây là key riêng để CI SSH vào VPS, khác SSH key/PAT mà VPS dùng để đọc repo.
+Kết quả phải là `deploy`. Dùng nội dung **private key** `aureus_barista_ci` cho secret bên dưới; không gửi vào chat, log hay commit. Đây là key riêng để CI SSH vào VPS, khác SSH key/PAT mà VPS dùng để đọc repo.
 
 ## 3. Khai báo GitHub secrets và variables
 
@@ -56,9 +56,9 @@ Trong tab **Variables**, thêm repository variables:
 
 | Variable | Giá trị theo ví dụ |
 | --- | --- |
-| `APP_NAME` | `my-app` |
-| `APP_DIR_PROD` | `/var/www/my-app` |
-| `APP_DIR_BETA` | `/var/www/my-app-beta` |
+| `APP_NAME` | `aureus-barista` |
+| `APP_DIR_PROD` | `/var/www/aureus-barista` |
+| `APP_DIR_BETA` | `/var/www/aureus-barista-beta` |
 | `PROD_URL` | `https://app.example.com/` |
 | `BETA_URL` | `https://beta.example.com/` |
 
