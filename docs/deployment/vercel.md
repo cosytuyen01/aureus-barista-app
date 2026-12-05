@@ -4,11 +4,11 @@ TanStack Start + Nitro: Vercel tự nhận preset `vercel` (zero-config). Không
 
 ## Repo
 
-https://github.com/vanphamtrungtuyen/aureus-barista
+https://github.com/cosytuyen01/aureus-barista
 
 ## Cách deploy (Git — khuyến nghị)
 
-1. Mở [vercel.com/new](https://vercel.com/new) → Import `vanphamtrungtuyen/aureus-barista`.
+1. Mở [vercel.com/new](https://vercel.com/new) → Import `cosytuyen01/aureus-barista`.
 2. Framework Preset: **TanStack Start** (hoặc để Auto).
 3. Build Command / Output: để mặc định Vercel điền.
 4. Thêm Environment Variables (Production + Preview):
