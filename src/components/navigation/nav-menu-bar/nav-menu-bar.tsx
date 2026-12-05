@@ -45,7 +45,7 @@ const submenuOpenState = [
 ].join(' ');
 
 const submenuPanelBase =
-  'invisible absolute z-50 flex flex-col gap-0.5 rounded-lg border border-border/70 bg-popover p-2 text-popover-foreground opacity-0 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.22)] transition-[opacity,transform,visibility] duration-200 ease-out';
+  'invisible absolute z-50 flex flex-col gap-0.5 rounded-lg border border-border/70 bg-popover p-2 text-popover-foreground opacity-0 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.22)] backdrop-blur-xl backdrop-saturate-150 transition-[opacity,transform,visibility] duration-200 ease-out';
 
 /** Cấp 1 thả xuống mép dưới thanh; cấp sâu hơn bay ngang cạnh panel cha. */
 const submenuPlacement = {
