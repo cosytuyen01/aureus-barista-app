@@ -1,5 +1,4 @@
 import { ArrowRight, BadgeCheck } from "lucide-react"
-import type { CSSProperties } from "react"
 
 import { AppImage } from "@/components/data-display/app-image"
 import { ButtonApp } from "@/components/general"
@@ -9,25 +8,37 @@ import { lookupMessage, m } from "@/lib/i18n/messages"
 
 import { HOME_CATEGORIES } from "../lib/home-content"
 import { LandingBadge } from "./landing-badge"
-import { LandingReveal } from "./landing-reveal"
+import { LandingReveal, revealChildStyle } from "./landing-reveal"
 
+/**
+ * Một LandingReveal cho cả section — tránh nested opacity (IO miss → khoảng trống).
+ * Stagger card bằng `data-reveal-child`.
+ */
 export function HomeCategories() {
   return (
     <LandingReveal
       as="section"
       id="categories"
       variant="up"
-      className="scroll-mt-24 py-12 md:py-16"
+      className="landing-reveal-stagger scroll-mt-24 py-12 md:py-16"
     >
       <LandingContainer>
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
-          <LandingReveal variant="left" delay={80} className="flex flex-col items-start gap-4">
+          <div
+            data-reveal-child
+            style={revealChildStyle(0, 80)}
+            className="flex flex-col items-start gap-4"
+          >
             <LandingBadge icon={BadgeCheck}>
               {m["landing.home.categories.eyebrow"]()}
             </LandingBadge>
             <h2 className="text-balance text-2xl font-bold tracking-tight text-brand-secondary md:text-[1.85rem] md:leading-snug">
-              <span className="block">{m["landing.home.categories.titleLead"]()}</span>
-              <span className="block">{m["landing.home.categories.titleAccent"]()}</span>
+              <span className="block">
+                {m["landing.home.categories.titleLead"]()}
+              </span>
+              <span className="block">
+                {m["landing.home.categories.titleAccent"]()}
+              </span>
             </h2>
             <p className="text-sm leading-6 text-foreground/60 md:text-[0.95rem]">
               {m["landing.home.categories.subtitle"]()}
@@ -36,19 +47,17 @@ export function HomeCategories() {
               asChild
               className="mt-1 h-10 rounded-full bg-brand-secondary px-5 text-sm text-white hover:bg-brand-secondary/90"
             >
-              <AppLink href="/san-pham/" className="inline-flex items-center gap-2">
+              <AppLink
+                href="/san-pham/"
+                className="inline-flex items-center gap-2"
+              >
                 {m["landing.home.categories.seeAll"]()}
                 <ArrowRight className="size-4" aria-hidden />
               </AppLink>
             </ButtonApp>
-          </LandingReveal>
+          </div>
 
-          <LandingReveal
-            variant="right"
-            delay={120}
-            className="landing-reveal-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 xl:gap-3"
-            as="ul"
-          >
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 xl:gap-3">
             {HOME_CATEGORIES.map((category, index) => {
               const label =
                 lookupMessage(`landing.home.categories.${category.key}`) ??
@@ -57,11 +66,7 @@ export function HomeCategories() {
                 <li
                   key={category.key}
                   data-reveal-child
-                  style={
-                    {
-                      "--reveal-child-delay": `${index * 70}ms`,
-                    } as CSSProperties
-                  }
+                  style={revealChildStyle(index + 1, 70)}
                 >
                   <AppLink
                     href={category.href}
@@ -94,7 +99,7 @@ export function HomeCategories() {
                 </li>
               )
             })}
-          </LandingReveal>
+          </ul>
         </div>
       </LandingContainer>
     </LandingReveal>

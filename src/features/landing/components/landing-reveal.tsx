@@ -44,13 +44,14 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
-/** Phần tử đã nằm trong vùng nhìn thấy (nới lỏng để tránh kẹt opacity 0). */
+/** Phần tử đã giao với viewport (nới lỏng — tránh kẹt opacity 0). */
 function isLooselyInViewport(el: HTMLElement): boolean {
   const rect = el.getBoundingClientRect()
   const vh = window.innerHeight || document.documentElement.clientHeight
   const vw = window.innerWidth || document.documentElement.clientWidth
   if (rect.width === 0 && rect.height === 0) return false
-  return rect.top < vh * 0.96 && rect.bottom > vh * 0.04 && rect.left < vw && rect.right > 0
+  // Chạm mép viewport là đủ — section cao dễ “lọt” giữa hai lần check.
+  return rect.top < vh + 80 && rect.bottom > -80 && rect.left < vw && rect.right > 0
 }
 
 /**
@@ -95,23 +96,22 @@ export function LandingReveal({
     }
 
     let cancelled = false
+    let shown = false
+
     const show = () => {
-      if (cancelled) return
+      if (cancelled || shown) return
+      shown = true
       setVisible(true)
     }
 
-    // Đã nằm trong viewport lúc mount → hiện luôn (tránh IO không kịp fire).
-    if (isLooselyInViewport(el)) {
-      let frame2 = 0
-      const frame1 = requestAnimationFrame(() => {
-        frame2 = requestAnimationFrame(show)
-      })
-      return () => {
-        cancelled = true
-        cancelAnimationFrame(frame1)
-        cancelAnimationFrame(frame2)
-      }
+    const revealIfVisible = () => {
+      if (isLooselyInViewport(el)) show()
     }
+
+    // Mount + sau layout (font/ảnh) — tránh IO không kịp fire.
+    revealIfVisible()
+    const layoutTimer = window.setTimeout(revealIfVisible, 120)
+    const lateTimer = window.setTimeout(revealIfVisible, 400)
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -119,13 +119,21 @@ export function LandingReveal({
         show()
         if (once) observer.disconnect()
       },
-      { threshold: 0, rootMargin: "64px 0px 64px 0px" }
+      { threshold: 0, rootMargin: "25% 0px 25% 0px" }
     )
-
     observer.observe(el)
+
+    // Fallback khi IO miss (nested opacity/transform, tab nền, …).
+    window.addEventListener("scroll", revealIfVisible, { passive: true })
+    window.addEventListener("resize", revealIfVisible)
+
     return () => {
       cancelled = true
+      window.clearTimeout(layoutTimer)
+      window.clearTimeout(lateTimer)
       observer.disconnect()
+      window.removeEventListener("scroll", revealIfVisible)
+      window.removeEventListener("resize", revealIfVisible)
     }
   }, [eager, once])
 

@@ -1,11 +1,9 @@
-import type { CSSProperties } from "react"
-
 import { AppImage } from "@/components/data-display/app-image"
 import { LandingContainer } from "@/layouts/landing"
 import { lookupMessage, m } from "@/lib/i18n/messages"
 
 import { HOME_TESTIMONIALS } from "../lib/home-content"
-import { LandingReveal } from "./landing-reveal"
+import { LandingReveal, revealChildStyle } from "./landing-reveal"
 import { SectionHeading } from "./primitives/section-heading"
 
 export function HomeTestimonials() {
@@ -13,33 +11,24 @@ export function HomeTestimonials() {
     <LandingReveal
       as="section"
       variant="up"
-      className="py-14 md:py-20"
+      className="landing-reveal-stagger py-14 md:py-20"
     >
       <LandingContainer>
-        <LandingReveal variant="fade" delay={40}>
+        <div data-reveal-child style={revealChildStyle(0, 90)}>
           <SectionHeading
             align="center"
             className="mx-auto"
             titleLead={m["landing.home.testimonials.titleLead"]()}
             titleAccent={m["landing.home.testimonials.titleAccent"]()}
           />
-        </LandingReveal>
+        </div>
 
-        <LandingReveal
-          as="ul"
-          variant="up"
-          delay={100}
-          className="landing-reveal-stagger mt-12 grid gap-5 md:grid-cols-3"
-        >
+        <ul className="mt-12 grid gap-5 md:grid-cols-3">
           {HOME_TESTIMONIALS.map((item, index) => (
             <li
               key={item.key}
               data-reveal-child
-              style={
-                {
-                  "--reveal-child-delay": `${index * 90}ms`,
-                } as CSSProperties
-              }
+              style={revealChildStyle(index + 1, 90)}
               className="landing-glass-strong rounded-[1.35rem] p-6"
             >
               <p className="text-sm leading-7 text-foreground/70">
@@ -55,16 +44,20 @@ export function HomeTestimonials() {
                 />
                 <div>
                   <p className="text-sm font-semibold text-brand-secondary">
-                    {lookupMessage(`landing.home.testimonials.${item.key}.name`)}
+                    {lookupMessage(
+                      `landing.home.testimonials.${item.key}.name`
+                    )}
                   </p>
                   <p className="text-xs text-foreground/55">
-                    {lookupMessage(`landing.home.testimonials.${item.key}.role`)}
+                    {lookupMessage(
+                      `landing.home.testimonials.${item.key}.role`
+                    )}
                   </p>
                 </div>
               </div>
             </li>
           ))}
-        </LandingReveal>
+        </ul>
       </LandingContainer>
     </LandingReveal>
   )

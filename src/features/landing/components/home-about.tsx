@@ -19,7 +19,7 @@ import {
   HOME_STATS,
 } from "../lib/home-content"
 import { LandingBadge } from "./landing-badge"
-import { LandingReveal } from "./landing-reveal"
+import { LandingReveal, revealChildStyle } from "./landing-reveal"
 
 type AboutStatKey = (typeof HOME_STATS)[number]["key"]
 
@@ -30,9 +30,8 @@ const STAT_ICONS: Record<AboutStatKey, LucideIcon> = {
 }
 
 /**
- * Khối About đúng mẫu:
- * [ảnh kho dọc] — [badge + title + copy + checklist ngang + CTA] — [thẻ stats glass]
- * Ảnh và thẻ stats cùng chiều cao; cột giữa không bọc glass; không vượt LandingContainer.
+ * Một reveal cho cả section; cột con stagger bằng data-reveal-child
+ * (tránh nested LandingReveal kẹt opacity).
  */
 export function HomeAbout() {
   return (
@@ -40,15 +39,13 @@ export function HomeAbout() {
       as="section"
       id="about"
       variant="up"
-      className="scroll-mt-24 py-12 md:py-16 lg:py-20"
+      className="landing-reveal-stagger scroll-mt-24 py-12 md:py-16 lg:py-20"
     >
       <LandingContainer>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-stretch lg:gap-10 xl:gap-12">
-          {/* Ảnh trái — chiều cao bám khối text (không cố định 3/4) */}
-          <LandingReveal
-            as="figure"
-            variant="left"
-            delay={60}
+          <figure
+            data-reveal-child
+            style={revealChildStyle(0, 80)}
             className="relative mx-auto aspect-[16/11] w-full max-w-[20rem] shrink-0 overflow-hidden rounded-[2rem] shadow-[0_24px_48px_-28px_rgb(15_60_4_/_0.4)] lg:mx-0 lg:aspect-auto lg:w-[18.75rem] lg:max-w-none xl:w-[20.5rem]"
           >
             <AppImage
@@ -59,12 +56,11 @@ export function HomeAbout() {
               sizes="(min-width: 1024px) 328px, 320px"
               className="absolute inset-0 size-full object-cover"
             />
-          </LandingReveal>
+          </figure>
 
-          {/* Copy giữa — neo chiều cao hàng trên desktop */}
-          <LandingReveal
-            variant="fade"
-            delay={120}
+          <div
+            data-reveal-child
+            style={revealChildStyle(1, 80)}
             className="flex min-w-0 flex-1 flex-col justify-center gap-4 sm:gap-5 lg:px-2"
           >
             <LandingBadge icon={Leaf} className="w-fit">
@@ -100,13 +96,11 @@ export function HomeAbout() {
               {m["landing.home.about.cta"]()}
               <ArrowRight className="size-4" aria-hidden />
             </AppLink>
-          </LandingReveal>
+          </div>
 
-          {/* Stats phải — glass hẹp, kéo cùng cao với ảnh */}
-          <LandingReveal
-            as="aside"
-            variant="right"
-            delay={180}
+          <aside
+            data-reveal-child
+            style={revealChildStyle(2, 80)}
             className="landing-glass-strong mx-auto flex w-full max-w-[17rem] shrink-0 flex-col justify-center gap-5 self-center rounded-[2rem] px-6 py-7 sm:max-w-[18rem] lg:mx-0 lg:w-[15.5rem] lg:max-w-none xl:w-[16.75rem]"
           >
             {HOME_STATS.map((stat) => {
@@ -131,7 +125,7 @@ export function HomeAbout() {
                 </div>
               )
             })}
-          </LandingReveal>
+          </aside>
         </div>
       </LandingContainer>
     </LandingReveal>
