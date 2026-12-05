@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo">
-  <rect width="64" height="64" rx="14" fill="#1f4e79"/>
-  <path d="M18 44V20h6l8 12 8-12h6v24h-6V30l-8 12-8-12v14z" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aureus Barista">
+  <rect width="64" height="64" rx="16" fill="#0F3C04"/>
+  <path fill="#E8F5D8" d="M32 12c10 8 16 18 16 28a16 16 0 0 1-32 0c0-10 6-20 16-28z"/>
+  <path fill="#6B952A" d="M32 22c0 10-2 16-6 22 8-2 12-10 12-20-2-1-4-1-6-2z"/>
+  <path stroke="#A8C96A" stroke-width="2.5" stroke-linecap="round" d="M32 48V28"/>
 </svg>

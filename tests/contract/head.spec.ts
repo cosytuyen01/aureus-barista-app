@@ -13,7 +13,9 @@ test.describe("public document head", () => {
     await page.goto("/")
 
     await expect(page.locator("html")).toHaveAttribute("lang", "vi")
-    await expect(page).toHaveTitle(withSiteName("Khung dự án Next.js"))
+    await expect(page).toHaveTitle(
+      withSiteName("Aureus Barista — Nguyên liệu thức uống đẳng cấp")
+    )
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
       "index, follow"
@@ -25,7 +27,7 @@ test.describe("public document head", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Khung dự án Next.js sẵn sàng để bắt đầu",
+        name: /Nguyên liệu vượt trội/,
       })
     ).toBeVisible()
   })

@@ -1,4 +1,3 @@
-import "@fontsource-variable/inter"
 import "@fontsource-variable/geist-mono"
 
 import type { QueryClient } from "@tanstack/react-query"
@@ -21,7 +20,7 @@ const themeInitScript = createThemeInitScript()
 
 /** Font tokens on `<html>`; `globals.css` reads them via `font-sans`/`font-mono`. */
 const FONT_VARIABLES = {
-  "--font-sans": "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
+  "--font-sans": "'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif",
   "--font-mono": "'Geist Mono Variable', ui-monospace, monospace",
 } as CSSProperties
 
@@ -56,6 +55,10 @@ export const Route = createRootRouteWithContext<{
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap",
+      },
       { rel: "author", href: siteConfig.authors.url },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml", sizes: "any" },
     ],

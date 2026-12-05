@@ -1,23 +1,32 @@
 /** Public app routes — no login required (see `src/proxy.ts`). */
-export const LANDING_PATH = "/";
+export const LANDING_PATH = "/"
 
 /**
- * Các trang con của bề mặt landing (nhóm route `src/app/(landing)`).
- * Thêm trang landing mới thì phải khai ở đây, nếu không `src/proxy.ts` sẽ đẩy
- * người dùng chưa đăng nhập về màn hình đăng nhập.
+ * Các trang con của bề mặt landing (nhóm route `_landing`).
+ * Thêm trang landing mới thì phải khai ở đây.
  */
-export const LANDING_CHILD_PATHS = [] as const;
+export const LANDING_CHILD_PATHS = [
+  "/gioi-thieu",
+  "/san-pham",
+  "/cong-thuc",
+  "/tin-tuc",
+  "/lien-he",
+  "/nhan-mau",
+] as const
+
+const LANDING_PREFIXES = ["/chinh-sach", "/tin-tuc", "/san-pham"] as const
 
 /** `trailingSlash: true` nên `/` và `` cùng khớp. */
 export function isLandingPath(pathname: string): boolean {
-  const normalized = pathname.replace(/\/+$/, "") || LANDING_PATH;
+  const normalized = pathname.replace(/\/+$/, "") || LANDING_PATH
 
-  return (
-    normalized === LANDING_PATH ||
-    LANDING_CHILD_PATHS.some((path) => normalized === path)
-  );
+  if (normalized === LANDING_PATH) return true
+  if (LANDING_CHILD_PATHS.some((path) => normalized === path)) return true
+  return LANDING_PREFIXES.some(
+    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+  )
 }
 
 export function isPublicAppPath(pathname: string): boolean {
-  return isLandingPath(pathname);
+  return isLandingPath(pathname)
 }

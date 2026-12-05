@@ -121,12 +121,12 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    /* Brand: primary #6B952A · xanh phụ #0F3C04 */
-    --primary: oklch(0.618 0.141 128.4);
-    --primary-foreground: oklch(0.99 0.01 128);
-    --brand-secondary: oklch(0.313 0.096 140.2);
-    /* Điểm dừng thứ 2 cho nền gradient sidebar — dùng xanh phụ #0F3C04. */
-    --brand-accent-2: oklch(0.313 0.096 140.2);
+    /* Brand AgroMind: primary #6B952A · secondary #0F3C04 */
+    --primary: #6b952a;
+    --primary-foreground: #f7fbf0;
+    --brand-secondary: #0f3c04;
+    /* Điểm dừng thứ 2 cho nền gradient sidebar — cùng secondary. */
+    --brand-accent-2: #0f3c04;
     --secondary: oklch(0.967 0.001 286.375);
     --secondary-foreground: oklch(0.21 0.006 285.885);
     --muted: oklch(0.97 0 0);
@@ -204,11 +204,11 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    /* Brand: primary #6B952A · xanh phụ #0F3C04 (dark) */
-    --primary: oklch(0.66 0.14 128.4);
-    --primary-foreground: oklch(0.99 0.01 128);
-    --brand-secondary: oklch(0.42 0.1 140.2);
-    --brand-accent-2: oklch(0.313 0.096 140.2);
+    /* Brand AgroMind (dark): primary sáng hơn một chút để đọc được trên nền tối */
+    --primary: #7aae32;
+    --primary-foreground: #0a1f03;
+    --brand-secondary: #0f3c04;
+    --brand-accent-2: #0f3c04;
     --secondary: oklch(0.274 0.006 286.033);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
@@ -590,6 +590,123 @@
     }
 }
 
+/* ─── Landing — load hero + reveal khi scroll ─────────────────────────────── */
+@keyframes landing-reveal-in {
+    from {
+        opacity: 0;
+        transform: translate3d(var(--reveal-x, 0), var(--reveal-y, 1.25rem), 0)
+            scale(var(--reveal-scale, 1));
+        filter: blur(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Hero: chạy ngay khi load trang (stagger bằng --hero-delay). */
+.landing-hero-load {
+    animation: landing-reveal-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--hero-delay, 0ms);
+}
+
+.landing-hero-load--from-right {
+    --reveal-x: 1.5rem;
+    --reveal-y: 0.75rem;
+}
+
+.landing-hero-load--from-up {
+    --reveal-y: 1.5rem;
+}
+
+.landing-hero-load--scale {
+    --reveal-y: 0.5rem;
+    --reveal-scale: 0.96;
+}
+
+/* Section: ẩn tới khi IntersectionObserver gắn data-visible="true". */
+.landing-reveal {
+    opacity: 0;
+    transform: translate3d(var(--reveal-x, 0), var(--reveal-y, 1.5rem), 0)
+        scale(var(--reveal-scale, 1));
+    filter: blur(3px);
+    transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform, filter;
+}
+
+.landing-reveal--up {
+    --reveal-y: 1.75rem;
+    --reveal-x: 0;
+}
+
+.landing-reveal--down {
+    --reveal-y: -1.25rem;
+    --reveal-x: 0;
+}
+
+.landing-reveal--left {
+    --reveal-x: -1.75rem;
+    --reveal-y: 0.5rem;
+}
+
+.landing-reveal--right {
+    --reveal-x: 1.75rem;
+    --reveal-y: 0.5rem;
+}
+
+.landing-reveal--fade {
+    --reveal-x: 0;
+    --reveal-y: 0.5rem;
+}
+
+.landing-reveal--scale {
+    --reveal-y: 0.75rem;
+    --reveal-scale: 0.94;
+}
+
+.landing-reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    /* `none` thay vì blur(0): tránh tạo containing block cắt ring/offset của con. */
+    filter: none;
+}
+
+/* Ẩn từng card; hiện khi bất kỳ `.landing-reveal` tổ tiên đã visible. */
+.landing-reveal [data-reveal-child] {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+    transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(
+        var(--reveal-delay, 0ms) + var(--reveal-child-delay, 0ms)
+    );
+}
+
+.landing-reveal[data-visible="true"] [data-reveal-child],
+.landing-reveal[data-visible="true"][data-reveal-child] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-hero-load,
+    .landing-reveal,
+    .landing-reveal [data-reveal-child] {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+    }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    Landing — bề mặt & thẻ
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -599,6 +716,74 @@
     background-image: linear-gradient(226deg,
             var(--landing-gradient-from) 0%,
             var(--landing-gradient-to) 100%);
+}
+
+/* Nền trang landing AgroMind (lá / mist). */
+.landing-page-bg {
+    background-color: #f4f8ef;
+    background-image: url("/images/landing/bg.png");
+    background-repeat: no-repeat;
+    background-position: top center;
+    background-size: cover;
+}
+
+/* Glassmorphism — panel / thẻ / header trên nền lá. */
+.landing-glass {
+    background: rgb(255 255 255 / 28%);
+    border: 1px solid rgb(255 255 255 / 45%);
+    box-shadow:
+        0 12px 40px -18px rgb(15 60 4 / 22%),
+        inset 0 1px 0 rgb(255 255 255 / 55%);
+    backdrop-filter: blur(14px) saturate(1.25);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+
+.landing-glass-strong {
+    background: rgb(255 255 255 / 48%);
+    border: 1px solid rgb(255 255 255 / 62%);
+    box-shadow:
+        0 18px 48px -22px rgb(15 60 4 / 26%),
+        inset 0 1px 0 rgb(255 255 255 / 70%);
+    backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+
+/* Pill active trong nav glass giữa header. */
+.landing-nav-pill [data-slot="nav-menu-bar"]>li>a[aria-current="page"],
+.landing-nav-pill [data-slot="nav-menu-bar"]>li>a[data-active="true"] {
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 55%);
+    padding-inline: 0.9rem;
+    color: var(--brand-secondary);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%);
+}
+
+/* Dropdown Nguyên liệu: blur mạnh như header (`landing-glass-strong`). */
+.landing-nav-pill [data-slot="nav-submenu"] {
+    border: 1px solid rgb(255 255 255 / 70%) !important;
+    background: rgb(255 255 255 / 48%) !important;
+    box-shadow:
+        0 18px 48px -22px rgb(15 60 4 / 26%),
+        inset 0 1px 0 rgb(255 255 255 / 70%) !important;
+    backdrop-filter: blur(28px) saturate(1.4) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(1.4) !important;
+    border-radius: 1rem;
+}
+
+/* Hover mục dropdown: nền trắng glass, giữ chữ xanh — không dùng nền primary. */
+.landing-nav-pill [data-slot="nav-submenu"] a:hover,
+.landing-nav-pill [data-slot="nav-submenu"] a:focus-visible {
+    background: rgb(255 255 255 / 72%) !important;
+    color: var(--brand-secondary) !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 85%);
+}
+
+.landing-glass-dark {
+    background: color-mix(in oklab, var(--brand-secondary) 82%, transparent);
+    border: 1px solid rgb(255 255 255 / 12%);
+    box-shadow: 0 24px 60px -28px rgb(15 60 4 / 55%);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
 }
 
 /* Thẻ nổi trên nền chuyển sắc: nền trắng hơi trong để lộ sắc nền phía sau,
@@ -783,6 +968,92 @@
     }
 }
 
+/* FAB liên hệ nổi — vòng pulse + rung nhẹ khi đóng. */
+@keyframes landing-fab-ring {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+
+    70% {
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1.85);
+        opacity: 0;
+    }
+}
+
+@keyframes landing-fab-wiggle {
+    0%,
+    82%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    86% {
+        transform: rotate(-12deg);
+    }
+
+    90% {
+        transform: rotate(10deg);
+    }
+
+    94% {
+        transform: rotate(-6deg);
+    }
+
+    98% {
+        transform: rotate(3deg);
+    }
+}
+
+.landing-fab {
+    position: relative;
+    isolation: isolate;
+}
+
+.landing-fab::before,
+.landing-fab::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--primary) 45%, transparent);
+    pointer-events: none;
+    animation: landing-fab-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.landing-fab::after {
+    animation-delay: 1.2s;
+}
+
+.landing-fab[data-open="true"]::before,
+.landing-fab[data-open="true"]::after {
+    animation: none;
+    opacity: 0;
+}
+
+.landing-fab__icon {
+    display: inline-flex;
+    animation: landing-fab-wiggle 2.8s ease-in-out infinite;
+    transform-origin: 50% 60%;
+}
+
+.landing-fab[data-open="true"] .landing-fab__icon {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-fab::before,
+    .landing-fab::after,
+    .landing-fab__icon {
+        animation: none !important;
+    }
+}
+
 /* ─── AppDataTable — biến bề mặt lưới (`--grid-*`) ────────────────────────────
    Nguồn tiêu thụ: `src/lib/table/admin-grid-surface.ts` (class + inline style
    của DataTable) và các rule `.app-data-table` bên dưới.
@@ -898,20 +1169,21 @@
     box-shadow: none !important;
     height: 2px !important;
 }
-#nprogress .peg { box-shadow: none !important; }
-#nprogress .spinner { display: none !important; }
+
+#nprogress .peg {
+    box-shadow: none !important;
+}
+
+#nprogress .spinner {
+    display: none !important;
+}
 
 /* Raise the entire floating layer above app dialogs, including nested dialogs.
    The marker remains during exit animations; shadcn primitives stay unchanged. */
-body:has([data-app-dialog])
-  .isolate:has(
-    > :is(
-      [data-slot="select-content"],
-      [data-slot="popover-content"],
-      [data-slot="dropdown-menu-content"],
-      [data-slot="dropdown-menu-sub-content"],
-      [data-slot="tooltip-content"]
-    )
-  ) {
-  z-index: 120;
+body:has([data-app-dialog]) .isolate:has(> :is([data-slot="select-content"],
+        [data-slot="popover-content"],
+        [data-slot="dropdown-menu-content"],
+        [data-slot="dropdown-menu-sub-content"],
+        [data-slot="tooltip-content"])) {
+    z-index: 120;
 }

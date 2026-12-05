@@ -12,7 +12,11 @@ import {
 } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import type { NavMenuNode } from "@/components/navigation"
-import { LANDING_LOGIN_HREF, LANDING_NAV } from "@/config/nav"
+import {
+  LANDING_LOGIN_HREF,
+  LANDING_NAV,
+  LANDING_SAMPLE_HREF,
+} from "@/config/nav"
 import { siteConfig } from "@/config/site"
 import { cn } from "@/lib/utils"
 import { toNavMenuNodes } from "./landing-nav-nodes"
@@ -29,12 +33,13 @@ function MobileNavNode({ node, depth }: { node: NavMenuNode; depth: number }) {
           href={node.href ?? "#"}
           style={{ paddingLeft: `${0.5 + depth * INDENT_REM}rem` }}
           className={cn(
-            "rounded-md py-2.5 pr-2 text-sm transition-colors duration-150 hover:bg-muted",
+            "flex items-center gap-2.5 rounded-md py-2 pr-2 text-sm transition-colors duration-150 hover:bg-muted",
             depth === 0
               ? "font-medium text-foreground"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
+          {node.icon}
           {node.label}
         </AppLink>
       </SheetClose>
@@ -98,8 +103,15 @@ export function LandingMobileNav({ onDark = false }: { onDark?: boolean }) {
           ))}
 
           <SheetClose asChild nativeButton={false}>
-            <AppLink href={LANDING_LOGIN_HREF} className="mt-4">
+            <AppLink href={LANDING_SAMPLE_HREF} className="mt-4">
               <Button size="lg" className="w-full">
+                {m["landing.nav.sample"]()}
+              </Button>
+            </AppLink>
+          </SheetClose>
+          <SheetClose asChild nativeButton={false}>
+            <AppLink href={LANDING_LOGIN_HREF} className="mt-2">
+              <Button size="lg" variant="outline" className="w-full">
                 {m["landing.nav.login"]()}
               </Button>
             </AppLink>

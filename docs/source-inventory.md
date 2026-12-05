@@ -12,7 +12,7 @@
 
 | URL | Route file | Screen | Họ màn | Hồ sơ |
 |---|---|---|---|---|
-| `/` | `src/routes/_landing.index.tsx` | `HomeScreen` (`src/features/landing/screens/home-screen.tsx`) | landing | [landing-pages](screens/landing-pages.md) |
+| `/` | `src/routes/_landing.index.tsx` | `HomeScreen` (`src/features/landing/screens/home-screen.tsx`) — AgroMind W1 | landing | [landing-pages](screens/landing-pages.md) |
 | `/auth/login/` | `src/routes/auth.login.tsx` | `LoginScreen` (`src/features/auth/screens/login-screen.tsx`) | auth | [login](screens/login.md) |
 | `/dashboard/` | `src/routes/_app.dashboard.tsx` | `DashboardScreen` (`src/features/app/dashboard/screens/dashboard-screen.tsx`) | dashboard | [dashboard](screens/dashboard.md) |
 | `/users/` | `src/routes/_app.users.tsx` | `UsersListScreen` (`src/features/app/users/screens/users-list-screen.tsx`) | list bảng | [users-list](screens/users-list.md) |

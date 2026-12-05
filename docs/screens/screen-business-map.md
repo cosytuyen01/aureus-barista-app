@@ -6,7 +6,7 @@
 
 ## 1. Bức tranh chung
 
-Template frontend-first (TanStack Start, SSR), chạy được không cần backend (mock mặc định). Hai vai trò `Admin`, `User` (`src/config/roles.ts`). **Dữ liệu không chia phạm vi** — mọi query trả toàn bộ tập dữ liệu.
+Website giới thiệu AgroMind (công khai) + khung app/auth template. Hai vai trò `Admin`, `User` (`src/config/roles.ts`). **Dữ liệu không chia phạm vi** — mọi query trả toàn bộ tập dữ liệu. Giá SP không hiện công khai.
 
 Quy trình đã có màn:
 
@@ -19,7 +19,7 @@ Landing (/) → Đăng nhập (/auth/login) → Dashboard (/dashboard) → Ngư�
 
 | Bước | Màn | Route | Làm gì | Ai dùng chính | Hồ sơ |
 |---|---|---|---|---|---|
-| **Công khai** | Trang landing | `/` | Giới thiệu + nút đăng nhập | Khách | [landing-pages](./landing-pages.md) |
+| **Công khai** | Trang chủ | `/` | Positioning, 4 giá trị, nhóm SP, CTA nhận mẫu | Khách / lead | [landing-pages](./landing-pages.md) |
 | | Đăng nhập | `/auth/login` | Đăng nhập, chuyển theo `redirect` / vai trò | Mọi người | [login](./login.md) |
 | **App** | Dashboard | `/dashboard` | Lời chào + bước tiếp theo | Mọi vai trò | [dashboard](./dashboard.md) |
 | | Người dùng | `/users` | Danh sách, tìm, tạo tài khoản | Admin | [users-list](./users-list.md) |

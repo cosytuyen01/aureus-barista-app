@@ -49,7 +49,7 @@ const submenuPanelBase =
 
 /** Cấp 1 thả xuống mép dưới thanh; cấp sâu hơn bay ngang cạnh panel cha. */
 const submenuPlacement = {
-  root: 'left-0 top-full w-[17.5rem] -translate-y-1 data-[flip=true]:left-auto data-[flip=true]:right-0',
+  root: 'left-0 top-full w-[18.5rem] -translate-y-1 data-[flip=true]:left-auto data-[flip=true]:right-0',
   nested:
     'left-full top-0 -mt-2 min-w-[16.5rem] -translate-x-1 data-[flip=true]:left-auto data-[flip=true]:right-full',
 } as const;
@@ -127,9 +127,12 @@ function NavMenuItem({ node, depth, tone, Link, isActive }: NavMenuItemProps) {
 
   const triggerClass = cn(
     isRoot ? cn(topLinkBase, topLinkTone[tone]) : panelLinkBase,
-    !isRoot && 'group/panel-link',
-    node.disabled && disabledClass,
-  );
+    !isRoot && "group/panel-link",
+    !isRoot &&
+      node.icon &&
+      "before:hidden py-1.5 pl-2 pr-3 hover:pl-2 focus-visible:pl-2",
+    node.disabled && disabledClass
+  )
 
   return (
     <li

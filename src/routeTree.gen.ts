@@ -20,6 +20,12 @@ import { Route as AppUsersRouteImport } from './routes/_app.users'
 import { Route as DevFeatureFlagsRouteImport } from './routes/_dev.feature-flags'
 import { Route as DevMonitoringRouteImport } from './routes/_dev.monitoring'
 import { Route as LandingIndexRouteImport } from './routes/_landing.index'
+import { Route as LandingCongThucRouteImport } from './routes/_landing.cong-thuc'
+import { Route as LandingGioiThieuRouteImport } from './routes/_landing.gioi-thieu'
+import { Route as LandingLienHeRouteImport } from './routes/_landing.lien-he'
+import { Route as LandingNhanMauRouteImport } from './routes/_landing.nhan-mau'
+import { Route as LandingSanPhamRouteImport } from './routes/_landing.san-pham'
+import { Route as LandingTinTucRouteImport } from './routes/_landing.tin-tuc'
 import { Route as AppSplatRouteImport } from './routes/app.$'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
 import { Route as DevSplatRouteImport } from './routes/dev.$'
@@ -28,6 +34,11 @@ import { Route as DevUiKitRadioGroupRouteImport } from './routes/_dev.ui-kit.rad
 import { Route as DevUiKitSliderRouteImport } from './routes/_dev.ui-kit.slider'
 import { Route as DevUiKitStepperRouteImport } from './routes/_dev.ui-kit.stepper'
 import { Route as DevUiKitTreeRouteImport } from './routes/_dev.ui-kit.tree'
+import { Route as LandingChinhSachSlugRouteImport } from './routes/_landing.chinh-sach.$slug'
+import { Route as LandingSanPhamIndexRouteImport } from './routes/_landing.san-pham.index'
+import { Route as LandingSanPhamSlugRouteImport } from './routes/_landing.san-pham.$slug'
+import { Route as LandingTinTucIndexRouteImport } from './routes/_landing.tin-tuc.index'
+import { Route as LandingTinTucSlugRouteImport } from './routes/_landing.tin-tuc.$slug'
 import { Route as ApiProxySplatRouteImport } from './routes/api.proxy.$'
 
 const SplatRoute = SplatRouteImport.update({
@@ -82,6 +93,36 @@ const LandingIndexRoute = LandingIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LandingRoute,
 } as any)
+const LandingCongThucRoute = LandingCongThucRouteImport.update({
+  id: '/cong-thuc',
+  path: '/cong-thuc',
+  getParentRoute: () => LandingRoute,
+} as any)
+const LandingGioiThieuRoute = LandingGioiThieuRouteImport.update({
+  id: '/gioi-thieu',
+  path: '/gioi-thieu',
+  getParentRoute: () => LandingRoute,
+} as any)
+const LandingLienHeRoute = LandingLienHeRouteImport.update({
+  id: '/lien-he',
+  path: '/lien-he',
+  getParentRoute: () => LandingRoute,
+} as any)
+const LandingNhanMauRoute = LandingNhanMauRouteImport.update({
+  id: '/nhan-mau',
+  path: '/nhan-mau',
+  getParentRoute: () => LandingRoute,
+} as any)
+const LandingSanPhamRoute = LandingSanPhamRouteImport.update({
+  id: '/san-pham',
+  path: '/san-pham',
+  getParentRoute: () => LandingRoute,
+} as any)
+const LandingTinTucRoute = LandingTinTucRouteImport.update({
+  id: '/tin-tuc',
+  path: '/tin-tuc',
+  getParentRoute: () => LandingRoute,
+} as any)
 const AppSplatRoute = AppSplatRouteImport.update({
   id: '/app/$',
   path: '/app/$',
@@ -122,6 +163,31 @@ const DevUiKitTreeRoute = DevUiKitTreeRouteImport.update({
   path: '/ui-kit/tree',
   getParentRoute: () => DevRoute,
 } as any)
+const LandingChinhSachSlugRoute = LandingChinhSachSlugRouteImport.update({
+  id: '/chinh-sach/$slug',
+  path: '/chinh-sach/$slug',
+  getParentRoute: () => LandingRoute,
+} as any)
+const LandingSanPhamIndexRoute = LandingSanPhamIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LandingSanPhamRoute,
+} as any)
+const LandingSanPhamSlugRoute = LandingSanPhamSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => LandingSanPhamRoute,
+} as any)
+const LandingTinTucIndexRoute = LandingTinTucIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LandingTinTucRoute,
+} as any)
+const LandingTinTucSlugRoute = LandingTinTucSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => LandingTinTucRoute,
+} as any)
 const ApiProxySplatRoute = ApiProxySplatRouteImport.update({
   id: '/api/proxy/$',
   path: '/api/proxy/$',
@@ -137,6 +203,12 @@ export interface FileRoutesByFullPath {
   '/users': typeof AppUsersRoute
   '/feature-flags': typeof DevFeatureFlagsRoute
   '/monitoring': typeof DevMonitoringRoute
+  '/cong-thuc': typeof LandingCongThucRoute
+  '/gioi-thieu': typeof LandingGioiThieuRoute
+  '/lien-he': typeof LandingLienHeRoute
+  '/nhan-mau': typeof LandingNhanMauRoute
+  '/san-pham': typeof LandingSanPhamRouteWithChildren
+  '/tin-tuc': typeof LandingTinTucRouteWithChildren
   '/app/$': typeof AppSplatRoute
   '/auth/login': typeof AuthLoginRoute
   '/dev/$': typeof DevSplatRoute
@@ -145,7 +217,12 @@ export interface FileRoutesByFullPath {
   '/ui-kit/slider': typeof DevUiKitSliderRoute
   '/ui-kit/stepper': typeof DevUiKitStepperRoute
   '/ui-kit/tree': typeof DevUiKitTreeRoute
+  '/chinh-sach/$slug': typeof LandingChinhSachSlugRoute
+  '/san-pham/$slug': typeof LandingSanPhamSlugRoute
+  '/tin-tuc/$slug': typeof LandingTinTucSlugRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/san-pham/': typeof LandingSanPhamIndexRoute
+  '/tin-tuc/': typeof LandingTinTucIndexRoute
 }
 export interface FileRoutesByTo {
   '/$': typeof SplatRoute
@@ -156,6 +233,10 @@ export interface FileRoutesByTo {
   '/users': typeof AppUsersRoute
   '/feature-flags': typeof DevFeatureFlagsRoute
   '/monitoring': typeof DevMonitoringRoute
+  '/cong-thuc': typeof LandingCongThucRoute
+  '/gioi-thieu': typeof LandingGioiThieuRoute
+  '/lien-he': typeof LandingLienHeRoute
+  '/nhan-mau': typeof LandingNhanMauRoute
   '/app/$': typeof AppSplatRoute
   '/auth/login': typeof AuthLoginRoute
   '/dev/$': typeof DevSplatRoute
@@ -164,7 +245,12 @@ export interface FileRoutesByTo {
   '/ui-kit/slider': typeof DevUiKitSliderRoute
   '/ui-kit/stepper': typeof DevUiKitStepperRoute
   '/ui-kit/tree': typeof DevUiKitTreeRoute
+  '/chinh-sach/$slug': typeof LandingChinhSachSlugRoute
+  '/san-pham/$slug': typeof LandingSanPhamSlugRoute
+  '/tin-tuc/$slug': typeof LandingTinTucSlugRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/san-pham': typeof LandingSanPhamIndexRoute
+  '/tin-tuc': typeof LandingTinTucIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -178,6 +264,12 @@ export interface FileRoutesById {
   '/_app/users': typeof AppUsersRoute
   '/_dev/feature-flags': typeof DevFeatureFlagsRoute
   '/_dev/monitoring': typeof DevMonitoringRoute
+  '/_landing/cong-thuc': typeof LandingCongThucRoute
+  '/_landing/gioi-thieu': typeof LandingGioiThieuRoute
+  '/_landing/lien-he': typeof LandingLienHeRoute
+  '/_landing/nhan-mau': typeof LandingNhanMauRoute
+  '/_landing/san-pham': typeof LandingSanPhamRouteWithChildren
+  '/_landing/tin-tuc': typeof LandingTinTucRouteWithChildren
   '/app/$': typeof AppSplatRoute
   '/auth/login': typeof AuthLoginRoute
   '/dev/$': typeof DevSplatRoute
@@ -187,7 +279,12 @@ export interface FileRoutesById {
   '/_dev/ui-kit/slider': typeof DevUiKitSliderRoute
   '/_dev/ui-kit/stepper': typeof DevUiKitStepperRoute
   '/_dev/ui-kit/tree': typeof DevUiKitTreeRoute
+  '/_landing/chinh-sach/$slug': typeof LandingChinhSachSlugRoute
+  '/_landing/san-pham/$slug': typeof LandingSanPhamSlugRoute
+  '/_landing/tin-tuc/$slug': typeof LandingTinTucSlugRoute
   '/api/proxy/$': typeof ApiProxySplatRoute
+  '/_landing/san-pham/': typeof LandingSanPhamIndexRoute
+  '/_landing/tin-tuc/': typeof LandingTinTucIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -200,6 +297,12 @@ export interface FileRouteTypes {
     | '/users'
     | '/feature-flags'
     | '/monitoring'
+    | '/cong-thuc'
+    | '/gioi-thieu'
+    | '/lien-he'
+    | '/nhan-mau'
+    | '/san-pham'
+    | '/tin-tuc'
     | '/app/$'
     | '/auth/login'
     | '/dev/$'
@@ -208,7 +311,12 @@ export interface FileRouteTypes {
     | '/ui-kit/slider'
     | '/ui-kit/stepper'
     | '/ui-kit/tree'
+    | '/chinh-sach/$slug'
+    | '/san-pham/$slug'
+    | '/tin-tuc/$slug'
     | '/api/proxy/$'
+    | '/san-pham/'
+    | '/tin-tuc/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
@@ -219,6 +327,10 @@ export interface FileRouteTypes {
     | '/users'
     | '/feature-flags'
     | '/monitoring'
+    | '/cong-thuc'
+    | '/gioi-thieu'
+    | '/lien-he'
+    | '/nhan-mau'
     | '/app/$'
     | '/auth/login'
     | '/dev/$'
@@ -227,7 +339,12 @@ export interface FileRouteTypes {
     | '/ui-kit/slider'
     | '/ui-kit/stepper'
     | '/ui-kit/tree'
+    | '/chinh-sach/$slug'
+    | '/san-pham/$slug'
+    | '/tin-tuc/$slug'
     | '/api/proxy/$'
+    | '/san-pham'
+    | '/tin-tuc'
   id:
     | '__root__'
     | '/$'
@@ -240,6 +357,12 @@ export interface FileRouteTypes {
     | '/_app/users'
     | '/_dev/feature-flags'
     | '/_dev/monitoring'
+    | '/_landing/cong-thuc'
+    | '/_landing/gioi-thieu'
+    | '/_landing/lien-he'
+    | '/_landing/nhan-mau'
+    | '/_landing/san-pham'
+    | '/_landing/tin-tuc'
     | '/app/$'
     | '/auth/login'
     | '/dev/$'
@@ -249,7 +372,12 @@ export interface FileRouteTypes {
     | '/_dev/ui-kit/slider'
     | '/_dev/ui-kit/stepper'
     | '/_dev/ui-kit/tree'
+    | '/_landing/chinh-sach/$slug'
+    | '/_landing/san-pham/$slug'
+    | '/_landing/tin-tuc/$slug'
     | '/api/proxy/$'
+    | '/_landing/san-pham/'
+    | '/_landing/tin-tuc/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -344,6 +472,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LandingIndexRouteImport
       parentRoute: typeof LandingRoute
     }
+    '/_landing/cong-thuc': {
+      id: '/_landing/cong-thuc'
+      path: '/cong-thuc'
+      fullPath: '/cong-thuc'
+      preLoaderRoute: typeof LandingCongThucRouteImport
+      parentRoute: typeof LandingRoute
+    }
+    '/_landing/gioi-thieu': {
+      id: '/_landing/gioi-thieu'
+      path: '/gioi-thieu'
+      fullPath: '/gioi-thieu'
+      preLoaderRoute: typeof LandingGioiThieuRouteImport
+      parentRoute: typeof LandingRoute
+    }
+    '/_landing/lien-he': {
+      id: '/_landing/lien-he'
+      path: '/lien-he'
+      fullPath: '/lien-he'
+      preLoaderRoute: typeof LandingLienHeRouteImport
+      parentRoute: typeof LandingRoute
+    }
+    '/_landing/nhan-mau': {
+      id: '/_landing/nhan-mau'
+      path: '/nhan-mau'
+      fullPath: '/nhan-mau'
+      preLoaderRoute: typeof LandingNhanMauRouteImport
+      parentRoute: typeof LandingRoute
+    }
+    '/_landing/san-pham': {
+      id: '/_landing/san-pham'
+      path: '/san-pham'
+      fullPath: '/san-pham'
+      preLoaderRoute: typeof LandingSanPhamRouteImport
+      parentRoute: typeof LandingRoute
+    }
+    '/_landing/tin-tuc': {
+      id: '/_landing/tin-tuc'
+      path: '/tin-tuc'
+      fullPath: '/tin-tuc'
+      preLoaderRoute: typeof LandingTinTucRouteImport
+      parentRoute: typeof LandingRoute
+    }
     '/app/$': {
       id: '/app/$'
       path: '/app/$'
@@ -400,6 +570,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevUiKitTreeRouteImport
       parentRoute: typeof DevRoute
     }
+    '/_landing/chinh-sach/$slug': {
+      id: '/_landing/chinh-sach/$slug'
+      path: '/chinh-sach/$slug'
+      fullPath: '/chinh-sach/$slug'
+      preLoaderRoute: typeof LandingChinhSachSlugRouteImport
+      parentRoute: typeof LandingRoute
+    }
+    '/_landing/san-pham/': {
+      id: '/_landing/san-pham/'
+      path: '/'
+      fullPath: '/san-pham/'
+      preLoaderRoute: typeof LandingSanPhamIndexRouteImport
+      parentRoute: typeof LandingSanPhamRoute
+    }
+    '/_landing/san-pham/$slug': {
+      id: '/_landing/san-pham/$slug'
+      path: '/$slug'
+      fullPath: '/san-pham/$slug'
+      preLoaderRoute: typeof LandingSanPhamSlugRouteImport
+      parentRoute: typeof LandingSanPhamRoute
+    }
+    '/_landing/tin-tuc/': {
+      id: '/_landing/tin-tuc/'
+      path: '/'
+      fullPath: '/tin-tuc/'
+      preLoaderRoute: typeof LandingTinTucIndexRouteImport
+      parentRoute: typeof LandingTinTucRoute
+    }
+    '/_landing/tin-tuc/$slug': {
+      id: '/_landing/tin-tuc/$slug'
+      path: '/$slug'
+      fullPath: '/tin-tuc/$slug'
+      preLoaderRoute: typeof LandingTinTucSlugRouteImport
+      parentRoute: typeof LandingTinTucRoute
+    }
     '/api/proxy/$': {
       id: '/api/proxy/$'
       path: '/api/proxy/$'
@@ -444,12 +649,54 @@ const DevRouteChildren: DevRouteChildren = {
 
 const DevRouteWithChildren = DevRoute._addFileChildren(DevRouteChildren)
 
+interface LandingSanPhamRouteChildren {
+  LandingSanPhamSlugRoute: typeof LandingSanPhamSlugRoute
+  LandingSanPhamIndexRoute: typeof LandingSanPhamIndexRoute
+}
+
+const LandingSanPhamRouteChildren: LandingSanPhamRouteChildren = {
+  LandingSanPhamSlugRoute: LandingSanPhamSlugRoute,
+  LandingSanPhamIndexRoute: LandingSanPhamIndexRoute,
+}
+
+const LandingSanPhamRouteWithChildren = LandingSanPhamRoute._addFileChildren(
+  LandingSanPhamRouteChildren,
+)
+
+interface LandingTinTucRouteChildren {
+  LandingTinTucSlugRoute: typeof LandingTinTucSlugRoute
+  LandingTinTucIndexRoute: typeof LandingTinTucIndexRoute
+}
+
+const LandingTinTucRouteChildren: LandingTinTucRouteChildren = {
+  LandingTinTucSlugRoute: LandingTinTucSlugRoute,
+  LandingTinTucIndexRoute: LandingTinTucIndexRoute,
+}
+
+const LandingTinTucRouteWithChildren = LandingTinTucRoute._addFileChildren(
+  LandingTinTucRouteChildren,
+)
+
 interface LandingRouteChildren {
+  LandingCongThucRoute: typeof LandingCongThucRoute
+  LandingGioiThieuRoute: typeof LandingGioiThieuRoute
+  LandingLienHeRoute: typeof LandingLienHeRoute
+  LandingNhanMauRoute: typeof LandingNhanMauRoute
+  LandingSanPhamRoute: typeof LandingSanPhamRouteWithChildren
+  LandingTinTucRoute: typeof LandingTinTucRouteWithChildren
   LandingIndexRoute: typeof LandingIndexRoute
+  LandingChinhSachSlugRoute: typeof LandingChinhSachSlugRoute
 }
 
 const LandingRouteChildren: LandingRouteChildren = {
+  LandingCongThucRoute: LandingCongThucRoute,
+  LandingGioiThieuRoute: LandingGioiThieuRoute,
+  LandingLienHeRoute: LandingLienHeRoute,
+  LandingNhanMauRoute: LandingNhanMauRoute,
+  LandingSanPhamRoute: LandingSanPhamRouteWithChildren,
+  LandingTinTucRoute: LandingTinTucRouteWithChildren,
   LandingIndexRoute: LandingIndexRoute,
+  LandingChinhSachSlugRoute: LandingChinhSachSlugRoute,
 }
 
 const LandingRouteWithChildren =
