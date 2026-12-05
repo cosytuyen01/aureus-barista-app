@@ -3,7 +3,7 @@
  * ----------------
  * Vỏ cho ngăn chi tiết: header gọn + tabs.
  *
- * Giữ luồng render ba nhánh —
+ * Port từ Landsoft-One-Web, giữ đúng luồng render ba nhánh của bản gốc —
  * rỗng / đang tải / đầy đủ là ba khối tách biệt, không dồn chung một biến
  * `header` rồi bật/tắt bằng điều kiện — với các điều chỉnh cho Eco:
  *
@@ -23,13 +23,15 @@
  * cho khớp tài liệu tham chiếu.
  */
 
-import { ChevronDownIcon, ChevronUpIcon, type LucideIcon } from "lucide-react"
-
+import { AppImage } from "@/components/data-display/app-image"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-
+import AppHugeIcon, {
+  type AppIconSource,
+} from "@/components/general/app-huge-icon"
 import { DetailPanelTabs, type DetailTab } from "./detail-panel-tabs"
 import { ReactNode } from "react"
+import AppTitle from "@/components/general/app-title"
 
 /** Dải nội dung header cao cố định — badge và title cùng canh theo mốc này. */
 export const detailPanelHeaderRowHeightClass =
@@ -48,7 +50,7 @@ const panelBadgeVariants: Record<PanelBadgeVariant, string> = {
 
 export interface PanelBadgeProps {
   variant?: PanelBadgeVariant
-  icon?: LucideIcon
+  icon?: AppIconSource
   children: React.ReactNode
   className?: string
 }
@@ -69,14 +71,16 @@ export function PanelBadge({
         className
       )}
     >
-      {Icon && <Icon size={11} className="shrink-0" aria-hidden />}
+      {Icon && (
+        <AppHugeIcon icon={Icon} size={11} className="shrink-0" aria-hidden />
+      )}
       {children}
     </span>
   )
 }
 
 interface DetailPanelShellProps<T extends string> {
-  icon?: LucideIcon
+  icon?: AppIconSource
   title?: string
   /** Badge gọn cạnh title — dùng `<PanelBadge>`. */
   badge?: React.ReactNode
@@ -96,6 +100,7 @@ interface DetailPanelShellProps<T extends string> {
   emptyState?: React.ReactNode
   isVisible?: boolean
   isLoading?: boolean
+  backgroundSrc?: string
   className?: string
 }
 
@@ -123,6 +128,7 @@ export function DetailPanelShell<T extends string>({
   isVisible = true,
   isLoading,
   className,
+  backgroundSrc,
 }: DetailPanelShellProps<T>) {
   // Chưa có gì để hiện chi tiết — không có title/icon thật để vẽ header, nên
   // không vẽ header. Khớp nhánh đầu của bản gốc: chỉ còn `emptyState`.
@@ -162,15 +168,26 @@ export function DetailPanelShell<T extends string>({
     <div
       className={cn(
         "flex h-full min-h-0 flex-col overflow-hidden bg-background",
+        backgroundSrc && "relative isolate bg-card",
         className
       )}
     >
+      {backgroundSrc && (
+        <AppImage
+          src={backgroundSrc}
+          sizes="400px"
+          alt=""
+          className="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-bottom opacity-50 dark:opacity-40"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       {/* Header */}
       {title && (
-        <div className="flex min-h-9 shrink-0 items-center gap-2 border-b px-4 py-1.5">
+        <div className="flex min-h-9 shrink-0 items-center gap-2 px-3 py-1.5">
           {Icon && (
             <div className="flex size-7 shrink-0 items-center justify-center rounded-md text-primary">
-              <Icon className="size-4" aria-hidden />
+              <AppHugeIcon icon={Icon} className="size-4" aria-hidden />
             </div>
           )}
 
@@ -180,9 +197,7 @@ export function DetailPanelShell<T extends string>({
               detailPanelHeaderRowHeightClass
             )}
           >
-            <span className="flex min-w-0 items-center truncate text-sm font-medium">
-              {title}
-            </span>
+            <AppTitle level={6}>{title}</AppTitle>
             {badge ? (
               <div
                 className={cn(
@@ -211,9 +226,17 @@ export function DetailPanelShell<T extends string>({
               className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
             >
               {isCollapsed ? (
-                <ChevronUpIcon className="size-3.5" />
+                <AppHugeIcon
+                  icon="ChevronUpIcon"
+                  className="size-3.5"
+                  aria-hidden
+                />
               ) : (
-                <ChevronDownIcon className="size-3.5" />
+                <AppHugeIcon
+                  icon="ChevronDownIcon"
+                  className="size-3.5"
+                  aria-hidden
+                />
               )}
             </Button>
           )}
@@ -225,6 +248,7 @@ export function DetailPanelShell<T extends string>({
       {!isCollapsed &&
         (tabs.length > 1 ? (
           <DetailPanelTabs
+            transparentBackground={!!backgroundSrc}
             tabs={tabs}
             defaultTab={defaultTab}
             activeTab={activeTab}
@@ -243,16 +267,22 @@ export function DetailPanelShell<T extends string>({
 export interface DetailPanelContentProps {
   className?: string
   children: ReactNode
+  /** Let a child Scroller own scrolling while this wrapper supplies layout. */
+  scrollMode?: "self" | "child"
 }
 
 export function DetailPanelContent({
   children,
   className,
+  scrollMode = "self",
 }: DetailPanelContentProps) {
   return (
     <div
       className={cn(
-        "h-full min-h-0 flex-1 overflow-y-auto bg-muted/10 p-3",
+        "h-full min-h-0 flex-1 bg-muted/10 p-3",
+        scrollMode === "child"
+          ? "flex flex-col gap-3 overflow-hidden"
+          : "overflow-y-auto",
         className
       )}
     >

@@ -16,28 +16,36 @@ export {
   DEFAULT_EXCEL_ACCEPT,
   DEFAULT_EXCEL_MAX_BYTES,
   TableExcelActions,
-} from "./excel";
-export type { TableExcelActionsLabels, TableExcelActionsProps } from "./excel";
-export { TableColumnVisibilityMenu } from "./table-column-visibility-menu";
-export { TableDensityToggle } from "./table-density-toggle";
-export { TableEmptyState } from "./table-empty-state";
+} from "./excel"
+export type { TableExcelActionsLabels, TableExcelActionsProps } from "./excel"
+export { TableColumnVisibilityMenu } from "./table-column-visibility-menu"
+export { TableDensityToggle } from "./table-density-toggle"
+export { TableEmptyState } from "./table-empty-state"
 export {
   TableExportButton,
   type TableExportButtonLabels,
-} from "./table-export-button";
-export { TableFilterToggle } from "./table-filter-toggle";
+} from "./table-export-button"
+export { TableFilterToggle } from "./table-filter-toggle"
+// Compat shim — implementation thật ở `@/components/layout/app-dynamic-filters`.
 export {
   TableFilters,
   type TableFiltersLabels,
+  type TableFiltersProps,
   useTableFilters,
-} from "./table-filters";
-export { TableFullscreenToggle } from "./table-fullscreen-toggle";
-export { TableGlobalFilterInput } from "./table-global-filter-input";
-export { TableProgressBar } from "./table-progress-bar";
+} from "./table-filters"
+export {
+  AppDynamicFilters,
+  type AppDynamicFiltersLabels,
+  type AppDynamicFiltersProps,
+  useAppDynamicFilters,
+} from "@/components/layout/app-dynamic-filters"
+export { TableFullscreenToggle } from "./table-fullscreen-toggle"
+export { TableGlobalFilterInput } from "./table-global-filter-input"
+export { TableProgressBar } from "./table-progress-bar"
 export {
   TableProvider,
   useOptionalTableContext,
   useTableContext,
-} from "./table-provider";
-export { getTableSelectColumn } from "./table-select-column";
-export { TableToolbarInternalButtons } from "./table-toolbar-internal-buttons";
+} from "./table-provider"
+export { getTableSelectColumn } from "./table-select-column"
+export { TableToolbarInternalButtons } from "./table-toolbar-internal-buttons"

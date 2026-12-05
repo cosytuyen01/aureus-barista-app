@@ -1,21 +1,12 @@
-import type { Column, ColumnMeta, Table } from "@tanstack/react-table";
-import {
-  CalendarIcon,
-  Check,
-  ChevronsUpDown,
-  GripVertical,
-  ListFilter,
-  Trash2,
-} from "lucide-react";
-import { parseAsStringEnum } from "@/lib/url-state/search-schemas";
-import { useSearchState } from "@/lib/url-state/use-search-state";
-import * as React from "react";
+import type { Column, ColumnMeta, Table } from "@tanstack/react-table"
+import * as React from "react"
 
-import { DataTableRangeFilter } from "@/components/data-table/inputs/data-table-range-filter";
-import type { DataTableRangeFilterLabels } from "@/components/data-table/inputs/data-table-range-filter";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { DataTableRangeFilter } from "@/components/data-table/inputs/data-table-range-filter"
+import AppHugeIcon from "@/components/general/app-huge-icon"
+import type { DataTableRangeFilterLabels } from "@/components/data-table/inputs/data-table-range-filter"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Command,
   CommandEmpty,
@@ -23,7 +14,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
+} from "@/components/ui/command"
 import {
   Faceted,
   FacetedBadgeList,
@@ -34,13 +25,13 @@ import {
   FacetedItem,
   FacetedList,
   FacetedTrigger,
-} from "@/components/ui/faceted";
-import { Input } from "@/components/ui/input";
+} from "@/components/ui/faceted"
+import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
@@ -48,76 +39,76 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/components/ui/select"
 import {
   Sortable,
   SortableContent,
   SortableItem,
   SortableItemHandle,
   SortableOverlay,
-} from "@/components/ui/sortable";
-import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { formatDate } from "@/lib/table/format";
-import { useTableLocalization } from "@/lib/table/localization";
-import type { TableLocalization } from "@/types/table";
-import { generateId } from "@/lib/id";
-import { cn } from "@/lib/utils";
-import { dataTableConfig } from "../config";
-import {
-  getDefaultFilterOperator,
-  getFilterOperators,
-} from "../lib/data-table";
-import { getFiltersStateParser } from "../lib/parsers";
+} from "@/components/ui/sortable"
+import { useDebouncedCallback } from "@/hooks/use-debounced-callback"
+import { formatDate } from "@/lib/table/format"
+import { useTableLocalization } from "@/lib/table/localization"
+import type { TableLocalization } from "@/types/table"
+import { generateId } from "@/lib/id"
+import { cn } from "@/lib/utils"
+import { dataTableConfig } from "../config"
+import { getDefaultFilterOperator, getFilterOperators } from "../lib/data-table"
+import { getFiltersStateParser } from "../lib/parsers"
 import type {
   ExtendedColumnFilter,
   FilterOperator,
   JoinOperator,
-} from "../types";
+} from "../types"
+import { parseAsStringEnum } from "@/lib/url-state/search-schemas"
+import { useSearchState } from "@/lib/url-state/use-search-state"
 
-const DEBOUNCE_MS = 300;
-const FILTER_SHORTCUT_KEY = "f";
-const REMOVE_FILTER_SHORTCUTS = ["backspace", "delete"];
+const DEBOUNCE_MS = 300
+const FILTER_SHORTCUT_KEY = "f"
+const REMOVE_FILTER_SHORTCUTS = ["backspace", "delete"]
 
 export interface DataTableFilterListLabels {
-  trigger: string;
-  filters: string;
-  noFiltersApplied: string;
-  modifyFilters: string;
-  addFilters: string;
-  addFilter: string;
-  resetFilters: string;
-  selectJoinOperator: string;
-  where: string;
-  selectField: string;
-  searchFields: string;
-  noFieldsFound: string;
-  searchOptions: string;
-  noOptionsFound: string;
-  selectOption: string;
-  selectOptions: string;
-  enterValue: string;
-  pickDate: string;
-  trueValue: string;
-  falseValue: string;
-  selectedCount: string;
-  filterIsEmpty: string;
-  filterIsNotEmpty: string;
-  filterValue: string;
-  filterValues: string;
-  booleanFilter: string;
-  dateFilter: string;
-  selectDate: string;
-  selectDateRange: string;
-  searchOptionsAria: string;
-  range?: Partial<DataTableRangeFilterLabels>;
+  trigger: string
+  filters: string
+  noFiltersApplied: string
+  modifyFilters: string
+  addFilters: string
+  addFilter: string
+  resetFilters: string
+  selectJoinOperator: string
+  where: string
+  selectField: string
+  searchFields: string
+  noFieldsFound: string
+  searchOptions: string
+  noOptionsFound: string
+  selectOption: string
+  selectOptions: string
+  enterValue: string
+  pickDate: string
+  trueValue: string
+  falseValue: string
+  selectedCount: string
+  filterIsEmpty: string
+  filterIsNotEmpty: string
+  filterValue: string
+  filterValues: string
+  booleanFilter: string
+  dateFilter: string
+  selectDate: string
+  selectDateRange: string
+  searchOptionsAria: string
+  range?: Partial<DataTableRangeFilterLabels>
 }
 
-interface DataTableFilterListProps<TData>
-  extends React.ComponentProps<typeof PopoverContent> {
-  table: Table<TData>;
-  debounceMs?: number;
-  disabled?: boolean;
-  labels?: Partial<DataTableFilterListLabels>;
+interface DataTableFilterListProps<TData> extends React.ComponentProps<
+  typeof PopoverContent
+> {
+  table: Table<TData>
+  debounceMs?: number
+  disabled?: boolean
+  labels?: Partial<DataTableFilterListLabels>
 }
 
 export function DataTableFilterList<TData>({
@@ -127,7 +118,7 @@ export function DataTableFilterList<TData>({
   labels,
   ...props
 }: DataTableFilterListProps<TData>) {
-  const loc = useTableLocalization(table);
+  const loc = useTableLocalization(table)
   const l = {
     trigger: labels?.trigger ?? loc.filters.trigger,
     filters: labels?.filters ?? loc.filters.filters,
@@ -142,39 +133,39 @@ export function DataTableFilterList<TData>({
     selectField: labels?.selectField ?? loc.filters.selectField,
     searchFields: labels?.searchFields ?? loc.filters.searchFields,
     noFieldsFound: labels?.noFieldsFound ?? loc.filters.noFieldsFound,
-  };
+  }
 
-  const id = React.useId();
-  const labelId = React.useId();
-  const descriptionId = React.useId();
-  const [open, setOpen] = React.useState(false);
-  const addButtonRef = React.useRef<HTMLButtonElement>(null);
+  const id = React.useId()
+  const labelId = React.useId()
+  const descriptionId = React.useId()
+  const [open, setOpen] = React.useState(false)
+  const addButtonRef = React.useRef<HTMLButtonElement>(null)
 
   const columns = React.useMemo(() => {
     return table
       .getAllColumns()
-      .filter((column) => column.columnDef.enableColumnFilter);
-  }, [table]);
+      .filter((column) => column.columnDef.enableColumnFilter)
+  }, [table])
 
   const [filters, setFilters] = useSearchState(
     table.options.meta?.queryKeys?.filters ?? "filters",
     getFiltersStateParser<TData>(columns.map((field) => field.id))
       .withDefault([])
-      .withOptions({ clearOnDefault: true }),
-  );
-  const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
+      .withOptions({ clearOnDefault: true })
+  )
+  const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs)
 
   const [joinOperator, setJoinOperator] = useSearchState(
     table.options.meta?.queryKeys?.joinOperator ?? "",
     parseAsStringEnum(["and", "or"]).withDefault("and").withOptions({
       clearOnDefault: true,
-    }),
-  );
+    })
+  )
 
   const onFilterAdd = React.useCallback(() => {
-    const column = columns[0];
+    const column = columns[0]
 
-    if (!column) return;
+    if (!column) return
 
     debouncedSetFilters([
       ...filters,
@@ -183,48 +174,48 @@ export function DataTableFilterList<TData>({
         value: "",
         variant: column.columnDef.meta?.variant ?? "text",
         operator: getDefaultFilterOperator(
-          column.columnDef.meta?.variant ?? "text",
+          column.columnDef.meta?.variant ?? "text"
         ),
         filterId: generateId({ length: 8 }),
       },
-    ]);
-  }, [columns, filters, debouncedSetFilters]);
+    ])
+  }, [columns, filters, debouncedSetFilters])
 
   const onFilterUpdate = React.useCallback(
     (
       filterId: string,
-      updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
+      updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>
     ) => {
       debouncedSetFilters((prevFilters) => {
         const updatedFilters = prevFilters.map((filter) => {
           if (filter.filterId === filterId) {
-            return { ...filter, ...updates } as ExtendedColumnFilter<TData>;
+            return { ...filter, ...updates } as ExtendedColumnFilter<TData>
           }
-          return filter;
-        });
-        return updatedFilters;
-      });
+          return filter
+        })
+        return updatedFilters
+      })
     },
-    [debouncedSetFilters],
-  );
+    [debouncedSetFilters]
+  )
 
   const onFilterRemove = React.useCallback(
     (filterId: string) => {
       const updatedFilters = filters.filter(
-        (filter) => filter.filterId !== filterId,
-      );
-      void setFilters(updatedFilters);
+        (filter) => filter.filterId !== filterId
+      )
+      void setFilters(updatedFilters)
       requestAnimationFrame(() => {
-        addButtonRef.current?.focus();
-      });
+        addButtonRef.current?.focus()
+      })
     },
-    [filters, setFilters],
-  );
+    [filters, setFilters]
+  )
 
   const onFiltersReset = React.useCallback(() => {
-    void setFilters(null);
-    void setJoinOperator("and");
-  }, [setFilters, setJoinOperator]);
+    void setFilters(null)
+    void setJoinOperator("and")
+  }, [setFilters, setJoinOperator])
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -234,7 +225,7 @@ export function DataTableFilterList<TData>({
         (event.target instanceof HTMLElement &&
           event.target.contentEditable === "true")
       ) {
-        return;
+        return
       }
 
       if (
@@ -242,14 +233,14 @@ export function DataTableFilterList<TData>({
         (event.ctrlKey || event.metaKey) &&
         event.shiftKey
       ) {
-        event.preventDefault();
-        setOpen((prev) => !prev);
+        event.preventDefault()
+        setOpen((prev) => !prev)
       }
     }
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
 
   const onTriggerKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -257,12 +248,12 @@ export function DataTableFilterList<TData>({
         REMOVE_FILTER_SHORTCUTS.includes(event.key.toLowerCase()) &&
         filters.length > 0
       ) {
-        event.preventDefault();
-        onFilterRemove(filters[filters.length - 1]?.filterId ?? "");
+        event.preventDefault()
+        onFilterRemove(filters[filters.length - 1]?.filterId ?? "")
       }
     },
-    [filters, onFilterRemove],
-  );
+    [filters, onFilterRemove]
+  )
 
   return (
     <Sortable
@@ -278,12 +269,12 @@ export function DataTableFilterList<TData>({
             onKeyDown={onTriggerKeyDown}
             disabled={disabled}
           >
-            <ListFilter className="text-muted-foreground" />
+            <AppHugeIcon icon="FilterIcon" className="text-muted-foreground" />
             {l.trigger}
             {filters.length > 0 && (
               <Badge
                 variant="secondary"
-                className="h-[18.24px] rounded-[3.2px] px-[5.12px] font-mono font-normal text-[10.4px]"
+                className="h-[18.24px] rounded-[3.2px] px-[5.12px] font-mono text-[10.4px] font-normal"
               >
                 {filters.length}
               </Badge>
@@ -297,14 +288,14 @@ export function DataTableFilterList<TData>({
           {...props}
         >
           <div className="flex flex-col gap-1">
-            <h4 id={labelId} className="font-medium leading-none">
+            <h4 id={labelId} className="leading-none font-medium">
               {filters.length > 0 ? l.filters : l.noFiltersApplied}
             </h4>
             <p
               id={descriptionId}
               className={cn(
-                "text-muted-foreground text-sm",
-                filters.length > 0 && "sr-only",
+                "text-sm text-muted-foreground",
+                filters.length > 0 && "sr-only"
               )}
             >
               {filters.length > 0 ? l.modifyFilters : l.addFilters}
@@ -364,22 +355,22 @@ export function DataTableFilterList<TData>({
         </div>
       </SortableOverlay>
     </Sortable>
-  );
+  )
 }
 
 interface DataTableFilterItemProps<TData> {
-  filter: ExtendedColumnFilter<TData>;
-  index: number;
-  filterItemId: string;
-  joinOperator: JoinOperator;
-  setJoinOperator: (value: JoinOperator) => void;
-  columns: Column<TData>[];
-  labels?: Partial<DataTableFilterListLabels>;
+  filter: ExtendedColumnFilter<TData>
+  index: number
+  filterItemId: string
+  joinOperator: JoinOperator
+  setJoinOperator: (value: JoinOperator) => void
+  columns: Column<TData>[]
+  labels?: Partial<DataTableFilterListLabels>
   onFilterUpdate: (
     filterId: string,
-    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
-  ) => void;
-  onFilterRemove: (filterId: string) => void;
+    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>
+  ) => void
+  onFilterRemove: (filterId: string) => void
 }
 
 function DataTableFilterItem<TData>({
@@ -394,20 +385,20 @@ function DataTableFilterItem<TData>({
   onFilterRemove,
 }: DataTableFilterItemProps<TData>) {
   // Không nhận `table` nên lấy qua context; thiếu provider thì rơi về mặc định.
-  const loc = useTableLocalization();
-  const [showFieldSelector, setShowFieldSelector] = React.useState(false);
-  const [showOperatorSelector, setShowOperatorSelector] = React.useState(false);
-  const [showValueSelector, setShowValueSelector] = React.useState(false);
+  const loc = useTableLocalization()
+  const [showFieldSelector, setShowFieldSelector] = React.useState(false)
+  const [showOperatorSelector, setShowOperatorSelector] = React.useState(false)
+  const [showValueSelector, setShowValueSelector] = React.useState(false)
 
-  const column = columns.find((column) => column.id === filter.id);
+  const column = columns.find((column) => column.id === filter.id)
 
-  const joinOperatorListboxId = `${filterItemId}-join-operator-listbox`;
-  const fieldListboxId = `${filterItemId}-field-listbox`;
-  const operatorListboxId = `${filterItemId}-operator-listbox`;
-  const inputId = `${filterItemId}-input`;
+  const joinOperatorListboxId = `${filterItemId}-join-operator-listbox`
+  const fieldListboxId = `${filterItemId}-field-listbox`
+  const operatorListboxId = `${filterItemId}-operator-listbox`
+  const inputId = `${filterItemId}-input`
 
-  const columnMeta = column?.columnDef.meta;
-  const filterOperators = getFilterOperators(filter.variant);
+  const columnMeta = column?.columnDef.meta
+  const filterOperators = getFilterOperators(filter.variant)
 
   const onItemKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -415,16 +406,16 @@ function DataTableFilterItem<TData>({
         event.target instanceof HTMLInputElement ||
         event.target instanceof HTMLTextAreaElement
       ) {
-        return;
+        return
       }
 
       if (showFieldSelector || showOperatorSelector || showValueSelector) {
-        return;
+        return
       }
 
       if (REMOVE_FILTER_SHORTCUTS.includes(event.key.toLowerCase())) {
-        event.preventDefault();
-        onFilterRemove(filter.filterId);
+        event.preventDefault()
+        onFilterRemove(filter.filterId)
       }
     },
     [
@@ -433,10 +424,10 @@ function DataTableFilterItem<TData>({
       showOperatorSelector,
       showValueSelector,
       onFilterRemove,
-    ],
-  );
+    ]
+  )
 
-  if (!column) return null;
+  if (!column) return null
 
   return (
     <SortableItem value={filter.filterId} asChild>
@@ -449,7 +440,7 @@ function DataTableFilterItem<TData>({
       >
         <div className="min-w-[72px] text-center">
           {index === 0 ? (
-            <span className="text-muted-foreground text-sm">
+            <span className="text-sm text-muted-foreground">
               {labels?.where ?? loc.filters.where}
             </span>
           ) : index === 1 ? (
@@ -458,7 +449,9 @@ function DataTableFilterItem<TData>({
               onValueChange={(value: JoinOperator) => setJoinOperator(value)}
             >
               <SelectTrigger
-                aria-label={labels?.selectJoinOperator ?? loc.filters.selectJoinOperator}
+                aria-label={
+                  labels?.selectJoinOperator ?? loc.filters.selectJoinOperator
+                }
                 aria-controls={joinOperatorListboxId}
                 className="rounded lowercase"
               >
@@ -479,7 +472,7 @@ function DataTableFilterItem<TData>({
               </SelectContent>
             </Select>
           ) : (
-            <span className="text-muted-foreground text-sm">
+            <span className="text-sm text-muted-foreground">
               {joinOperator}
             </span>
           )}
@@ -493,9 +486,11 @@ function DataTableFilterItem<TData>({
             >
               <span className="truncate">
                 {columns.find((column) => column.id === filter.id)?.columnDef
-                  .meta?.label ?? labels?.selectField ?? loc.filters.selectField}
+                  .meta?.label ??
+                  labels?.selectField ??
+                  loc.filters.selectField}
               </span>
-              <ChevronsUpDown className="opacity-50" />
+              <AppHugeIcon icon="ChevronsDownUpIcon" className="opacity-50" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -521,21 +516,22 @@ function DataTableFilterItem<TData>({
                           id: value as Extract<keyof TData, string>,
                           variant: column.columnDef.meta?.variant ?? "text",
                           operator: getDefaultFilterOperator(
-                            column.columnDef.meta?.variant ?? "text",
+                            column.columnDef.meta?.variant ?? "text"
                           ),
                           value: "",
-                        });
+                        })
 
-                        setShowFieldSelector(false);
+                        setShowFieldSelector(false)
                       }}
                     >
                       <span className="truncate">
                         {column.columnDef.meta?.label}
                       </span>
-                      <Check
+                      <AppHugeIcon
+                        icon="Tick01Icon"
                         className={cn(
                           "ml-auto",
-                          column.id === filter.id ? "opacity-100" : "opacity-0",
+                          column.id === filter.id ? "opacity-100" : "opacity-0"
                         )}
                       />
                     </CommandItem>
@@ -581,7 +577,7 @@ function DataTableFilterItem<TData>({
             </SelectGroup>
           </SelectContent>
         </Select>
-        <div className="min-w-36 max-w-60 flex-1">
+        <div className="max-w-60 min-w-36 flex-1">
           {onFilterInputRender({
             filter,
             inputId,
@@ -601,16 +597,16 @@ function DataTableFilterItem<TData>({
           className="size-8 rounded"
           onClick={() => onFilterRemove(filter.filterId)}
         >
-          <Trash2 />
+          <AppHugeIcon icon="Delete02Icon" />
         </Button>
         <SortableItemHandle asChild>
           <Button variant="outline" size="icon" className="size-8 rounded">
-            <GripVertical />
+            <AppHugeIcon icon="Drag01Icon" />
           </Button>
         </SortableItemHandle>
       </div>
     </SortableItem>
-  );
+  )
 }
 
 function onFilterInputRender<TData>({
@@ -624,50 +620,50 @@ function onFilterInputRender<TData>({
   labels,
   loc,
 }: {
-  filter: ExtendedColumnFilter<TData>;
-  inputId: string;
-  column: Column<TData>;
-  columnMeta?: ColumnMeta<TData, unknown>;
+  filter: ExtendedColumnFilter<TData>
+  inputId: string
+  column: Column<TData>
+  columnMeta?: ColumnMeta<TData, unknown>
   onFilterUpdate: (
     filterId: string,
-    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
-  ) => void;
-  showValueSelector: boolean;
-  setShowValueSelector: (value: boolean) => void;
-  labels?: Partial<DataTableFilterListLabels>;
+    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>
+  ) => void
+  showValueSelector: boolean
+  setShowValueSelector: (value: boolean) => void
+  labels?: Partial<DataTableFilterListLabels>
   /** Từ `useTableLocalization()` ở caller — hàm này không tự đọc context. */
-  loc: TableLocalization;
+  loc: TableLocalization
 }) {
   const l = {
     filterIsEmpty: (labels?.filterIsEmpty ?? loc.filters.filterIsEmpty).replace(
       "{label}",
-      columnMeta?.label ?? "",
+      columnMeta?.label ?? ""
     ),
     filterIsNotEmpty: (
       labels?.filterIsNotEmpty ?? loc.filters.filterIsNotEmpty
     ).replace("{label}", columnMeta?.label ?? ""),
     filterValue: (labels?.filterValue ?? loc.filters.filterValue).replace(
       "{label}",
-      columnMeta?.label ?? "",
+      columnMeta?.label ?? ""
     ),
     booleanFilter: (labels?.booleanFilter ?? loc.filters.booleanFilter).replace(
       "{label}",
-      columnMeta?.label ?? "",
+      columnMeta?.label ?? ""
     ),
     dateFilter: (labels?.dateFilter ?? loc.filters.dateFilter).replace(
       "{label}",
-      columnMeta?.label ?? "",
+      columnMeta?.label ?? ""
     ),
     selectDate: (labels?.selectDate ?? loc.filters.selectDate).replace(
       "{label}",
-      columnMeta?.label ?? "",
+      columnMeta?.label ?? ""
     ),
     selectDateRange: (
       labels?.selectDateRange ?? loc.filters.selectDateRange
     ).replace("{label}", columnMeta?.label ?? ""),
     filterValues: (labels?.filterValues ?? loc.filters.filterValues).replace(
       "{label}",
-      columnMeta?.label ?? "",
+      columnMeta?.label ?? ""
     ),
     searchOptionsAria: (
       labels?.searchOptionsAria ?? loc.filters.searchOptionsAria
@@ -681,7 +677,7 @@ function onFilterInputRender<TData>({
     searchOptions: labels?.searchOptions ?? loc.filters.searchOptions,
     noOptionsFound: labels?.noOptionsFound ?? loc.filters.noOptionsFound,
     selectedCount: labels?.selectedCount ?? loc.filters.selectedCount,
-  };
+  }
 
   if (filter.operator === "isEmpty" || filter.operator === "isNotEmpty") {
     return (
@@ -694,7 +690,7 @@ function onFilterInputRender<TData>({
         aria-live="polite"
         className="h-8 w-full rounded border bg-transparent dark:bg-input/30"
       />
-    );
+    )
   }
 
   switch (filter.variant) {
@@ -713,11 +709,10 @@ function onFilterInputRender<TData>({
             onFilterUpdate={onFilterUpdate}
             labels={labels?.range}
           />
-        );
+        )
       }
 
-      const isNumber =
-        filter.variant === "number" || filter.variant === "range";
+      const isNumber = filter.variant === "number" || filter.variant === "range"
 
       return (
         <Input
@@ -737,13 +732,13 @@ function onFilterInputRender<TData>({
             })
           }
         />
-      );
+      )
     }
 
     case "boolean": {
-      if (Array.isArray(filter.value)) return null;
+      if (Array.isArray(filter.value)) return null
 
-      const inputListboxId = `${inputId}-listbox`;
+      const inputListboxId = `${inputId}-listbox`
 
       return (
         <Select
@@ -773,21 +768,21 @@ function onFilterInputRender<TData>({
             </SelectGroup>
           </SelectContent>
         </Select>
-      );
+      )
     }
 
     case "select":
     case "multiSelect": {
-      const inputListboxId = `${inputId}-listbox`;
+      const inputListboxId = `${inputId}-listbox`
 
-      const multiple = filter.variant === "multiSelect";
+      const multiple = filter.variant === "multiSelect"
       const selectedValues = multiple
         ? Array.isArray(filter.value)
           ? filter.value
           : []
         : typeof filter.value === "string"
           ? filter.value
-          : undefined;
+          : undefined
 
       return (
         <Faceted
@@ -797,7 +792,7 @@ function onFilterInputRender<TData>({
           onValueChange={(value) => {
             onFilterUpdate(filter.filterId, {
               value,
-            });
+            })
           }}
           multiple={multiple}
         >
@@ -828,7 +823,7 @@ function onFilterInputRender<TData>({
               <FacetedGroup>
                 {columnMeta?.options?.map((option) => (
                   <FacetedItem key={option.value} value={option.value}>
-                    {option.icon && <option.icon />}
+                    {option.icon && <AppHugeIcon icon={option.icon} />}
                     <span>{option.label}</span>
                     {option.count && (
                       <span className="ml-auto font-mono text-xs">
@@ -841,33 +836,33 @@ function onFilterInputRender<TData>({
             </FacetedList>
           </FacetedContent>
         </Faceted>
-      );
+      )
     }
 
     case "date":
     case "dateRange": {
-      const inputListboxId = `${inputId}-listbox`;
+      const inputListboxId = `${inputId}-listbox`
 
       const dateValue = Array.isArray(filter.value)
         ? filter.value.filter(Boolean)
-        : [filter.value, filter.value].filter(Boolean);
+        : [filter.value, filter.value].filter(Boolean)
 
       const startDate = dateValue[0]
         ? new Date(Number(dateValue[0]))
-        : undefined;
-      const endDate = dateValue[1] ? new Date(Number(dateValue[1])) : undefined;
+        : undefined
+      const endDate = dateValue[1] ? new Date(Number(dateValue[1])) : undefined
 
       const isSameDate =
         startDate &&
         endDate &&
-        startDate.toDateString() === endDate.toDateString();
+        startDate.toDateString() === endDate.toDateString()
 
       const displayValue =
         filter.operator === "isBetween" && dateValue.length === 2 && !isSameDate
           ? `${formatDate(startDate, { month: "short" }, loc.dateLocale)} - ${formatDate(endDate, { month: "short" }, loc.dateLocale)}`
           : startDate
             ? formatDate(startDate, { month: "short" }, loc.dateLocale)
-            : l.pickDate;
+            : l.pickDate
 
       return (
         <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
@@ -879,10 +874,10 @@ function onFilterInputRender<TData>({
               variant="outline"
               className={cn(
                 "w-full justify-start rounded text-left font-normal",
-                !filter.value && "text-muted-foreground",
+                !filter.value && "text-muted-foreground"
               )}
             >
-              <CalendarIcon />
+              <AppHugeIcon icon="Calendar01Icon" />
               <span className="truncate">{displayValue}</span>
             </Button>
           </PopoverTrigger>
@@ -916,7 +911,7 @@ function onFilterInputRender<TData>({
                           (date.to?.getTime() ?? "").toString(),
                         ]
                       : [],
-                  });
+                  })
                 }}
               />
             ) : (
@@ -931,17 +926,17 @@ function onFilterInputRender<TData>({
                 onSelect={(date) => {
                   onFilterUpdate(filter.filterId, {
                     value: (date?.getTime() ?? "").toString(),
-                  });
-                  setShowValueSelector(false);
+                  })
+                  setShowValueSelector(false)
                 }}
               />
             )}
           </PopoverContent>
         </Popover>
-      );
+      )
     }
 
     default:
-      return null;
+      return null
   }
 }

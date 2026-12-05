@@ -1,9 +1,9 @@
+import { AppActionsMenuContent } from "./app-actions-menu-content"
 import * as React from "react"
 import { memo, useMemo, useState } from "react"
 import { AppHugeIcon, type IconName } from "@/components/general"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -18,7 +18,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { NoteConfirmDialog } from "../feedback"
-import StatusDialog, { type StatusDialogVariant } from "../feedback/status-dialog"
+import StatusDialog, {
+  type StatusDialogVariant,
+} from "../feedback/status-dialog"
 import {
   CLUSTER_CONFIG,
   CONFIRM_TEMPLATES,
@@ -116,6 +118,7 @@ const SIZE_CONFIG: Record<
   {
     triggerSize: "icon-sm" | "icon" | "icon-lg"
     labeledSize: "sm" | "default" | "lg"
+    textClassName: string
     /** className Tailwind cho AppHugeIcon (override default size của Button) */
     iconClassName: string
     /** AppHugeIcon size prop (stroke + viewBox) */
@@ -125,18 +128,21 @@ const SIZE_CONFIG: Record<
   sm: {
     triggerSize: "icon-sm",
     labeledSize: "sm",
+    textClassName: "text-xs",
     iconClassName: "size-3.5",
     iconSize: 14,
   },
   md: {
     triggerSize: "icon",
     labeledSize: "default",
+    textClassName: "text-sm",
     iconClassName: "size-4",
     iconSize: 16,
   },
   lg: {
     triggerSize: "icon-lg",
     labeledSize: "lg",
+    textClassName: "text-base",
     iconClassName: "size-5",
     iconSize: 18,
   },
@@ -291,7 +297,7 @@ function ActionsButtonComponent({
         aria-label={title}
         className={cn(
           "shadow-lg backdrop-blur-2xl",
-          showTitle && "gap-2 px-3",
+          showTitle && ["gap-2 px-3", sizeCfg.textClassName],
           OUTLINE_VARIANT_CLASSES[variant],
           // !showTitle && GHOST_VARIANT_CLASSES[variant],
           item.className
@@ -394,18 +400,19 @@ function ActionsButtonComponent({
                 icon={icon}
                 size={iconSize ?? sizeCfg.iconSize}
                 className={iconClassName ?? sizeCfg.iconClassName}
+                strokeWidth={2.2}
                 aria-hidden
               />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
-        <DropdownMenuContent
+        <AppActionsMenuContent
           align="end"
-          className="w-56"
+          className="z-100 w-56"
           onClick={(e) => e.stopPropagation()}
         >
           {content}
-        </DropdownMenuContent>
+        </AppActionsMenuContent>
       </DropdownMenu>
       <TooltipContent>{title}</TooltipContent>
     </Tooltip>
@@ -414,9 +421,9 @@ function ActionsButtonComponent({
   const renderMoreButton = () =>
     renderDropdownTrigger({
       triggerKey: "__more",
-      icon: "MoreVerticalIcon",
+      icon: "EllipsisIcon",
       iconSize: 12,
-      iconClassName: "size-3",
+      iconClassName: "size-4",
       title: moreTitle ?? I18N.more,
       variant: "default",
       content: (
@@ -431,7 +438,7 @@ function ActionsButtonComponent({
                 <DropdownMenuSeparator />
               )}
               <DropdownMenuGroup>
-                <DropdownMenuLabel className="px-2 py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                <DropdownMenuLabel className="px-2 py-1 text-2xs font-medium tracking-wide text-muted-foreground uppercase">
                   {g.label}
                 </DropdownMenuLabel>
                 {g.items.map(renderDropdownItem)}
@@ -466,7 +473,21 @@ function ActionsButtonComponent({
     : "warning"
 
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
+    <div
+      /**
+       * Chặn lan click ở gốc: mọi thao tác trong `ActionsButton` — kể cả các
+       * nút bên trong hộp xác nhận — không được nổi lên `onRowClick` của bảng.
+       *
+       * Vì sao chặn ở đây đủ: `StatusDialog`/`NoteConfirmDialog` render qua
+       * Radix `Portal` (DOM nằm ở `document.body`) nhưng React event bubble
+       * theo CÂY REACT, không theo cây DOM — nên click vào nút "Xác nhận" /
+       * "Huỷ" trong hộp thoại vẫn nổi lên `<tr>` đang gắn `onClick` và mở nhầm
+       * sheet chi tiết. Các nút trigger bên ngoài đã tự `stopPropagation`, nên
+       * chặn thêm ở gốc không đổi hành vi của chúng.
+       */
+      onClick={(e) => e.stopPropagation()}
+      className={cn("flex items-center gap-1.5", className)}
+    >
       {directItems.map(renderDirectItem)}
       {clusters.map(renderClusterButton)}
       {needsMore && renderMoreButton()}

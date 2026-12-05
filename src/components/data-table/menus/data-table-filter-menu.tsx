@@ -1,12 +1,11 @@
-import type { Column, Table } from "@tanstack/react-table";
-import { BadgeCheck, CalendarIcon, ListFilter, Text, X } from "lucide-react";
-import { useSearchState } from "@/lib/url-state/use-search-state";
-import * as React from "react";
+import type { Column, Table } from "@tanstack/react-table"
+import * as React from "react"
 
-import { DataTableRangeFilter } from "@/components/data-table/inputs/data-table-range-filter";
-import type { DataTableRangeFilterLabels } from "@/components/data-table/inputs/data-table-range-filter";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { DataTableRangeFilter } from "@/components/data-table/inputs/data-table-range-filter"
+import AppHugeIcon from "@/components/general/app-huge-icon"
+import type { DataTableRangeFilterLabels } from "@/components/data-table/inputs/data-table-range-filter"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Command,
   CommandEmpty,
@@ -14,13 +13,13 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
-import { Input } from "@/components/ui/input";
+} from "@/components/ui/command"
+import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
@@ -28,52 +27,51 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { formatDate } from "@/lib/table/format";
-import { useTableLocalization } from "@/lib/table/localization";
-import { generateId } from "@/lib/id";
-import { cn } from "@/lib/utils";
-import type { TableLocalization } from "@/types/table";
-import {
-  getDefaultFilterOperator,
-  getFilterOperators,
-} from "../lib/data-table";
-import { getFiltersStateParser } from "../lib/parsers";
-import type { ExtendedColumnFilter, FilterOperator } from "../types";
+} from "@/components/ui/select"
+import { useDebouncedCallback } from "@/hooks/use-debounced-callback"
+import { formatDate } from "@/lib/table/format"
+import { useTableLocalization } from "@/lib/table/localization"
+import { generateId } from "@/lib/id"
+import { cn } from "@/lib/utils"
+import type { TableLocalization } from "@/types/table"
+import { getDefaultFilterOperator, getFilterOperators } from "../lib/data-table"
+import { getFiltersStateParser } from "../lib/parsers"
+import type { ExtendedColumnFilter, FilterOperator } from "../types"
+import { useSearchState } from "@/lib/url-state/use-search-state"
 
-const DEBOUNCE_MS = 300;
-const FILTER_SHORTCUT_KEY = "f";
-const REMOVE_FILTER_SHORTCUTS = ["backspace", "delete"];
+const DEBOUNCE_MS = 300
+const FILTER_SHORTCUT_KEY = "f"
+const REMOVE_FILTER_SHORTCUTS = ["backspace", "delete"]
 
 export interface DataTableFilterMenuLabels {
-  trigger: string;
-  resetAllFilters: string;
-  openFilterCommandMenu: string;
-  searchFields: string;
-  noFieldsFound: string;
-  noOptionsFound: string;
-  typeToAddFilter: string;
-  filterBy: string;
-  selectOption: string;
-  selectOptions: string;
-  searchOptions: string;
-  pickDate: string;
-  enterValue: string;
-  trueValue: string;
-  falseValue: string;
-  selectedCount: string;
-  filterIsEmpty: string;
-  filterIsNotEmpty: string;
-  range?: Partial<DataTableRangeFilterLabels>;
+  trigger: string
+  resetAllFilters: string
+  openFilterCommandMenu: string
+  searchFields: string
+  noFieldsFound: string
+  noOptionsFound: string
+  typeToAddFilter: string
+  filterBy: string
+  selectOption: string
+  selectOptions: string
+  searchOptions: string
+  pickDate: string
+  enterValue: string
+  trueValue: string
+  falseValue: string
+  selectedCount: string
+  filterIsEmpty: string
+  filterIsNotEmpty: string
+  range?: Partial<DataTableRangeFilterLabels>
 }
 
-interface DataTableFilterMenuProps<TData>
-  extends React.ComponentProps<typeof PopoverContent> {
-  table: Table<TData>;
-  debounceMs?: number;
-  disabled?: boolean;
-  labels?: Partial<DataTableFilterMenuLabels>;
+interface DataTableFilterMenuProps<TData> extends React.ComponentProps<
+  typeof PopoverContent
+> {
+  table: Table<TData>
+  debounceMs?: number
+  disabled?: boolean
+  labels?: Partial<DataTableFilterMenuLabels>
 }
 
 export function DataTableFilterMenu<TData>({
@@ -84,7 +82,7 @@ export function DataTableFilterMenu<TData>({
   className,
   ...props
 }: DataTableFilterMenuProps<TData>) {
-  const loc = useTableLocalization(table);
+  const loc = useTableLocalization(table)
   const l = {
     trigger: labels?.trigger ?? loc.filters.trigger,
     resetAllFilters: labels?.resetAllFilters ?? loc.filters.resetAllFilters,
@@ -104,35 +102,34 @@ export function DataTableFilterMenu<TData>({
     falseValue: labels?.falseValue ?? loc.filters.falseValue,
     selectedCount: labels?.selectedCount ?? loc.filters.selectedCount,
     filterIsEmpty: labels?.filterIsEmpty ?? loc.filters.filterIsEmpty,
-    filterIsNotEmpty:
-      labels?.filterIsNotEmpty ?? loc.filters.filterIsNotEmpty,
-  };
+    filterIsNotEmpty: labels?.filterIsNotEmpty ?? loc.filters.filterIsNotEmpty,
+  }
 
-  const id = React.useId();
+  const id = React.useId()
 
   const columns = React.useMemo(() => {
     return table
       .getAllColumns()
-      .filter((column) => column.columnDef.enableColumnFilter);
-  }, [table]);
+      .filter((column) => column.columnDef.enableColumnFilter)
+  }, [table])
 
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(false)
   const [selectedColumn, setSelectedColumn] =
-    React.useState<Column<TData> | null>(null);
-  const [inputValue, setInputValue] = React.useState("");
-  const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const inputRef = React.useRef<HTMLInputElement>(null);
+    React.useState<Column<TData> | null>(null)
+  const [inputValue, setInputValue] = React.useState("")
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const inputRef = React.useRef<HTMLInputElement>(null)
 
   const onOpenChange = React.useCallback((open: boolean) => {
-    setOpen(open);
+    setOpen(open)
 
     if (!open) {
       setTimeout(() => {
-        setSelectedColumn(null);
-        setInputValue("");
-      }, 100);
+        setSelectedColumn(null)
+        setInputValue("")
+      }, 100)
     }
-  }, []);
+  }, [])
 
   const onInputKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -141,85 +138,85 @@ export function DataTableFilterMenu<TData>({
         !inputValue &&
         selectedColumn
       ) {
-        event.preventDefault();
-        setSelectedColumn(null);
+        event.preventDefault()
+        setSelectedColumn(null)
       }
     },
-    [inputValue, selectedColumn],
-  );
+    [inputValue, selectedColumn]
+  )
 
   const [filters, setFilters] = useSearchState(
     table.options.meta?.queryKeys?.filters ?? "filters",
     getFiltersStateParser<TData>(columns.map((field) => field.id))
       .withDefault([])
-      .withOptions({ clearOnDefault: true }),
-  );
-  const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
+      .withOptions({ clearOnDefault: true })
+  )
+  const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs)
 
   const onFilterAdd = React.useCallback(
     (column: Column<TData>, value: string) => {
       if (!value.trim() && column.columnDef.meta?.variant !== "boolean") {
-        return;
+        return
       }
 
       const filterValue =
-        column.columnDef.meta?.variant === "multiSelect" ? [value] : value;
+        column.columnDef.meta?.variant === "multiSelect" ? [value] : value
 
       const newFilter: ExtendedColumnFilter<TData> = {
         id: column.id as Extract<keyof TData, string>,
         value: filterValue,
         variant: column.columnDef.meta?.variant ?? "text",
         operator: getDefaultFilterOperator(
-          column.columnDef.meta?.variant ?? "text",
+          column.columnDef.meta?.variant ?? "text"
         ),
         filterId: generateId({ length: 8 }),
-      };
+      }
 
-      debouncedSetFilters([...filters, newFilter]);
-      setOpen(false);
+      debouncedSetFilters([...filters, newFilter])
+      setOpen(false)
 
       setTimeout(() => {
-        setSelectedColumn(null);
-        setInputValue("");
-      }, 100);
+        setSelectedColumn(null)
+        setInputValue("")
+      }, 100)
     },
-    [filters, debouncedSetFilters],
-  );
+    [filters, debouncedSetFilters]
+  )
 
   const onFilterRemove = React.useCallback(
     (filterId: string) => {
       const updatedFilters = filters.filter(
-        (filter) => filter.filterId !== filterId,
-      );
-      debouncedSetFilters(updatedFilters);
+        (filter) => filter.filterId !== filterId
+      )
+      debouncedSetFilters(updatedFilters)
       requestAnimationFrame(() => {
-        triggerRef.current?.focus();
-      });
+        triggerRef.current?.focus()
+      })
     },
-    [filters, debouncedSetFilters],
-  );
+    [filters, debouncedSetFilters]
+  )
 
   const onFilterUpdate = React.useCallback(
     (
       filterId: string,
-      updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
+      updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>
     ) => {
       debouncedSetFilters((prevFilters) => {
         const updatedFilters = prevFilters.map((filter) => {
           if (filter.filterId === filterId) {
-            return { ...filter, ...updates } as ExtendedColumnFilter<TData>;
+            return { ...filter, ...updates } as ExtendedColumnFilter<TData>
           }
-          return filter;
-        });
-        return updatedFilters;
-      });
+          return filter
+        })
+        return updatedFilters
+      })
     },
-    [debouncedSetFilters],
-  );
+    [debouncedSetFilters]
+  )
 
   const onFiltersReset = React.useCallback(() => {
-    debouncedSetFilters([]);
-  }, [debouncedSetFilters]);
+    debouncedSetFilters([])
+  }, [debouncedSetFilters])
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -229,7 +226,7 @@ export function DataTableFilterMenu<TData>({
         (event.target instanceof HTMLElement &&
           event.target.contentEditable === "true")
       ) {
-        return;
+        return
       }
 
       if (
@@ -237,14 +234,14 @@ export function DataTableFilterMenu<TData>({
         (event.ctrlKey || event.metaKey) &&
         event.shiftKey
       ) {
-        event.preventDefault();
-        setOpen((prev) => !prev);
+        event.preventDefault()
+        setOpen((prev) => !prev)
       }
     }
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
 
   const onTriggerKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -252,12 +249,12 @@ export function DataTableFilterMenu<TData>({
         REMOVE_FILTER_SHORTCUTS.includes(event.key.toLowerCase()) &&
         filters.length > 0
       ) {
-        event.preventDefault();
-        onFilterRemove(filters[filters.length - 1]?.filterId ?? "");
+        event.preventDefault()
+        onFilterRemove(filters[filters.length - 1]?.filterId ?? "")
       }
     },
-    [filters, onFilterRemove],
-  );
+    [filters, onFilterRemove]
+  )
 
   return (
     <div role="list" className="flex flex-wrap items-center gap-2">
@@ -280,7 +277,7 @@ export function DataTableFilterMenu<TData>({
           className="size-8"
           onClick={onFiltersReset}
         >
-          <X />
+          <AppHugeIcon icon="Cancel01Icon" />
         </Button>
       )}
       <Popover open={open} onOpenChange={onOpenChange}>
@@ -294,15 +291,12 @@ export function DataTableFilterMenu<TData>({
             onKeyDown={onTriggerKeyDown}
             disabled={disabled}
           >
-            <ListFilter className="text-muted-foreground" />
+            <AppHugeIcon icon="FilterIcon" className="text-muted-foreground" />
             {filters.length > 0 ? null : l.trigger}
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className={cn(
-            "w-full max-w-(--available-width) p-0",
-            className,
-          )}
+          className={cn("w-full max-w-(--available-width) p-0", className)}
           {...props}
         >
           <Command loop className="[&_[cmdk-input-wrapper]_svg]:hidden">
@@ -339,15 +333,15 @@ export function DataTableFilterMenu<TData>({
                         key={column.id}
                         value={column.id}
                         onSelect={() => {
-                          setSelectedColumn(column);
-                          setInputValue("");
+                          setSelectedColumn(column)
+                          setInputValue("")
                           requestAnimationFrame(() => {
-                            inputRef.current?.focus();
-                          });
+                            inputRef.current?.focus()
+                          })
                         }}
                       >
                         {column.columnDef.meta?.icon && (
-                          <column.columnDef.meta.icon />
+                          <AppHugeIcon icon={column.columnDef.meta.icon} />
                         )}
                         <span className="truncate">
                           {column.columnDef.meta?.label ?? column.id}
@@ -362,19 +356,19 @@ export function DataTableFilterMenu<TData>({
         </PopoverContent>
       </Popover>
     </div>
-  );
+  )
 }
 
 interface DataTableFilterItemProps<TData> {
-  filter: ExtendedColumnFilter<TData>;
-  filterItemId: string;
-  columns: Column<TData>[];
-  labels?: Partial<DataTableFilterMenuLabels>;
+  filter: ExtendedColumnFilter<TData>
+  filterItemId: string
+  columns: Column<TData>[]
+  labels?: Partial<DataTableFilterMenuLabels>
   onFilterUpdate: (
     filterId: string,
-    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
-  ) => void;
-  onFilterRemove: (filterId: string) => void;
+    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>
+  ) => void
+  onFilterRemove: (filterId: string) => void
 }
 
 function DataTableFilterItem<TData>({
@@ -387,19 +381,19 @@ function DataTableFilterItem<TData>({
 }: DataTableFilterItemProps<TData>) {
   {
     // Không nhận `table` nên lấy qua context; thiếu provider thì rơi về mặc định.
-    const loc = useTableLocalization();
-    const [showFieldSelector, setShowFieldSelector] = React.useState(false);
+    const loc = useTableLocalization()
+    const [showFieldSelector, setShowFieldSelector] = React.useState(false)
     const [showOperatorSelector, setShowOperatorSelector] =
-      React.useState(false);
-    const [showValueSelector, setShowValueSelector] = React.useState(false);
+      React.useState(false)
+    const [showValueSelector, setShowValueSelector] = React.useState(false)
 
-    const column = columns.find((column) => column.id === filter.id);
+    const column = columns.find((column) => column.id === filter.id)
 
-    const operatorListboxId = `${filterItemId}-operator-listbox`;
-    const inputId = `${filterItemId}-input`;
+    const operatorListboxId = `${filterItemId}-operator-listbox`
+    const inputId = `${filterItemId}-input`
 
-    const columnMeta = column?.columnDef.meta;
-    const filterOperators = getFilterOperators(filter.variant, loc);
+    const columnMeta = column?.columnDef.meta
+    const filterOperators = getFilterOperators(filter.variant, loc)
 
     const onItemKeyDown = React.useCallback(
       (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -407,16 +401,16 @@ function DataTableFilterItem<TData>({
           event.target instanceof HTMLInputElement ||
           event.target instanceof HTMLTextAreaElement
         ) {
-          return;
+          return
         }
 
         if (showFieldSelector || showOperatorSelector || showValueSelector) {
-          return;
+          return
         }
 
         if (REMOVE_FILTER_SHORTCUTS.includes(event.key.toLowerCase())) {
-          event.preventDefault();
-          onFilterRemove(filter.filterId);
+          event.preventDefault()
+          onFilterRemove(filter.filterId)
         }
       },
       [
@@ -425,10 +419,10 @@ function DataTableFilterItem<TData>({
         showOperatorSelector,
         showValueSelector,
         onFilterRemove,
-      ],
-    );
+      ]
+    )
 
-    if (!column) return null;
+    if (!column) return null
 
     return (
       <div
@@ -442,10 +436,13 @@ function DataTableFilterItem<TData>({
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
-              className="rounded-none rounded-l-md border border-input border-r-0 font-normal dark:bg-input/30"
+              className="rounded-none rounded-l-md border border-r-0 border-input font-normal dark:bg-input/30"
             >
               {columnMeta?.icon && (
-                <columnMeta.icon className="text-muted-foreground" />
+                <AppHugeIcon
+                  icon={columnMeta.icon}
+                  className="text-muted-foreground"
+                />
               )}
               {columnMeta?.label ?? column.id}
             </Button>
@@ -470,16 +467,16 @@ function DataTableFilterItem<TData>({
                           id: column.id as Extract<keyof TData, string>,
                           variant: column.columnDef.meta?.variant ?? "text",
                           operator: getDefaultFilterOperator(
-                            column.columnDef.meta?.variant ?? "text",
+                            column.columnDef.meta?.variant ?? "text"
                           ),
                           value: "",
-                        });
+                        })
 
-                        setShowFieldSelector(false);
+                        setShowFieldSelector(false)
                       }}
                     >
                       {column.columnDef.meta?.icon && (
-                        <column.columnDef.meta.icon />
+                        <AppHugeIcon icon={column.columnDef.meta.icon} />
                       )}
                       <span className="truncate">
                         {column.columnDef.meta?.label ?? column.id}
@@ -538,21 +535,21 @@ function DataTableFilterItem<TData>({
         <Button
           aria-controls={filterItemId}
           variant="ghost"
-          className="h-full rounded-none rounded-r-md border border-input border-l-0 px-1.5 font-normal dark:bg-input/30"
+          className="h-full rounded-none rounded-r-md border border-l-0 border-input px-1.5 font-normal dark:bg-input/30"
           onClick={() => onFilterRemove(filter.filterId)}
         >
-          <X className="size-3.5" />
+          <AppHugeIcon icon="Cancel01Icon" className="size-3.5" />
         </Button>
       </div>
-    );
+    )
   }
 }
 
 interface FilterValueSelectorProps<TData> {
-  column: Column<TData>;
-  value: string;
-  labels?: Partial<DataTableFilterMenuLabels>;
-  onSelect: (value: string) => void;
+  column: Column<TData>
+  value: string
+  labels?: Partial<DataTableFilterMenuLabels>
+  onSelect: (value: string) => void
 }
 
 function FilterValueSelector<TData>({
@@ -562,8 +559,8 @@ function FilterValueSelector<TData>({
   onSelect,
 }: FilterValueSelectorProps<TData>) {
   // Không nhận `table` nên lấy qua context; thiếu provider thì rơi về mặc định.
-  const loc = useTableLocalization();
-  const variant = column.columnDef.meta?.variant ?? "text";
+  const loc = useTableLocalization()
+  const variant = column.columnDef.meta?.variant ?? "text"
 
   switch (variant) {
     case "boolean":
@@ -576,7 +573,7 @@ function FilterValueSelector<TData>({
             {labels?.falseValue ?? loc.filters.falseValue}
           </CommandItem>
         </CommandGroup>
-      );
+      )
 
     case "select":
     case "multiSelect":
@@ -589,7 +586,7 @@ function FilterValueSelector<TData>({
               className="[&>svg:last-child]:hidden"
               onSelect={() => onSelect(option.value)}
             >
-              {option.icon && <option.icon />}
+              {option.icon && <AppHugeIcon icon={option.icon} />}
               <span className="truncate">{option.label}</span>
               {option.count && (
                 <span className="ml-auto font-mono text-xs">
@@ -599,7 +596,7 @@ function FilterValueSelector<TData>({
             </CommandItem>
           ))}
         </CommandGroup>
-      );
+      )
 
     case "date":
     case "dateRange":
@@ -611,14 +608,14 @@ function FilterValueSelector<TData>({
           selected={value ? new Date(value) : undefined}
           onSelect={(date) => onSelect(date?.getTime().toString() ?? "")}
         />
-      );
+      )
 
     default: {
-      const isEmpty = !value.trim();
-      const filterByLabel = (labels?.filterBy ?? "Filter by \"{value}\"").replace(
+      const isEmpty = !value.trim()
+      const filterByLabel = (labels?.filterBy ?? 'Filter by "{value}"').replace(
         "{value}",
-        value,
-      );
+        value
+      )
 
       return (
         <CommandGroup>
@@ -629,18 +626,20 @@ function FilterValueSelector<TData>({
           >
             {isEmpty ? (
               <>
-                <Text />
-                <span>{labels?.typeToAddFilter ?? "Type to add filter..."}</span>
+                <AppHugeIcon icon="TextIcon" />
+                <span>
+                  {labels?.typeToAddFilter ?? "Type to add filter..."}
+                </span>
               </>
             ) : (
               <>
-                <BadgeCheck />
+                <AppHugeIcon icon="CheckmarkBadge01Icon" />
                 <span className="truncate">{filterByLabel}</span>
               </>
             )}
           </CommandItem>
         </CommandGroup>
-      );
+      )
     }
   }
 }
@@ -655,23 +654,23 @@ function onFilterInputRender<TData>({
   labels,
   loc,
 }: {
-  filter: ExtendedColumnFilter<TData>;
-  column: Column<TData>;
-  inputId: string;
+  filter: ExtendedColumnFilter<TData>
+  column: Column<TData>
+  inputId: string
   onFilterUpdate: (
     filterId: string,
-    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
-  ) => void;
-  showValueSelector: boolean;
-  setShowValueSelector: (value: boolean) => void;
-  labels?: Partial<DataTableFilterMenuLabels>;
+    updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>
+  ) => void
+  showValueSelector: boolean
+  setShowValueSelector: (value: boolean) => void
+  labels?: Partial<DataTableFilterMenuLabels>
   /** Từ `useTableLocalization()` ở caller — hàm này không tự đọc context. */
-  loc: TableLocalization;
+  loc: TableLocalization
 }) {
   const l = {
     filterIsEmpty: (labels?.filterIsEmpty ?? loc.filters.filterIsEmpty).replace(
       "{label}",
-      column.columnDef.meta?.label ?? "",
+      column.columnDef.meta?.label ?? ""
     ),
     filterIsNotEmpty: (
       labels?.filterIsNotEmpty ?? loc.filters.filterIsNotEmpty
@@ -685,7 +684,7 @@ function onFilterInputRender<TData>({
     trueValue: labels?.trueValue ?? loc.filters.trueValue,
     falseValue: labels?.falseValue ?? loc.filters.falseValue,
     selectedCount: labels?.selectedCount ?? loc.filters.selectedCount,
-  };
+  }
 
   if (filter.operator === "isEmpty" || filter.operator === "isNotEmpty") {
     return (
@@ -698,7 +697,7 @@ function onFilterInputRender<TData>({
         aria-live="polite"
         className="h-full w-16 rounded-none border border-input bg-transparent px-1.5 py-0.5 text-muted-foreground dark:bg-input/30"
       />
-    );
+    )
   }
 
   switch (filter.variant) {
@@ -718,31 +717,28 @@ function onFilterInputRender<TData>({
             labels={labels?.range}
             className="size-full max-w-28 gap-0 **:data-[slot='range-min']:border-r-0 [&_input]:rounded-none [&_input]:px-1.5"
           />
-        );
+        )
       }
 
-      const isNumber =
-        filter.variant === "number" || filter.variant === "range";
+      const isNumber = filter.variant === "number" || filter.variant === "range"
 
       return (
         <Input
           id={inputId}
           type={isNumber ? "number" : "text"}
           inputMode={isNumber ? "numeric" : undefined}
-          placeholder={
-            column.columnDef.meta?.placeholder ?? l.enterValue
-          }
+          placeholder={column.columnDef.meta?.placeholder ?? l.enterValue}
           className="h-full w-24 rounded-none px-1.5"
           defaultValue={typeof filter.value === "string" ? filter.value : ""}
           onChange={(event) =>
             onFilterUpdate(filter.filterId, { value: event.target.value })
           }
         />
-      );
+      )
     }
 
     case "boolean": {
-      const inputListboxId = `${inputId}-listbox`;
+      const inputListboxId = `${inputId}-listbox`
 
       return (
         <Select
@@ -769,21 +765,21 @@ function onFilterInputRender<TData>({
             </SelectGroup>
           </SelectContent>
         </Select>
-      );
+      )
     }
 
     case "select":
     case "multiSelect": {
-      const inputListboxId = `${inputId}-listbox`;
+      const inputListboxId = `${inputId}-listbox`
 
-      const options = column.columnDef.meta?.options ?? [];
+      const options = column.columnDef.meta?.options ?? []
       const selectedValues = Array.isArray(filter.value)
         ? filter.value
-        : [filter.value];
+        : [filter.value]
 
       const selectedOptions = options.filter((option) =>
-        selectedValues.includes(option.value),
-      );
+        selectedValues.includes(option.value)
+      )
 
       return (
         <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
@@ -809,16 +805,19 @@ function onFilterInputRender<TData>({
                           key={selectedOption.value}
                           className="rounded-full border bg-background p-0.5"
                         >
-                          <selectedOption.icon className="size-3.5" />
+                          <AppHugeIcon
+                            icon={selectedOption.icon}
+                            className="size-3.5"
+                          />
                         </div>
-                      ) : null,
+                      ) : null
                     )}
                   </div>
                   <span className="truncate">
                     {selectedOptions.length > 1
                       ? l.selectedCount.replace(
                           "{count}",
-                          String(selectedOptions.length),
+                          String(selectedOptions.length)
                         )
                       : selectedOptions[0]?.label}
                   </span>
@@ -837,8 +836,8 @@ function onFilterInputRender<TData>({
                 <CommandEmpty>{l.noOptionsFound}</CommandEmpty>
                 <CommandGroup>
                   {options.map((option) => {
-                    const isMultiSelect = filter.variant === "multiSelect";
-                    const isSelected = selectedValues.includes(option.value);
+                    const isMultiSelect = filter.variant === "multiSelect"
+                    const isSelected = selectedValues.includes(option.value)
 
                     return (
                       <CommandItem
@@ -850,47 +849,47 @@ function onFilterInputRender<TData>({
                             ? isSelected
                               ? selectedValues.filter((v) => v !== option.value)
                               : [...selectedValues, option.value]
-                            : option.value;
-                          onFilterUpdate(filter.filterId, { value });
+                            : option.value
+                          onFilterUpdate(filter.filterId, { value })
                         }}
                       >
-                        {option.icon && <option.icon />}
+                        {option.icon && <AppHugeIcon icon={option.icon} />}
                         <span className="truncate">{option.label}</span>
                       </CommandItem>
-                    );
+                    )
                   })}
                 </CommandGroup>
               </CommandList>
             </Command>
           </PopoverContent>
         </Popover>
-      );
+      )
     }
 
     case "date":
     case "dateRange": {
-      const inputListboxId = `${inputId}-listbox`;
+      const inputListboxId = `${inputId}-listbox`
 
       const dateValue = Array.isArray(filter.value)
         ? filter.value.filter(Boolean)
-        : [filter.value, filter.value].filter(Boolean);
+        : [filter.value, filter.value].filter(Boolean)
 
       const startDate = dateValue[0]
         ? new Date(Number(dateValue[0]))
-        : undefined;
-      const endDate = dateValue[1] ? new Date(Number(dateValue[1])) : undefined;
+        : undefined
+      const endDate = dateValue[1] ? new Date(Number(dateValue[1])) : undefined
 
       const isSameDate =
         startDate &&
         endDate &&
-        startDate.toDateString() === endDate.toDateString();
+        startDate.toDateString() === endDate.toDateString()
 
       const displayValue =
         filter.operator === "isBetween" && dateValue.length === 2 && !isSameDate
           ? `${formatDate(startDate, { month: "short" }, loc.dateLocale)} - ${formatDate(endDate, { month: "short" }, loc.dateLocale)}`
           : startDate
             ? formatDate(startDate, { month: "short" }, loc.dateLocale)
-            : l.pickDate;
+            : l.pickDate
 
       return (
         <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
@@ -901,10 +900,10 @@ function onFilterInputRender<TData>({
               variant="ghost"
               className={cn(
                 "h-full rounded-none border px-1.5 font-normal dark:bg-input/30",
-                !filter.value && "text-muted-foreground",
+                !filter.value && "text-muted-foreground"
               )}
             >
-              <CalendarIcon className="size-3.5" />
+              <AppHugeIcon icon="Calendar01Icon" className="size-3.5" />
               <span className="truncate">{displayValue}</span>
             </Button>
           </PopoverTrigger>
@@ -937,7 +936,7 @@ function onFilterInputRender<TData>({
                           (date.to?.getTime() ?? "").toString(),
                         ]
                       : [],
-                  });
+                  })
                 }}
               />
             ) : (
@@ -951,16 +950,16 @@ function onFilterInputRender<TData>({
                 onSelect={(date) => {
                   onFilterUpdate(filter.filterId, {
                     value: (date?.getTime() ?? "").toString(),
-                  });
+                  })
                 }}
               />
             )}
           </PopoverContent>
         </Popover>
-      );
+      )
     }
 
     default:
-      return null;
+      return null
   }
 }

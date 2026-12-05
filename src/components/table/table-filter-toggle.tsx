@@ -1,35 +1,35 @@
-import type { RowData } from "@tanstack/react-table";
-import { FilterX, ListFilter } from "lucide-react";
+import type { RowData } from "@tanstack/react-table"
 
-import { Button } from "@/components/ui/button";
+import { AppHugeIcon } from "@/components/general"
+import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import type { TableCoreInstance } from "@/hooks/table/use-table-core";
-import { useTableLocalization } from "@/lib/table/localization";
+} from "@/components/ui/tooltip"
+import type { TableCoreInstance } from "@/hooks/table/use-table-core"
+import { useTableLocalization } from "@/lib/table/localization"
 
 export interface TableFilterToggleLabels {
-  trigger: string;
+  trigger: string
 }
 
 interface TableFilterToggleProps<TData extends RowData> {
-  table: TableCoreInstance<TData>;
+  table: TableCoreInstance<TData>
   /**
    * Override default từ `loc.filter.showHideFilters`. Không truyền thì lấy từ
    * localization của bảng nên caller không bắt buộc truyền.
    */
-  labels?: TableFilterToggleLabels;
+  labels?: TableFilterToggleLabels
 }
 
 export function TableFilterToggle<TData extends RowData>({
   table,
   labels,
 }: TableFilterToggleProps<TData>) {
-  const { showColumnFilters } = table.getState();
-  const loc = useTableLocalization(table);
-  const trigger = labels?.trigger ?? loc.filter.showHideFilters;
+  const { showColumnFilters } = table.getState()
+  const loc = useTableLocalization(table)
+  const trigger = labels?.trigger ?? loc.filter.showHideFilters
 
   return (
     <Tooltip>
@@ -43,13 +43,16 @@ export function TableFilterToggle<TData extends RowData>({
           onClick={() => table.extra.setShowColumnFilters(!showColumnFilters)}
         >
           {showColumnFilters ? (
-            <FilterX className="text-muted-foreground" />
+            <AppHugeIcon
+              icon="FilterRemoveIcon"
+              className="text-muted-foreground"
+            />
           ) : (
-            <ListFilter className="text-muted-foreground" />
+            <AppHugeIcon icon="FilterIcon" className="text-muted-foreground" />
           )}
         </Button>
       </TooltipTrigger>
       <TooltipContent>{trigger}</TooltipContent>
     </Tooltip>
-  );
+  )
 }

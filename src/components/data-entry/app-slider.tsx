@@ -9,9 +9,8 @@ import {
 
 import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
-import { useLocale } from "@/lib/i18n/locale"
+import { m, useLocale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import { m } from "@/lib/i18n/messages";
 
 /**
  * Thanh trượt dùng chung (độ ẩm, tỷ lệ phân bổ, khoảng giá thu mua, chấm điểm
@@ -446,7 +445,7 @@ export function AppSlider<T extends AppSliderValue = number>(
               <span
                 key={index}
                 aria-hidden
-                className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap text-background tabular-nums"
+                className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-2xs leading-4 font-semibold whitespace-nowrap text-background tabular-nums"
                 style={{ left: thumbCenter(percentOf(v)) }}
               >
                 {format(v)}

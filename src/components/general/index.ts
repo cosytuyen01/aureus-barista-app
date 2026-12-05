@@ -1,4 +1,4 @@
-export { default as AppHugeIcon, type IconName } from "./app-huge-icon"
+export { default as AppHugeIcon, type IconName, type AppIconSource, type AppIconComponent } from "./app-huge-icon"
 export {
   default as AppTitleLink,
   type AppTitleLinkProps,
@@ -11,6 +11,8 @@ export {
   ButtonAddRow,
   ButtonCancel,
   ButtonConfirm,
+  ButtonBack,
+  ButtonViewAll,
   ButtonEdit,
   ButtonIntent,
   ButtonSave,
@@ -26,3 +28,10 @@ export {
   type ScopeFilterOption,
 } from "./scope-filter-select"
 export { default as CopyButton } from "./copy-button"
+
+export {
+  SortDropdown,
+  type SortDropdownProps,
+  type SortOption,
+  type SortValue,
+} from "./sort-dropdown"

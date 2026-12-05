@@ -5,10 +5,10 @@
  * Các item riêng của từng màn hình truyền qua `children`.
  */
 
-import type { RowData } from "@tanstack/react-table";
-import { Download, X } from "lucide-react";
-import * as React from "react";
+import type { RowData } from "@tanstack/react-table"
+import * as React from "react"
 
+import AppHugeIcon from "@/components/general/app-huge-icon"
 import {
   ActionBar,
   ActionBarClose,
@@ -16,30 +16,30 @@ import {
   ActionBarItem,
   ActionBarSelection,
   ActionBarSeparator,
-} from "@/components/ui/action-bar";
-import type { TableCoreInstance } from "@/hooks/table/use-table-core";
-import { useTableLocalization } from "@/lib/table/localization";
-import { exportTableToExcel } from "@/lib/table/export";
+} from "@/components/ui/action-bar"
+import type { TableCoreInstance } from "@/hooks/table/use-table-core"
+import { useTableLocalization } from "@/lib/table/localization"
+import { exportTableToExcel } from "@/lib/table/export"
 
 export interface DataTableActionBarLabels {
-  rowsSelected: string;
-  export: string;
+  rowsSelected: string
+  export: string
 }
 
 interface DataTableActionBarProps<TData extends RowData> {
-  table: TableCoreInstance<TData>;
+  table: TableCoreInstance<TData>
   /** Item riêng của màn hình, render trước nút Export. */
-  children?: React.ReactNode;
+  children?: React.ReactNode
   /** Tắt nếu màn hình tự lo việc xuất file. */
-  enableExport?: boolean;
-  exportFilename?: string;
-  exportSheetName?: string;
-  onOpenChange?: (open: boolean) => void;
+  enableExport?: boolean
+  exportFilename?: string
+  exportSheetName?: string
+  onOpenChange?: (open: boolean) => void
   /**
    * Override defaults từ `loc.actionBar`. Không truyền thì lấy từ localization của bảng
    * nên caller không bắt buộc truyền.
    */
-  labels?: Partial<DataTableActionBarLabels>;
+  labels?: Partial<DataTableActionBarLabels>
 }
 
 export function DataTableActionBar<TData extends RowData>({
@@ -51,21 +51,21 @@ export function DataTableActionBar<TData extends RowData>({
   onOpenChange,
   labels,
 }: DataTableActionBarProps<TData>) {
-  const loc = useTableLocalization(table);
-  const ta = loc.actionBar;
-  const rows = table.getFilteredSelectedRowModel().rows;
+  const loc = useTableLocalization(table)
+  const ta = loc.actionBar
+  const rows = table.getFilteredSelectedRowModel().rows
   const l = {
     rowsSelected: labels?.rowsSelected ?? ta.rowsSelected,
     export: labels?.export ?? ta.export,
-  };
+  }
 
   const handleOpenChange = React.useCallback(
     (open: boolean) => {
-      if (!open) table.toggleAllRowsSelected(false);
-      onOpenChange?.(open);
+      if (!open) table.toggleAllRowsSelected(false)
+      onOpenChange?.(open)
     },
-    [onOpenChange, table],
-  );
+    [onOpenChange, table]
+  )
 
   const onExport = React.useCallback(() => {
     // `exceljs` nạp động nên hàm này là async — không `await` được ở đây, và
@@ -76,9 +76,9 @@ export function DataTableActionBar<TData extends RowData>({
       sheetName: exportSheetName,
       onlySelected: true,
     }).catch((error) => {
-      console.error("Xuất Excel thất bại", error);
-    });
-  }, [exportFilename, exportSheetName, table]);
+      console.error("Xuất Excel thất bại", error)
+    })
+  }, [exportFilename, exportSheetName, table])
 
   return (
     <ActionBar open={rows.length > 0} onOpenChange={handleOpenChange}>
@@ -87,7 +87,7 @@ export function DataTableActionBar<TData extends RowData>({
         <span>{l.rowsSelected}</span>
         <ActionBarSeparator />
         <ActionBarClose>
-          <X />
+          <AppHugeIcon icon="Cancel01Icon" />
         </ActionBarClose>
       </ActionBarSelection>
       <ActionBarSeparator />
@@ -95,11 +95,11 @@ export function DataTableActionBar<TData extends RowData>({
         {children}
         {enableExport && (
           <ActionBarItem onClick={onExport}>
-            <Download />
+            <AppHugeIcon icon="Download01Icon" />
             {l.export}
           </ActionBarItem>
         )}
       </ActionBarGroup>
     </ActionBar>
-  );
+  )
 }

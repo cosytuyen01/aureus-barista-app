@@ -30,13 +30,26 @@ export interface ListData<T> {
    */
   isPlaceholderData: boolean
   isFetchingNextPage: boolean
-  /** Trang kế (infinite) tải hỏng — `InfiniteScroller` báo bằng chữ. */
+  /** Trang kế (infinite) tải hỏng — `InfiniteScroller` báo lỗi kèm nút "Thử lại". */
   isFetchNextPageError: boolean
   hasNextPage: boolean
   fetchNextPage: () => void
   refetch: () => void
   /** Lỗi của query đang chạy — `null` khi chưa fetch hoặc không lỗi. */
   error: Error | null
+}
+
+/**
+ * Phần trạng thái cuộn vô hạn mà màn danh sách truyền xuống bản mobile — lấy
+ * thẳng từ `ListData` (`fetchNextPage` → `onFetchMore`).
+ */
+export interface InfiniteListViewProps {
+  isLoading: boolean
+  isFetchingNextPage: boolean
+  /** Trang kế tải hỏng — `InfiniteScroller` báo lỗi kèm nút "Thử lại". */
+  isFetchNextPageError: boolean
+  hasNextPage: boolean
+  onFetchMore: () => void
 }
 
 /** Envelope phân trang đã unwrap ở service (`{ data, totalItem }`). */

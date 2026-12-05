@@ -7,22 +7,23 @@
  * `showColumnFilters` so the filter toggle actually does something.
  */
 
-import type { RowData } from "@tanstack/react-table";
-import { X } from "lucide-react";
-import * as React from "react";
+import type { RowData } from "@tanstack/react-table"
+import * as React from "react"
 
-import { DataTableColumnFilter } from "@/components/data-table/inputs/data-table-column-filter";
-import { TableGlobalFilterInput } from "@/components/table/table-global-filter-input";
-import { TableToolbarInternalButtons } from "@/components/table/table-toolbar-internal-buttons";
-import { Button } from "@/components/ui/button";
-import type { TableCoreInstance } from "@/hooks/table/use-table-core";
-import { useTableLocalization } from "@/lib/table/localization";
-import { cn } from "@/lib/utils";
-import { resolveSlotProp } from "@/types/table";
+import { DataTableColumnFilter } from "@/components/data-table/inputs/data-table-column-filter"
+import AppHugeIcon from "@/components/general/app-huge-icon"
+import { TableGlobalFilterInput } from "@/components/table/table-global-filter-input"
+import { TableToolbarInternalButtons } from "@/components/table/table-toolbar-internal-buttons"
+import { Button } from "@/components/ui/button"
+import type { TableCoreInstance } from "@/hooks/table/use-table-core"
+import { useTableLocalization } from "@/lib/table/localization"
+import { cn } from "@/lib/utils"
+import { resolveSlotProp } from "@/types/table"
 
-interface DataTableTopToolbarProps<TData extends RowData>
-  extends React.ComponentProps<"div"> {
-  table: TableCoreInstance<TData>;
+interface DataTableTopToolbarProps<
+  TData extends RowData,
+> extends React.ComponentProps<"div"> {
+  table: TableCoreInstance<TData>
 }
 
 export function DataTableTopToolbar<TData extends RowData>({
@@ -35,20 +36,20 @@ export function DataTableTopToolbar<TData extends RowData>({
     enableToolbarInternalActions,
     renderTopToolbarCustomActions,
     slotProps,
-  } = table.options;
-  const loc = useTableLocalization(table);
-  const d = loc;
-  const { showColumnFilters, showGlobalFilter } = table.getState();
+  } = table.options
+  const loc = useTableLocalization(table)
+  const d = loc
+  const { showColumnFilters, showGlobalFilter } = table.getState()
 
   const filterableColumns = React.useMemo(
     () => table.getAllColumns().filter((column) => column.getCanFilter()),
-    [table],
-  );
+    [table]
+  )
 
-  const isFiltered = table.getState().columnFilters.length > 0;
-  const onReset = React.useCallback(() => table.resetColumnFilters(), [table]);
+  const isFiltered = table.getState().columnFilters.length > 0
+  const onReset = React.useCallback(() => table.resetColumnFilters(), [table])
 
-  const toolbarProps = resolveSlotProp(slotProps.topToolbar, { table });
+  const toolbarProps = resolveSlotProp(slotProps.topToolbar, { table })
 
   return (
     <div
@@ -59,7 +60,7 @@ export function DataTableTopToolbar<TData extends RowData>({
       className={cn(
         "flex w-full items-start justify-between gap-2 p-1",
         toolbarProps?.className,
-        className,
+        className
       )}
     >
       <div className="flex flex-1 flex-wrap items-center gap-2">
@@ -75,7 +76,7 @@ export function DataTableTopToolbar<TData extends RowData>({
             className="border-dashed"
             onClick={onReset}
           >
-            <X />
+            <AppHugeIcon icon="Cancel01Icon" />
             {d.column.reset}
           </Button>
         )}
@@ -88,5 +89,5 @@ export function DataTableTopToolbar<TData extends RowData>({
         )}
       </div>
     </div>
-  );
+  )
 }

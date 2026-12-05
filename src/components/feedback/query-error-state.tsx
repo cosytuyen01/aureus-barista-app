@@ -1,14 +1,14 @@
 import { Fragment, useCallback, useState } from "react"
-import { Check, Copy, RotateCw } from "lucide-react"
 
 import { EmptyState } from "@/components/data-display/empty-state"
+import AppHugeIcon from "@/components/general/app-huge-icon"
 import { MobilePageShell } from "@/components/layout/mobile-page-shell"
 import { Button } from "@/components/ui/button"
 import { APP_SHOW_ERROR_DETAILS } from "@/config/env"
 import { ApiRequestError, type ApiErrorKind } from "@/lib/api/handle-api"
 import { useRetryFailedQueries } from "@/lib/query/use-retry-failed-queries"
 import { cn } from "@/lib/utils"
-import { m } from "@/lib/i18n/messages";
+import { m, messageTree } from "@/lib/i18n"
 
 /** Thử lại không đổi được kết quả — ẩn nút thay vì hứa hão. */
 const NON_RETRYABLE_KINDS: ReadonlySet<ApiErrorKind> = new Set([
@@ -48,6 +48,7 @@ export function QueryErrorState({
   className,
 }: QueryErrorStateProps) {
   const apiError = ApiRequestError.fromUnknown(error)
+  const copy = messageTree("errors.kinds")[apiError.kind]
   const { retry: retryFailedQueries, isRetrying } = useRetryFailedQueries()
 
   const pending = !onRetry && isRetrying
@@ -59,13 +60,22 @@ export function QueryErrorState({
     <div role="alert" className={className}>
       <EmptyState
         variant="error"
-        title={title ?? m[`errors.kinds.${apiError.kind}.title` as const]()}
-        description={description ?? m[`errors.kinds.${apiError.kind}.description` as const]()}
+        title={title ?? copy.title}
+        description={description ?? copy.description}
+        illustrationSizeTier="grid"
         action={
           <div className="flex flex-col items-center gap-5">
             {canRetry && (
-              <Button variant="outline" size="lg" disabled={pending} onClick={handleRetry}>
-                <RotateCw className={cn(pending && "animate-spin")} />
+              <Button
+                variant="outline"
+                size="lg"
+                disabled={pending}
+                onClick={handleRetry}
+              >
+                <AppHugeIcon
+                  icon="RotateClockwiseIcon"
+                  className={cn(pending && "animate-spin")}
+                />
                 {pending ? m["errors.retrying"]() : m["errors.retry"]()}
               </Button>
             )}
@@ -81,8 +91,10 @@ export function QueryErrorState({
   )
 }
 
-export interface ScreenQueryErrorProps
-  extends Omit<QueryErrorStateProps, "title" | "description"> {
+export interface ScreenQueryErrorProps extends Omit<
+  QueryErrorStateProps,
+  "title" | "description"
+> {
   /** Tiêu đề TRANG (giữ nguyên như khi màn chạy bình thường), không phải tiêu đề thẻ lỗi. */
   title: string
   description?: string
@@ -93,25 +105,32 @@ export interface ScreenQueryErrorProps
  * dùng vẫn đi được sang màn khác. `MobilePageShell` từ `lg` trở lên chính là
  * `AppContentShell`, nên một nhánh dùng được cho cả mobile lẫn desktop.
  */
-export function ScreenQueryError({ title, description, className, ...state }: ScreenQueryErrorProps) {
+export function ScreenQueryError({
+  title,
+  description,
+  className,
+  ...state
+}: ScreenQueryErrorProps) {
   return (
     <MobilePageShell title={title} description={description}>
       <QueryErrorState
         {...state}
-        className={cn("rounded-lg border border-dashed bg-card px-4", className)}
+        className={cn(
+          "rounded-lg border border-dashed bg-card px-4",
+          className
+        )}
       />
     </MobilePageShell>
   )
 }
 
 function ErrorReference({ traceId }: { traceId: string }) {
-
   return (
     <div className="flex max-w-sm flex-col items-center gap-1.5 text-xs leading-5 text-muted-foreground">
       <p>{m["errors.referenceHint"]()}</p>
       <div className="flex items-center gap-1.5">
         <span>{m["errors.reference"]()}:</span>
-        <code className="break-all rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+        <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-2xs break-all text-foreground">
           {traceId}
         </code>
         <CopyButton text={traceId} />
@@ -144,7 +163,7 @@ function ErrorTechnicalDetails({ error }: { error: ApiRequestError }) {
         </span>
         <CopyButton text={report} />
       </div>
-      <dl className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 border-t px-3 py-2.5 font-mono text-[11px] leading-5">
+      <dl className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 border-t px-3 py-2.5 font-mono text-2xs leading-5">
         {rows.map(([label, value]) =>
           value === undefined || value === "" ? null : (
             <Fragment key={label}>
@@ -155,7 +174,7 @@ function ErrorTechnicalDetails({ error }: { error: ApiRequestError }) {
         )}
       </dl>
       {stack && (
-        <pre className="max-h-44 overflow-auto border-t px-3 py-2 font-mono text-[10px] leading-4 whitespace-pre-wrap text-muted-foreground">
+        <pre className="max-h-44 overflow-auto border-t px-3 py-2 font-mono text-3xs leading-4 whitespace-pre-wrap text-muted-foreground">
           {stack}
         </pre>
       )}
@@ -179,8 +198,18 @@ function CopyButton({ text }: { text: string }) {
   const label = copied ? m["errors.copied"]() : m["errors.copy"]()
 
   return (
-    <Button variant="ghost" size="icon-xs" onClick={handleCopy} aria-label={label} title={label}>
-      {copied ? <Check /> : <Copy />}
+    <Button
+      variant="ghost"
+      size="icon-xs"
+      onClick={handleCopy}
+      aria-label={label}
+      title={label}
+    >
+      {copied ? (
+        <AppHugeIcon icon="Tick01Icon" />
+      ) : (
+        <AppHugeIcon icon="Copy01Icon" />
+      )}
     </Button>
   )
 }

@@ -8,14 +8,22 @@ import {
   resolveTargetUrl,
   SKIP_HEADERS,
 } from "@/lib/api/backend-client.server"
+import { isProxyPathAllowed } from "@/lib/api/proxy-path-policy"
 
 /**
  * Generic proxy for modules not yet on server functions:
  * `/api/proxy/<path>` → `API_PROXY_TARGET/<path>` (`/dev/*` → `<api root>/dev/*`),
  * with the caller's Bearer token taken from the httpOnly cookie.
  */
-async function proxyRequest(request: Request, splat: string | undefined): Promise<Response> {
+async function proxyRequest(
+  request: Request,
+  splat: string | undefined
+): Promise<Response> {
   const segments = (splat ?? "").split("/").filter(Boolean)
+  // 404 rather than 403 so the proxy does not confirm which paths exist upstream.
+  if (!isProxyPathAllowed(segments)) {
+    return new Response(null, { status: 404 })
+  }
   const targetUrl = resolveTargetUrl(segments, new URL(request.url).search)
 
   const headers = filterForwardHeaders(request.headers)
@@ -25,7 +33,9 @@ async function proxyRequest(request: Request, splat: string | undefined): Promis
 
   let body: BodyInit | undefined
   if (!isRead) {
-    body = (request.headers.get("content-type") ?? "").includes("multipart/form-data")
+    body = (request.headers.get("content-type") ?? "").includes(
+      "multipart/form-data"
+    )
       ? await request.arrayBuffer()
       : await request.text()
   }
@@ -48,7 +58,9 @@ async function proxyRequest(request: Request, splat: string | undefined): Promis
     return Response.json(
       {
         success: false,
-        errors: [{ code: "NETWORK_ERROR", message: "Không thể kết nối đến server" }],
+        errors: [
+          { code: "NETWORK_ERROR", message: "Không thể kết nối đến server" },
+        ],
       },
       { status: 502 }
     )
@@ -66,7 +78,9 @@ async function proxyRequest(request: Request, splat: string | undefined): Promis
     return new Response(null, { status, headers: responseHeaders })
   }
 
-  const payload = isBinaryContentType(upstream.headers.get("content-type") ?? "")
+  const payload = isBinaryContentType(
+    upstream.headers.get("content-type") ?? ""
+  )
     ? await upstream.arrayBuffer()
     : await upstream.text()
   return new Response(payload, { status, headers: responseHeaders })

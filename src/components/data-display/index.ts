@@ -28,3 +28,5 @@ export {
   type AppTreeSelectionMode,
   type AppTreeToggleIcon,
 } from "./app-tree"
+
+export { InfiniteScrollFooter } from "./infinite-scroller"

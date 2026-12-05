@@ -16,7 +16,7 @@ Current in `./docs`:
 - `code-standards.md`
 - `system-architecture.md`
 - `project-roadmap.md` (active roadmap; older refs to `development-roadmap.md` redirect here)
-- `deployment-guide.md`
+- `deployment/` — VPS deployment guide, SSL variants, GitHub Actions and operations
 - `design-guidelines.md`
 
 Additional:

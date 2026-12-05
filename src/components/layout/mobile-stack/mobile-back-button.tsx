@@ -7,7 +7,7 @@ interface MobileBackButtonProps {
   className?: string
 }
 
-/** Nút "‹" đầu mỗi cấp chi tiết trên mobile — nhãn dài tự cắt. */
+/** Nút "‹" đầu mỗi cấp chi tiết trên mobile — nhãn dài (tên vườn, nông hộ) tự cắt. */
 export function MobileBackButton({
   label,
   onClick,

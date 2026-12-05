@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button"
+import { m } from "@/lib/i18n"
 import { AppTooltip } from "../data-display"
 import { useTheme } from "@/components/theme-provider"
 import { AppHugeIcon, ButtonApp } from "."
+import { SIDEBAR_ACTION_CLASS } from "@/components/general/sidebar-action-style"
 import { memo, useSyncExternalStore } from "react"
-import { LaptopMinimalIcon } from "lucide-react"
 
 /** Không có gì để theo dõi — chỉ cần phân biệt "trước/sau khi mount". */
 const noopSubscribe = () => () => {}
@@ -11,7 +11,7 @@ const readMounted = () => true
 const readMountedOnServer = () => false
 
 /**
- * `theme` từ next-themes là `undefined` ở lần render đầu (server + client
+ * `theme` từ `useTheme` là `undefined` ở lần render đầu (server + client
  * trước khi mount) — so sánh `===` với nó trước đây không khớp nhánh nào,
  * nên server không render icon gì trong khi client (sau mount) lại render
  * icon Laptop (mặc định "system"). Hai bản HTML khác nhau này làm hydration
@@ -21,7 +21,8 @@ const readMountedOnServer = () => false
  *
  * Cờ `mounted` giữ output giống hệt nhau ở lần render đầu của cả hai môi
  * trường (Laptop icon), chỉ chuyển sang icon đúng theme sau khi mount xong —
- * đúng pattern next-themes khuyến nghị.
+ * đúng pattern `mounted` next-themes khuyến nghị (provider trong repo giữ
+ * nguyên hành vi đó).
  *
  * Dùng `useSyncExternalStore` thay vì `useState` + `useEffect(() => setState)`:
  * gọi `setState` đồng bộ ngay trong effect kích hoạt cascading render và bị
@@ -29,7 +30,11 @@ const readMountedOnServer = () => false
  * server/lần render đầu, `getSnapshot` cho các lần sau — không có gì để theo
  * dõi nên `subscribe` là no-op.
  */
-const ModeToggleButton = () => {
+const ModeToggleButton = ({
+  appearance = "default",
+}: {
+  appearance?: "default" | "sidebar"
+}) => {
   const { theme, setTheme } = useTheme()
   const mounted = useSyncExternalStore(
     noopSubscribe,
@@ -44,8 +49,13 @@ const ModeToggleButton = () => {
   }
 
   return (
-    <AppTooltip text="Chế độ hiển thị">
-      <ButtonApp variant="outline" size="icon-lg" onClick={handleToggle}>
+    <AppTooltip text={m["common.displayMode"]()}>
+      <ButtonApp
+        variant={appearance === "sidebar" ? "ghost" : "outline"}
+        className={appearance === "sidebar" ? SIDEBAR_ACTION_CLASS : undefined}
+        size="icon-lg"
+        onClick={handleToggle}
+      >
         {mounted && theme === "light" && (
           <AppHugeIcon icon="Sun03Icon" className="h-5 w-5" />
         )}
@@ -53,12 +63,13 @@ const ModeToggleButton = () => {
           <AppHugeIcon icon="Moon02Icon" className="h-5 w-5" />
         )}
         {(!mounted || theme === "system") && (
-          <LaptopMinimalIcon
+          <AppHugeIcon
+            icon="LaptopIcon"
             className="h-5 w-5 text-current"
             strokeWidth={1.5}
           />
         )}
-        <span className="sr-only">Toggle theme</span>
+        <span className="sr-only">{m["common.toggleTheme"]()}</span>
       </ButtonApp>
     </AppTooltip>
   )

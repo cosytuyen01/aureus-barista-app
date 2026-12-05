@@ -18,7 +18,7 @@
 | Cây thư mục `src/`, entry file | [codebase-summary.md](codebase-summary.md) | |
 | Quy ước code, LOC, TypeScript strict | [code-standards.md](code-standards.md) | |
 | Design token, pattern component, a11y | [design-guidelines.md](design-guidelines.md) | |
-| Deploy | [deployment-guide.md](deployment-guide.md) | Hạ tầng: `deployment-vps-ubuntu.md`, `vps-deploy-lessons-learned.md` |
+| Deploy | [deployment/](deployment/README.md) | Hạ tầng, SSL tách theo loại chứng chỉ; kinh nghiệm: [vps-deploy-lessons-learned.md](vps-deploy-lessons-learned.md) |
 
 ## Mẫu và khuôn
 

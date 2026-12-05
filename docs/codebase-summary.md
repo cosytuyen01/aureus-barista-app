@@ -147,7 +147,7 @@ Auth có thêm `providers/` (AuthSessionProvider) và `server/` (server function
 - **TLS dev**: `backend-client.server.ts` bỏ TLS verify chỉ khi không phải production (`NODE_TLS_REJECT_UNAUTHORIZED=0`).
 - **i18n**: Paraglide JS; locale mặc định `vi`, cookie `PARAGLIDE_LOCALE`; chuỗi `messages/{vi,en}.json`; parity kiểm trong `pnpm test`.
 - **CI**: `.github/workflows/pr-check.yml` chạy lint, typecheck, build, unit test + parity, và contract suite trên production build (mock) cho PR vào `main`/`staging`.
-- **Deploy**: `.github/workflows/deploy-vps-{prod,beta}.yml` → `scripts/deploy.sh` (PM2 + Nginx, chạy `.output/server/index.mjs`); mẫu PM2 `scripts/ecosystem.config.example.cjs`; tham số theo `docs/deployment-guide.md`.
+- **Deploy**: `.github/workflows/deploy-vps-{prod,beta}.yml` → `scripts/deploy.sh` (PM2 + Nginx, chạy `.output/server/index.mjs`); mẫu PM2 `scripts/ecosystem.config.example.cjs`; hướng dẫn ở `docs/deployment/README.md`.
 
 ## Lệnh thường dùng
 

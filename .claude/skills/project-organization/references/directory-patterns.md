@@ -15,7 +15,7 @@ docs/
 ├── project-roadmap.md               # Milestones & progress
 ├── project-changelog.md             # Version history
 ├── design-guidelines.md             # UI/UX standards
-├── deployment-guide.md              # Deploy procedures
+├── deployment/                      # VPS deploy, SSL, CI and operations
 ├── journals/                        # Technical diary
 │   └── {YYMMDD-HHmm}-{slug}.md     # Session reflections, decisions
 └── decisions/                       # Architecture Decision Records

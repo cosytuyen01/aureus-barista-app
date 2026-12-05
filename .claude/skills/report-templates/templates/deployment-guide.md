@@ -4,7 +4,7 @@ DOEL: Deployment & Rollback Guide
 Mục đích:
 - Hướng dẫn deployment từng bước, rollback procedures
 - Pre-deploy checklist, verification, monitoring, escalation
-- Living doc tại docs/deployment-guide.md hoặc one-off report
+- Living guide tại docs/deployment/README.md hoặc one-off report
 
 Sử dụng khi:
 - Production deployments
@@ -13,7 +13,7 @@ Sử dụng khi:
 - On-call runbooks
 -->
 ---
-# Mẫu Deployment / Rollback Guide. Dùng làm living doc tại docs/deployment-guide.md hoặc one-off report.
+# Mẫu Deployment / Rollback Guide. Dùng làm living doc tại docs/deployment/README.md hoặc one-off report.
 report_type: deployment-guide
 generated_at: ""
 source: ""

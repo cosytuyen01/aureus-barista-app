@@ -24,7 +24,7 @@ MUST update project documentation in `./docs` when:
 ├── code-standards.md           # Coding conventions
 ├── codebase-summary.md         # Architecture overview
 ├── design-guidelines.md        # UI/UX standards
-├── deployment-guide.md         # Deploy procedures
+├── deployment/                 # VPS deploy, SSL, CI and operations
 ├── system-architecture.md      # System design
 └── project-roadmap.md          # Milestones & progress
 ```

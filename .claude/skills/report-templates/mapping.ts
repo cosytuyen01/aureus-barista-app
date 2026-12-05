@@ -66,7 +66,7 @@ export const mapping: MappingEntry[] = [
     topic: "deployment-guide",
     kind: "doc",
     template: "deployment-guide.md",
-    pathPattern: "docs/deployment-guide.md",
+    pathPattern: "docs/deployment/README.md",
     overwrite: false,
   },
   // Short aliases: brd / prd / srs / feature-spec

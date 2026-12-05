@@ -21,9 +21,9 @@
  *      khi đủ dài để cuộn (hoặc hết dữ liệu).
  */
 
-import * as React from "react";
+import * as React from "react"
 
-const SCROLLER_SELECTOR = '[data-slot="table-container"]';
+const SCROLLER_SELECTOR = '[data-slot="table-container"]'
 
 interface UseInfiniteScrollProps {
   /**
@@ -31,24 +31,24 @@ interface UseInfiniteScrollProps {
    * BAO NGOÀI vùng cuộn thật (khớp `DataTableContainer`) — hook tự
    * `querySelector` tìm `[data-slot="table-container"]` bên trong.
    */
-  containerRef: React.RefObject<HTMLElement | null>;
+  containerRef: React.RefObject<HTMLElement | null>
   /**
    * `true` khi `containerRef` CHÍNH LÀ phần tử `overflow-auto` cuộn thật (vd.
    * `Scroller` trong danh sách dạng item) — bỏ qua bước `querySelector` nội
    * bộ, dùng thẳng `containerRef.current`. Mặc định `false` để không đổi hành
    * vi của `DataTableContainer`.
    */
-  isScrollElement?: boolean;
-  enabled: boolean;
-  hasNextPage: boolean | undefined;
-  isFetchingNextPage: boolean | undefined;
-  onFetchMore: (() => void) | undefined;
-  threshold: number;
+  isScrollElement?: boolean
+  enabled: boolean
+  hasNextPage: boolean | undefined
+  isFetchingNextPage: boolean | undefined
+  onFetchMore: (() => void) | undefined
+  threshold?: number
   /**
    * Số dòng đang hiển thị. Là mốc để biết lần tự lấp đầy trước đã có tác dụng
    * hay chưa — xem `autoFilledAtRef`.
    */
-  rowCount: number;
+  rowCount: number
 }
 
 export function useInfiniteScroll({
@@ -58,13 +58,16 @@ export function useInfiniteScroll({
   hasNextPage,
   isFetchingNextPage,
   onFetchMore,
-  threshold,
+  threshold = 400,
   rowCount,
 }: UseInfiniteScrollProps) {
   const resolveElement = React.useCallback((): HTMLElement | null => {
-    if (isScrollElement) return containerRef.current;
-    return containerRef.current?.querySelector<HTMLElement>(SCROLLER_SELECTOR) ?? null;
-  }, [containerRef, isScrollElement]);
+    if (isScrollElement) return containerRef.current
+    return (
+      containerRef.current?.querySelector<HTMLElement>(SCROLLER_SELECTOR) ??
+      null
+    )
+  }, [containerRef, isScrollElement])
   // Giữ trong ref để effect chỉ chạy lại khi thật sự bật/tắt, không phải mỗi
   // lần `onFetchMore` đổi identity (closure mới sau mỗi lần fetch) — nếu để
   // vào deps thì listener bị gỡ/gắn liên tục giữa lúc người dùng đang cuộn.
@@ -74,43 +77,43 @@ export function useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
     onFetchMore,
-  });
+  })
   React.useEffect(() => {
-    stateRef.current = { hasNextPage, isFetchingNextPage, onFetchMore };
-  });
+    stateRef.current = { hasNextPage, isFetchingNextPage, onFetchMore }
+  })
 
   React.useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return
 
-    const element = resolveElement();
-    if (!element) return;
+    const element = resolveElement()
+    if (!element) return
 
     function onScroll() {
-      const { hasNextPage, isFetchingNextPage, onFetchMore } = stateRef.current;
-      if (!element || isFetchingNextPage || !hasNextPage) return;
+      const { hasNextPage, isFetchingNextPage, onFetchMore } = stateRef.current
+      if (!element || isFetchingNextPage || !hasNextPage) return
 
       const remaining =
-        element.scrollHeight - element.scrollTop - element.clientHeight;
-      if (remaining < threshold) onFetchMore?.();
+        element.scrollHeight - element.scrollTop - element.clientHeight
+      if (remaining < threshold) onFetchMore?.()
     }
 
-    element.addEventListener("scroll", onScroll, { passive: true });
-    return () => element.removeEventListener("scroll", onScroll);
-  }, [resolveElement, enabled, threshold]);
+    element.addEventListener("scroll", onScroll, { passive: true })
+    return () => element.removeEventListener("scroll", onScroll)
+  }, [resolveElement, enabled, threshold])
 
   // Mốc `rowCount` của lần tự nạp gần nhất. Nếu nạp xong mà số dòng không tăng
   // (API báo còn trang nhưng trả về rỗng), điều kiện `=== rowCount` sẽ chặn
   // vòng lặp vô hạn thay vì gọi mãi.
-  const autoFilledAtRef = React.useRef(-1);
+  const autoFilledAtRef = React.useRef(-1)
 
   React.useEffect(() => {
-    if (!enabled || !hasNextPage || isFetchingNextPage) return;
-    if (autoFilledAtRef.current === rowCount) return;
+    if (!enabled || !hasNextPage || isFetchingNextPage) return
+    if (autoFilledAtRef.current === rowCount) return
 
-    const element = resolveElement();
+    const element = resolveElement()
     // `clientHeight === 0`: chưa layout xong (hoặc đang ẩn) — chưa biết được
     // có cần nạp thêm không, để lần render sau tính lại.
-    if (!element || element.clientHeight === 0) return;
+    if (!element || element.clientHeight === 0) return
 
     // Cố ý KHÔNG dùng `threshold` ở đây — đó là ngưỡng "gần đáy nên tải
     // trước" của cơ chế cuộn thật (phía trên), khác mục đích. Ở đây chỉ cần
@@ -119,9 +122,16 @@ export function useInfiniteScroll({
     // Dùng `>= threshold` trước đây coi luôn một thanh cuộn ngắn (còn dưới
     // 400px) là "chưa có gì để cuộn", nên tải thêm ngay từ lần render đầu dù
     // trang 1 đã đủ để cuộn thật.
-    if (element.scrollHeight - element.clientHeight) return;
+    if (element.scrollHeight - element.clientHeight) return
 
-    autoFilledAtRef.current = rowCount;
-    onFetchMore?.();
-  }, [resolveElement, enabled, hasNextPage, isFetchingNextPage, onFetchMore, rowCount]);
+    autoFilledAtRef.current = rowCount
+    onFetchMore?.()
+  }, [
+    resolveElement,
+    enabled,
+    hasNextPage,
+    isFetchingNextPage,
+    onFetchMore,
+    rowCount,
+  ])
 }

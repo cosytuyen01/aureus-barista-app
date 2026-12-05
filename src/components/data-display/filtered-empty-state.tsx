@@ -7,11 +7,10 @@
  * trả `clearFilters` khi đang có lọc.
  */
 
-import { FilterX } from "lucide-react"
-
 import { ButtonApp } from "@/components/general/app-button"
+import { m } from "@/lib/i18n"
+
 import { EmptyState } from "./empty-state"
-import { m } from "@/lib/i18n/messages";
 
 interface FilteredEmptyStateProps {
   /** Bỏ trống thì không có nút — vd bộ lọc không gỡ được từ màn này. */
@@ -40,7 +39,7 @@ export function FilteredEmptyState({
           <ButtonApp
             type="button"
             variant="outline"
-            icon={FilterX}
+            icon="FilterRemoveIcon"
             onClick={onClearFilters}
           >
             {m["common.clearFilters"]()}

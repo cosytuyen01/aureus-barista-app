@@ -1,8 +1,8 @@
+import { AppDialogContent } from "./app-dialog-content"
 import { memo } from "react"
 import { cn } from "@/lib"
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -27,6 +27,7 @@ export type AppDialogSize = keyof typeof SIZE_CLASSES
 
 export interface AppDialogProps {
   open: boolean
+  onOpenChangeComplete?: (open: boolean) => void
   onOpenChange: (open: boolean) => void
   /** Kích thước max-width. Default `md`. */
   size?: AppDialogSize
@@ -83,6 +84,7 @@ export interface AppDialogProps {
 const AppDialog = ({
   open,
   onOpenChange,
+  onOpenChangeComplete,
   size = "md",
   maxHeight,
   title,
@@ -98,16 +100,21 @@ const AppDialog = ({
   dismissible = true,
 }: AppDialogProps) => {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
+      <AppDialogContent
         showCloseButton={dismissible}
+        overlayClassName={nested ? "z-[110]" : undefined}
         onEscapeKeyDown={dismissible ? undefined : (e) => e.preventDefault()}
         onInteractOutside={dismissible ? undefined : (e) => e.preventDefault()}
         className={cn(
-          "gap-0 overflow-hidden p-0 pb-2",
+          "z-[101] gap-0 overflow-hidden p-0 pb-2",
           SIZE_CLASSES[size],
           maxHeight && "flex flex-col",
-          nested && "z-[60]",
+          nested && "z-[111]",
           contentClassName
         )}
         style={maxHeight ? { maxHeight } : undefined}
@@ -157,7 +164,7 @@ const AppDialog = ({
             {footer}
           </DialogFooter>
         )}
-      </DialogContent>
+      </AppDialogContent>
     </Dialog>
   )
 }

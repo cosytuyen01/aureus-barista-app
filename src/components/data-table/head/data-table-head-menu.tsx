@@ -11,55 +11,47 @@
  * chevron — y hệt hành vi cũ, chỉ bỏ 2 mục sắp xếp ra khỏi nội dung dropdown.
  *
  * `DropdownMenuItem` ở đây là Radix UI nên dùng `onSelect` (tự bắt cả click
- * lẫn keyboard).
+ * lẫn keyboard). Bản Landsoft-One dùng Base UI và phải đổi sang `onClick` —
  * đừng đồng bộ ngược chỗ này khi so hai repo.
  */
 
-import type { Header, RowData, Table } from "@tanstack/react-table";
-import {
-  ArrowDownIcon,
-  ArrowUpDownIcon,
-  ArrowUpIcon,
-  ChevronDownIcon,
-  EyeOffIcon,
-  PinIcon,
-  PinOffIcon,
-} from "lucide-react";
+import type { Header, RowData, Table } from "@tanstack/react-table"
 
+import AppHugeIcon from "@/components/general/app-huge-icon"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { formatLocalized } from "@/lib/table/localization";
-import { getDensityHeadMenuInsetClass } from "@/lib/table/style-utils";
-import { cn } from "@/lib/utils";
-import type { Density } from "@/types/table";
+} from "@/components/ui/tooltip"
+import { formatLocalized } from "@/lib/table/localization"
+import { getDensityHeadMenuInsetClass } from "@/lib/table/style-utils"
+import { cn } from "@/lib/utils"
+import type { Density } from "@/types/table"
 
 export interface DataTableHeadMenuLabels {
   /** Nhận `{column}` — xem `TableLocalization.sort`. */
-  sortColumnHint: string;
-  sortedColumnAsc: string;
-  sortedColumnDesc: string;
-  pinToLeft: string;
-  pinToRight: string;
-  unpin: string;
-  hideColumn: string;
+  sortColumnHint: string
+  sortedColumnAsc: string
+  sortedColumnDesc: string
+  pinToLeft: string
+  pinToRight: string
+  unpin: string
+  hideColumn: string
 }
 
 interface DataTableHeadMenuProps<TData extends RowData> {
-  header: Header<TData, unknown>;
-  table: Table<TData>;
-  label: string;
-  labels: DataTableHeadMenuLabels;
-  density: Density;
+  header: Header<TData, unknown>
+  table: Table<TData>
+  label: string
+  labels: DataTableHeadMenuLabels
+  density: Density
 }
 
 export function DataTableHeadMenu<TData extends RowData>({
@@ -69,34 +61,34 @@ export function DataTableHeadMenu<TData extends RowData>({
   labels,
   density,
 }: DataTableHeadMenuProps<TData>) {
-  const column = header.column;
-  const isResizing = table.getState().columnSizingInfo.isResizingColumn;
+  const column = header.column
+  const isResizing = table.getState().columnSizingInfo.isResizingColumn
 
-  const pinned = column.getIsPinned();
-  const isPinnedLeft = pinned === "left";
-  const isPinnedRight = pinned === "right";
+  const pinned = column.getIsPinned()
+  const isPinnedLeft = pinned === "left"
+  const isPinnedRight = pinned === "right"
 
-  const canSort = column.getCanSort();
-  const canPin = column.getCanPin();
-  const canHide = column.getCanHide();
+  const canSort = column.getCanSort()
+  const canPin = column.getCanPin()
+  const canHide = column.getCanHide()
 
   if (!canSort && !canPin && !canHide) {
     return (
       <span data-slot="table-head-label" className="truncate">
         {label}
       </span>
-    );
+    )
   }
 
-  const sorted = column.getIsSorted();
+  const sorted = column.getIsSorted()
   const sortTooltip = formatLocalized(
     sorted === "asc"
       ? labels.sortedColumnAsc
       : sorted === "desc"
         ? labels.sortedColumnDesc
         : labels.sortColumnHint,
-    { column: label },
-  );
+    { column: label }
+  )
 
   return (
     <div
@@ -113,7 +105,7 @@ export function DataTableHeadMenu<TData extends RowData>({
         (canPin || canHide) && "px-6",
         // Đang kéo resize thì chặn mọi click trong ô, tránh mở menu/đổi sort
         // ngoài ý muốn.
-        isResizing && "pointer-events-none",
+        isResizing && "pointer-events-none"
       )}
     >
       {canSort ? (
@@ -122,17 +114,23 @@ export function DataTableHeadMenu<TData extends RowData>({
             <button
               type="button"
               onClick={() => column.toggleSorting()}
-              className="flex min-w-0 max-w-full items-center justify-center gap-1.5 text-center text-[14px] font-semibold leading-[1.25] hover:text-foreground focus-visible:outline-none [&_svg]:size-3 [&_svg]:shrink-0"
+              className="flex max-w-full min-w-0 items-center justify-center gap-1.5 text-center text-[14px] leading-[1.25] font-semibold hover:text-foreground focus-visible:outline-none [&_svg]:size-3 [&_svg]:shrink-0"
             >
               <span data-slot="table-head-label" className="truncate">
                 {label}
               </span>
               {sorted === "asc" ? (
-                <ArrowUpIcon className="text-foreground" />
+                <AppHugeIcon icon="ArrowUp01Icon" className="text-foreground" />
               ) : sorted === "desc" ? (
-                <ArrowDownIcon className="text-foreground" />
+                <AppHugeIcon
+                  icon="ArrowDown01Icon"
+                  className="text-foreground"
+                />
               ) : (
-                <ArrowUpDownIcon className="text-muted-foreground/40" />
+                <AppHugeIcon
+                  icon="ArrowUpDownIcon"
+                  className="text-muted-foreground/40"
+                />
               )}
             </button>
           </TooltipTrigger>
@@ -141,7 +139,7 @@ export function DataTableHeadMenu<TData extends RowData>({
       ) : (
         <span
           data-slot="table-head-label"
-          className="min-w-0 max-w-full truncate text-center"
+          className="max-w-full min-w-0 truncate text-center"
         >
           {label}
         </span>
@@ -149,10 +147,8 @@ export function DataTableHeadMenu<TData extends RowData>({
 
       {(canPin || canHide) && (
         <DropdownMenu modal={false}>
-          <DropdownMenuTrigger
-            className="absolute top-1/2 right-1 shrink-0 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent/60 focus:outline-none data-popup-open:bg-accent/60 [&_svg]:size-3"
-          >
-            <ChevronDownIcon />
+          <DropdownMenuTrigger className="absolute top-1/2 right-1 shrink-0 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent/60 focus:outline-none data-popup-open:bg-accent/60 [&_svg]:size-3">
+            <AppHugeIcon icon="ChevronDownIcon" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={0} className="w-52">
             {canPin && (
@@ -161,14 +157,22 @@ export function DataTableHeadMenu<TData extends RowData>({
                   className="[&_svg]:text-muted-foreground"
                   onSelect={() => column.pin(isPinnedLeft ? false : "left")}
                 >
-                  {isPinnedLeft ? <PinOffIcon /> : <PinIcon />}
+                  {isPinnedLeft ? (
+                    <AppHugeIcon icon="PinOffIcon" />
+                  ) : (
+                    <AppHugeIcon icon="PinIcon" />
+                  )}
                   {isPinnedLeft ? labels.unpin : labels.pinToLeft}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="[&_svg]:text-muted-foreground"
                   onSelect={() => column.pin(isPinnedRight ? false : "right")}
                 >
-                  {isPinnedRight ? <PinOffIcon /> : <PinIcon />}
+                  {isPinnedRight ? (
+                    <AppHugeIcon icon="PinOffIcon" />
+                  ) : (
+                    <AppHugeIcon icon="PinIcon" />
+                  )}
                   {isPinnedRight ? labels.unpin : labels.pinToRight}
                 </DropdownMenuItem>
               </>
@@ -181,7 +185,7 @@ export function DataTableHeadMenu<TData extends RowData>({
                   className="[&_svg]:text-muted-foreground"
                   onSelect={() => column.toggleVisibility(false)}
                 >
-                  <EyeOffIcon />
+                  <AppHugeIcon icon="EyeOffIcon" />
                   {labels.hideColumn}
                 </DropdownMenuItem>
               </>
@@ -190,5 +194,5 @@ export function DataTableHeadMenu<TData extends RowData>({
         </DropdownMenu>
       )}
     </div>
-  );
+  )
 }

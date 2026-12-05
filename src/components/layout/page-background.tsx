@@ -1,7 +1,7 @@
 import { AppImage } from "@/components/data-display/app-image"
-import type { ReactNode } from 'react'
-import { cn } from '@/lib/utils'
-import { APP_PAGE_IMAGES } from '@/config/assets'
+import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
+import { APP_PAGE_IMAGES } from "@/config/assets"
 
 interface PageBackgroundProps {
   children: ReactNode
@@ -34,11 +34,11 @@ export function PageBackground({
   mobileOnly = false,
 }: PageBackgroundProps) {
   return (
-    <div className={cn('relative min-h-full', className)}>
+    <div className={cn("relative min-h-full", className)}>
       <div
         className={cn(
-          'pointer-events-none fixed inset-0 z-0 overflow-hidden bg-white dark:bg-background',
-          mobileOnly && 'lg:hidden',
+          "pointer-events-none fixed inset-0 z-0 overflow-hidden bg-white dark:bg-background",
+          mobileOnly && "lg:hidden"
         )}
         aria-hidden
       >
@@ -46,18 +46,18 @@ export function PageBackground({
           sizes="100vw"
           src={src}
           alt=""
-          decoding="async"
-          fetchPriority="high"
           className="absolute inset-0 size-full object-cover object-top mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-normal"
+          fetchPriority="high"
+          decoding="async"
         />
       </div>
       {/*
         KHÔNG đặt `z-index` ở đây: lớp nền là `fixed z-0` nên chỉ cần nội dung
         đứng sau nó trong DOM là đã vẽ đè lên. Cho `z-10` vào thì wrapper tạo
         stacking context, nhốt mọi overlay `fixed` render bên trong trang
-        (`AppResizeSheet` không portal) xuống dưới bottom nav `z-40`.
+        (`AppSheet` không portal) xuống dưới bottom nav `z-40`.
       */}
-      <div className={cn('relative', contentClassName)}>{children}</div>
+      <div className={cn("relative", contentClassName)}>{children}</div>
     </div>
   )
 }

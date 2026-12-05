@@ -8,7 +8,7 @@ last_updated: 2026-11-01
 
 **Status:** current | **Cập nhật:** 2026-11-01
 
-**Links:** [Codebase Summary](./codebase-summary.md) · [Code Standards](./code-standards.md) · [Design Guidelines](./design-guidelines.md) · [ADR-001](./adr-001-state-boundary.md) · [Deployment](./deployment-guide.md) · [API Index](./api-reference-index.md)
+**Links:** [Codebase Summary](./codebase-summary.md) · [Code Standards](./code-standards.md) · [Design Guidelines](./design-guidelines.md) · [ADR-001](./adr-001-state-boundary.md) · [Deployment](./deployment/README.md) · [API Index](./api-reference-index.md)
 
 ---
 
@@ -215,7 +215,7 @@ Chi tiết boundary: `docs/adr-001-state-boundary.md`.
 | i18n parity | Fail-fast khi vi/en lệch key hoặc placeholder | `src/lib/i18n/messages-parity.test.ts` |
 | Error boundary | `errorComponent` của `_app` (giữ shell), `defaultErrorComponent` của router | Ưu tiên retry hơn reset |
 | Kiểm thử | Vitest + Playwright contract (`tests/contract/`) chạy trên production build trong CI | `.github/workflows/pr-check.yml` |
-| Deploy | GitHub Actions → VPS (PM2 + Nginx) qua `scripts/deploy.sh`; `APP_NAME` bắt buộc | `docs/deployment-guide.md` |
+| Deploy | GitHub Actions → VPS (PM2 + Nginx) qua `scripts/deploy.sh`; `APP_NAME` bắt buộc | `docs/deployment/README.md` |
 
 ## 9. Dependencies chính
 

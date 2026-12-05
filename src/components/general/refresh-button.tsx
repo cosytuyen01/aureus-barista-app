@@ -1,17 +1,17 @@
+import { m } from "@/lib/i18n"
 /**
  * Refresh button with cooldown countdown.
  * Extracted from button-app preset="refresh" for isolated, focused behavior.
  */
 
-import { Button, buttonVariants } from "../ui/button"
-import { Spinner } from "../ui/spinner"
-import { RefreshCw } from "lucide-react"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib"
 import { memo, useCallback, useEffect, useRef, useState } from "react"
 import { AppTooltip } from "../data-display"
 import type { VariantProps } from "class-variance-authority"
 import { ButtonApp } from "./app-button"
-
+import AppHugeIcon, { type AppIconSource } from "./app-huge-icon"
 export interface ButtonRefreshProps {
   label?: React.ReactNode
   loading?: boolean
@@ -21,7 +21,7 @@ export interface ButtonRefreshProps {
   disabled?: boolean
   className?: string
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
-  icon?: React.ComponentType<{ className?: string }>
+  icon?: AppIconSource
   /** Display mode: 'icon' = icon only, 'text' = icon+text, 'auto' = use showButtonName */
   display?: "icon" | "text" | "auto"
   /** Show text label alongside icon (only used when display='auto') */
@@ -29,7 +29,7 @@ export interface ButtonRefreshProps {
 }
 
 export function RefreshButton({
-  label = "Làm mới",
+  label = m["common.refresh"](),
   loading = false,
   fetching = false,
   cooldown = 5,
@@ -108,7 +108,7 @@ export function RefreshButton({
 
   // Show countdown UI only when not loading/fetching (both take visual priority)
   const isCoolingDown = countdown > 0 && !loading && !fetching
-  const Icon = CustomIcon ?? RefreshCw
+  const Icon = CustomIcon ?? "RefreshIcon"
 
   // Determine display mode: explicit display prop overrides showButtonName
   const showText = display === "text" || (display === "auto" && showButtonName)
@@ -127,7 +127,11 @@ export function RefreshButton({
         ) : isCoolingDown ? (
           <span className="text-xs">{countdown}s</span>
         ) : (
-          <Icon className={cn(fetching && "animate-spin")} />
+          <AppHugeIcon
+            icon={Icon}
+            className={cn(fetching && "animate-spin")}
+            aria-hidden="true"
+          />
         )}
         {showText && label}
       </ButtonApp>

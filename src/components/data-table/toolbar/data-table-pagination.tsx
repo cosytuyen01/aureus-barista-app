@@ -1,10 +1,4 @@
 import type { RowData } from "@tanstack/react-table"
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -20,6 +14,7 @@ import { gridPagination } from "@/lib/configs/admin-grid-tokens"
 import { useTableLocalization } from "@/lib/table/localization"
 import { cn } from "@/lib/utils"
 import { ButtonApp } from "@/components/general"
+import AppHugeIcon from "@/components/general/app-huge-icon"
 
 /** Interpolate `{placeholder}` tokens in a localization template. */
 function formatLocalized(
@@ -43,7 +38,7 @@ type PaginationItem = number | "ellipsis-start" | "ellipsis-end"
  * và 24×24 là ngưỡng target size tối thiểu (WCAG 2.2 §2.5.8) — 22px là dưới
  * chuẩn.
  */
-const PAGINATION_BUTTON_CLASS = "size-6 shrink-0 rounded-md p-0"
+const PAGINATION_BUTTON_CLASS = "shrink-0 rounded-md p-0"
 
 /**
  * Thuật toán thu gọn số trang kiểu MUI `usePagination` (parity
@@ -191,10 +186,10 @@ export function DataTablePagination<TData extends RowData>({
               table.setPageSize(Number(value))
             }}
           >
-            <SelectTrigger className="h-6 w-18 data-[size=default]:h-6">
+            <SelectTrigger className="w-18">
               <SelectValue
                 placeholder={table.getState().pagination.pageSize}
-                className="text-xs"
+                className="text-sm"
               />
             </SelectTrigger>
             <SelectContent side="top">
@@ -224,7 +219,7 @@ export function DataTablePagination<TData extends RowData>({
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
           >
-            <ChevronsLeft />
+            <AppHugeIcon icon="ArrowLeftDoubleIcon" />
           </ButtonApp>
           <ButtonApp
             aria-label={l.goToPreviousPage}
@@ -234,7 +229,7 @@ export function DataTablePagination<TData extends RowData>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            <ChevronLeft />
+            <AppHugeIcon icon="ArrowLeft01Icon" />
           </ButtonApp>
           {/* Dãy số trang — parity MUI Pagination của AdminDataGrid. */}
           <div className="hidden items-center gap-1 md:flex">
@@ -279,7 +274,7 @@ export function DataTablePagination<TData extends RowData>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            <ChevronRight />
+            <AppHugeIcon icon="ArrowRight01Icon" />
           </ButtonApp>
           <ButtonApp
             aria-label={l.goToLastPage}
@@ -289,7 +284,7 @@ export function DataTablePagination<TData extends RowData>({
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
           >
-            <ChevronsRight />
+            <AppHugeIcon icon="ArrowRightDoubleIcon" />
           </ButtonApp>
         </div>
       </div>

@@ -1,4 +1,3 @@
-import { Save } from "lucide-react"
 import type { ReactNode } from "react"
 
 import {
@@ -98,7 +97,7 @@ export function FormSheet({
               type="submit"
               form={formId}
               variant="outline"
-              icon={Save}
+              icon="FloppyDiskIcon"
               disabled={isSaving || isSaveDisabled}
               onClick={onSaveAndAdd}
             >

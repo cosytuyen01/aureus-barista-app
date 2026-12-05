@@ -1,7 +1,7 @@
 import { Spinner } from "@/components/ui/spinner"
 import { APP_LOGO } from "@/config/assets"
 import { siteConfig } from "@/config/site"
-import { cn } from "@/lib"
+import { m } from "@/lib/i18n"
 
 interface LoadingOverlayProps {
   loading: boolean
@@ -12,8 +12,9 @@ interface LoadingOverlayProps {
 const OverlaySpin = ({
   loading,
   showLogo = false,
-  text = "Đang xử lý...",
+  text = m["common.loading"](),
 }: LoadingOverlayProps) => {
+  if (!loading) return null
   return (
     <div className="absolute inset-0 z-100 flex flex-col items-center justify-center rounded-md bg-background/80">
       {showLogo && (

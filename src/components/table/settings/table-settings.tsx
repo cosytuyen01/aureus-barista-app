@@ -5,10 +5,8 @@
  * Không truyền `labels` thì tự lấy từ localization của bảng.
  */
 
-import { SlidersHorizontal } from "lucide-react"
 import * as React from "react"
 
-import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
@@ -23,7 +21,7 @@ import {
   type TableColumnLayoutOption,
   type TableSettingsLabels,
 } from "./table-settings-types"
-import { ButtonApp } from "@/components/general"
+import { AppHugeIcon, ButtonApp } from "@/components/general"
 
 interface TableSettingsProps<TSettings extends BaseTableSettings> {
   settings: TableSettingsHandle<TSettings>
@@ -70,7 +68,7 @@ export function TableSettings<TSettings extends BaseTableSettings>({
             disabled={disabled}
             onClick={() => setOpen(true)}
           >
-            <SlidersHorizontal />
+            <AppHugeIcon icon="SlidersHorizontalIcon" />
           </ButtonApp>
         </TooltipTrigger>
         <TooltipContent>{labels.trigger}</TooltipContent>

@@ -7,43 +7,37 @@
  * `column.toggleSorting()`, API này tự đảm bảo chỉ 1 cột được sort trong bảng.
  */
 
-import type { Column } from "@tanstack/react-table";
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronDown,
-  EyeOff,
-} from "lucide-react";
+import type { Column } from "@tanstack/react-table"
 
+import AppHugeIcon from "@/components/general/app-huge-icon"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+} from "@/components/ui/tooltip"
+import { cn } from "@/lib/utils"
 
 export interface DataTableColumnHeaderLabels {
   /** Tooltip khi cột CHƯA sắp xếp — gợi ý bấm sẽ sắp xếp tăng dần. */
-  sortHint: string;
+  sortHint: string
   /** Tooltip khi cột ĐANG sắp xếp tăng dần. */
-  sortedAsc: string;
+  sortedAsc: string
   /** Tooltip khi cột ĐANG sắp xếp giảm dần. */
-  sortedDesc: string;
-  hide: string;
+  sortedDesc: string
+  hide: string
 }
 
 interface DataTableColumnHeaderProps<TData, TValue> {
-  column: Column<TData, TValue>;
-  label: string;
-  labels: DataTableColumnHeaderLabels;
-  className?: string;
+  column: Column<TData, TValue>
+  label: string
+  labels: DataTableColumnHeaderLabels
+  className?: string
 }
 
 export function DataTableColumnHeader<TData, TValue>({
@@ -52,20 +46,20 @@ export function DataTableColumnHeader<TData, TValue>({
   labels,
   className,
 }: DataTableColumnHeaderProps<TData, TValue>) {
-  const canSort = column.getCanSort();
-  const canHide = column.getCanHide();
+  const canSort = column.getCanSort()
+  const canHide = column.getCanHide()
 
   if (!canSort && !canHide) {
-    return <div className={cn(className)}>{label}</div>;
+    return <div className={cn(className)}>{label}</div>
   }
 
-  const sorted = column.getIsSorted();
+  const sorted = column.getIsSorted()
   const tooltip =
     sorted === "asc"
       ? labels.sortedAsc
       : sorted === "desc"
         ? labels.sortedDesc
-        : labels.sortHint;
+        : labels.sortHint
 
   return (
     <div className={cn("-ml-1.5 flex h-8 items-center gap-1", className)}>
@@ -79,11 +73,14 @@ export function DataTableColumnHeader<TData, TValue>({
             >
               <span className="truncate">{label}</span>
               {sorted === "asc" ? (
-                <ArrowUp className="text-foreground" />
+                <AppHugeIcon icon="ArrowUp01Icon" className="text-foreground" />
               ) : sorted === "desc" ? (
-                <ArrowDown className="text-foreground" />
+                <AppHugeIcon
+                  icon="ArrowDown01Icon"
+                  className="text-foreground"
+                />
               ) : (
-                <ArrowUpDown className="opacity-40" />
+                <AppHugeIcon icon="ArrowUpDownIcon" className="opacity-40" />
               )}
             </button>
           </TooltipTrigger>
@@ -96,20 +93,20 @@ export function DataTableColumnHeader<TData, TValue>({
       {canHide && (
         <DropdownMenu>
           <DropdownMenuTrigger className="shrink-0 rounded-md p-1.5 hover:bg-accent focus:outline-none data-popup-open:bg-accent [&_svg]:size-4 [&_svg]:text-muted-foreground">
-            <ChevronDown />
+            <AppHugeIcon icon="ChevronDownIcon" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-28">
             <DropdownMenuCheckboxItem
-              className="relative pr-8 pl-2 [&>span:first-child]:right-2 [&>span:first-child]:left-auto [&_svg]:text-muted-foreground"
+              className="relative pr-8 pl-2 [&_svg]:text-muted-foreground [&>span:first-child]:right-2 [&>span:first-child]:left-auto"
               checked={!column.getIsVisible()}
               onClick={() => column.toggleVisibility(false)}
             >
-              <EyeOff />
+              <AppHugeIcon icon="ViewOffIcon" />
               {labels.hide}
             </DropdownMenuCheckboxItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )}
     </div>
-  );
+  )
 }

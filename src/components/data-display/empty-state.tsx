@@ -1,15 +1,16 @@
-import type { ReactNode } from "react"
 import {
   EmptyStateIllustration,
   type EmptyStateVariant,
 } from "@/components/illustrations/empty-state-illustration"
-import type { IllustrationSizeTier } from "@/lib/configs/illustration-layout"
+import type { IllustrationSizeTier } from "@/config/illustration-layout"
+import { m } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { ReactNode } from "react"
 
 export type { EmptyStateVariant }
 
 type EmptyStateProps = {
-  title: string
+  title?: string
   description?: ReactNode
   /** Auto illustration preset — ignored when `icon` is provided */
   variant?: EmptyStateVariant
@@ -25,7 +26,7 @@ type EmptyStateProps = {
 }
 
 export function EmptyState({
-  title,
+  title = m["common.noData"](),
   description,
   variant,
   illustrationSizeTier = "inline",
@@ -50,11 +51,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center bg-background text-center",
+        "flex flex-col items-center justify-center rounded-lg bg-background text-center shadow-lg",
         surface === "dashed" && "rounded-lg border border-dashed bg-card px-4",
         isGrid
           ? "box-border w-full max-w-full min-w-0 gap-2 px-3 py-6"
-          : "py-16",
+          : "py-8",
         className
       )}
     >

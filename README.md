@@ -19,7 +19,7 @@ Khi backend thật sẵn sàng, chỉ đổi nguồn dữ liệu ở service bar
 - **Theme** light/dark/system không nháy (script init trong `<head>`, `src/components/theme-provider.tsx`).
 - **Chạy được không cần backend**: `VITE_USE_MOCK_AUTH` và `VITE_USE_MOCK` mặc định `true`; token mock ký bằng `JWT_SECRET`.
 - **Kiểm thử**: Vitest (logic thuần) + bộ Playwright contract (`tests/contract/`) chạy được trên mọi base URL qua `CONTRACT_BASE_URL`.
-- **Deploy**: GitHub Actions → VPS (PM2 + Nginx) qua `scripts/deploy.sh`, tham số hoá theo `docs/deployment-guide.md`; mẫu PM2 ở `scripts/ecosystem.config.example.cjs`.
+- **Deploy**: GitHub Actions → VPS (PM2 + Nginx) qua `scripts/deploy.sh`, tham số hoá theo [bộ tài liệu deploy](docs/deployment/README.md); mẫu PM2 ở `scripts/ecosystem.config.example.cjs`.
 
 ## Yêu cầu
 
@@ -52,7 +52,7 @@ pnpm dev
 6. Thay `/dashboard/` (hiện là màn chào tại `src/features/app/dashboard/screens/dashboard-screen.tsx`) và trang chủ landing bằng nội dung dự án.
 7. Tạo module nghiệp vụ mới bám cấu trúc `src/features/app/users/`; nếu không dùng `users` thì xoá module + route `src/routes/_app.users.tsx` + mục menu trong `src/config/nav/`.
 8. Cập nhật `CLAUDE.md` và `docs/` theo domain của dự án.
-9. Thiết lập secrets/vars deploy theo `docs/deployment-guide.md` (`APP_NAME` là bắt buộc).
+9. Thiết lập secrets/vars deploy theo [bộ tài liệu deploy](docs/deployment/README.md) (`APP_NAME` là bắt buộc).
 10. `git init` và commit đầu tiên.
 
 ## Cấu trúc thư mục
@@ -107,5 +107,5 @@ Chi tiết từng thư mục: [docs/codebase-summary.md](docs/codebase-summary.m
 | [docs/design-guidelines.md](docs/design-guidelines.md) | Design tokens, component pattern, a11y |
 | [docs/api-reference-index.md](docs/api-reference-index.md) | Chỉ mục endpoint đã tích hợp (khởi điểm trống) |
 | [docs/adr-001-state-boundary.md](docs/adr-001-state-boundary.md) | Quyết định phân tầng state |
-| [docs/deployment-guide.md](docs/deployment-guide.md) | Deploy VPS qua GitHub Actions |
+| [docs/deployment/README.md](docs/deployment/README.md) | Deploy VPS qua GitHub Actions, PM2 và Nginx |
 | [docs/api/](docs/api/) | Đặc tả contract auth/users + template soạn doc API |

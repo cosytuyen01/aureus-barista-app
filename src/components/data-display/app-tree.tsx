@@ -15,26 +15,19 @@ import {
 } from "@headless-tree/core"
 import { useTree } from "@headless-tree/react"
 import type { IconSvgElement } from "@hugeicons/react"
-import {
-  FileEmpty02Icon,
-  FolderIcon,
-  FolderOpenIcon,
-  UnfoldLessIcon,
-  UnfoldMoreIcon,
-} from "@hugeicons/core-free-icons"
 
 import SearchInput from "@/components/data-entry/search-input"
 import { AppHugeIcon, type IconName } from "@/components/general"
 import { Tree, TreeItem, TreeItemLabel } from "@/components/reui/tree"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { m } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import AppAvatar from "./app-avatar"
-import { m } from "@/lib/i18n/messages";
 
 /**
- * Cây phân cấp dùng chung (sơ đồ tổ chức, cây quyền, vùng làm việc → hạng mục,
+ * Cây phân cấp dùng chung (sơ đồ tổ chức HTX, cây quyền, vùng trồng → lô,
  * thư mục chứng từ…). Bọc primitive `reui/tree` + `@headless-tree` bằng API
  * khai báo `nodes[]` lồng nhau để màn nghiệp vụ không phải tự dựng data loader.
  *
@@ -547,9 +540,9 @@ function AppTreeView<TData>({
       (showIcons
         ? isFolder
           ? isExpanded
-            ? FolderOpenIcon
-            : FolderIcon
-          : FileEmpty02Icon
+            ? "FolderOpenIcon"
+            : "FolderIcon"
+          : "FileEmpty02Icon"
         : undefined)
 
     return (
@@ -633,7 +626,7 @@ function AppTreeView<TData>({
                     {node.description != null && (
                       <span
                         id={descriptionId}
-                        className="block truncate text-[0.6875rem] leading-4 text-muted-foreground"
+                        className="block truncate text-2xs leading-4 text-muted-foreground"
                       >
                         {node.description}
                       </span>
@@ -679,7 +672,9 @@ function AppTreeView<TData>({
           {searchable && (
             <SearchInput
               className="w-full min-w-0 flex-1"
-              placeholder={searchPlaceholder ?? m["common.tree.searchPlaceholder"]()}
+              placeholder={
+                searchPlaceholder ?? m["common.tree.searchPlaceholder"]()
+              }
               defaultValue={searchValue}
               debounceTime={200}
               onChange={handleSearchChange}
@@ -697,7 +692,7 @@ function AppTreeView<TData>({
                 onClick={() => setAllExpanded(true)}
               >
                 <AppHugeIcon
-                  icon={UnfoldMoreIcon}
+                  icon="UnfoldMoreIcon"
                   size={16}
                   strokeWidth={1.75}
                   aria-hidden
@@ -713,7 +708,7 @@ function AppTreeView<TData>({
                 onClick={() => setAllExpanded(false)}
               >
                 <AppHugeIcon
-                  icon={UnfoldLessIcon}
+                  icon="UnfoldLessIcon"
                   size={16}
                   strokeWidth={1.75}
                   aria-hidden
@@ -754,7 +749,9 @@ function AppTreeView<TData>({
         </p>
       )}
       <p className="sr-only" aria-live="polite">
-        {filter ? m["common.tree.resultCount"]({ count: filter.matched.size }) : ""}
+        {filter
+          ? m["common.tree.resultCount"]({ count: filter.matched.size })
+          : ""}
       </p>
     </div>
   )

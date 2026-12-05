@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
-import { AppLink } from "@/components/navigation/app-link"
+import AppAvatar, {
+  type AppAvatarProps,
+} from "@/components/data-display/app-avatar"
 import {
   Item,
   ItemActions,
@@ -11,9 +13,10 @@ import {
 } from "@/components/ui/item"
 import { AppHugeIcon, type IconName } from "@/components/general"
 import { cn } from "@/lib/utils"
+import { AppLink } from "@/components/navigation/app-link"
 
 /**
- * Dòng danh sách chuẩn cho mọi màn mobile (nhóm người dùng, vùng làm việc, nhóm).
+ * Dòng danh sách chuẩn cho mọi màn danh sách mobile.
  *
  * Trước đây mỗi màn tự dựng một `<button>` riêng: chỗ ô icon 64px, chỗ 48px,
  * chỗ có chevron chỗ không, dù cùng là "chạm để mở chi tiết". Ở đây thống nhất
@@ -31,6 +34,7 @@ const MEDIA_TONE = {
     "bg-gradient-to-b from-primary to-brand-secondary text-white backdrop-blur-2xl",
   muted: "border-border bg-muted text-muted-foreground",
   dashed: "border-dashed border-border bg-card text-muted-foreground",
+  ghost: "border-0 bg-transparent text-primary",
 } as const
 
 export type AppListItemTone = keyof typeof MEDIA_TONE
@@ -39,6 +43,11 @@ export interface AppListItemProps {
   icon?: IconName
   /** Thay ô icon bằng nội dung tự dựng (avatar, ảnh…). */
   media?: ReactNode
+  /** Image avatar; media takes precedence, avatar replaces the icon. */
+  avatar?: AppAvatarProps & {
+    shape?: "circle" | "rounded"
+    size?: "sm" | "md" | "lg"
+  }
   tone?: AppListItemTone
   title: ReactNode
   description?: ReactNode
@@ -63,12 +72,19 @@ export interface AppListItemProps {
    * `⋯` của `onActions`. Nằm ngoài vùng chạm chính nên không lồng button.
    */
   actions?: ReactNode
+  /**
+   * Dòng phụ nằm NGOÀI vùng chạm chính (Link/button) — dùng khi cần đặt control
+   * có nút bấm (vd mã + copy) mà không lồng button trong button.
+   * Hiển thị thành hàng riêng, thẳng hàng cột nội dung.
+   */
+  supplementary?: ReactNode
   className?: string
 }
 
 export function AppListItem({
   icon,
   media,
+  avatar,
   tone = "primary",
   title,
   description,
@@ -80,49 +96,81 @@ export function AppListItem({
   onActions,
   actionsLabel,
   actions,
+  supplementary,
   className,
 }: AppListItemProps) {
   const interactive = Boolean(onOpen || href)
 
   const body = (
     <>
-      {(media || icon) && (
+      {(media || avatar || icon) && (
         <ItemMedia
           className={cn(
             "size-12 shrink-0 self-center rounded-lg border group-has-data-[slot=item-description]/item:translate-y-0 group-has-data-[slot=item-description]/item:self-center",
-            !media && MEDIA_TONE[tone],
-            media && "border-transparent"
+            !media && !avatar && MEDIA_TONE[tone],
+            (media || avatar) && "border-transparent",
+            avatar &&
+              !media &&
+              (avatar.size === "lg"
+                ? "size-18"
+                : avatar.size === "sm"
+                  ? "size-14"
+                  : "size-16")
           )}
         >
           {media ??
-            (icon && <AppHugeIcon strokeWidth={2} icon={icon} size={22} />)}
+            (avatar ? (
+              <AppAvatar
+                {...avatar}
+                className={cn(
+                  "size-full border-0 shadow-none after:hidden",
+                  avatar.className,
+                  "rounded-full [&>*]:rounded-full"
+                )}
+              />
+            ) : (
+              icon && (
+                <AppHugeIcon
+                  strokeWidth={2}
+                  icon={icon}
+                  size={tone === "ghost" ? 32 : 22}
+                />
+              )
+            ))}
         </ItemMedia>
       )}
 
       <ItemContent className="min-w-0 gap-0.5">
-        <ItemTitle className="w-full truncate text-sm font-medium">
-          {title}
+        <ItemTitle className="w-full truncate text-base font-semibold">
+          {title ?? "-"}
         </ItemTitle>
         {description && (
-          <ItemDescription className="line-clamp-1">
+          <ItemDescription className="line-clamp-1 text-sm">
             {description}
           </ItemDescription>
         )}
         {meta && (
-          <ItemDescription className="line-clamp-1">{meta}</ItemDescription>
+          <ItemDescription className="line-clamp-1 text-sm">
+            {meta}
+          </ItemDescription>
         )}
-        {footer && <div className="mt-1.5 w-full min-w-0">{footer}</div>}
+        {footer && (
+          <div className="mt-1.5 w-full min-w-0 text-sm">{footer}</div>
+        )}
       </ItemContent>
 
-      {trailing && <div className="shrink-0 text-right">{trailing}</div>}
+      {trailing && (
+        <div className="shrink-0 text-right text-sm">{trailing}</div>
+      )}
 
-      {interactive && (
+      {/* {interactive && (
         <AppHugeIcon
           icon="ArrowRight01Icon"
           size={17}
-          className="shrink-0 text-muted-foreground/60"
+          strokeWidth={2}
+          className="shrink-0 text-muted-foreground"
         />
-      )}
+      )} */}
     </>
   )
 
@@ -133,7 +181,9 @@ export function AppListItem({
     <Item
       variant="default"
       className={cn(
-        "gap-0 overflow-hidden bg-card p-0 shadow-sm backdrop-blur-xl",
+        "gap-0 overflow-hidden rounded-xl bg-card p-0 shadow-lg backdrop-blur-xl transition-all duration-200",
+        interactive &&
+          "hover:-translate-y-0.5 hover:bg-primary/5 hover:shadow-xl",
         className
       )}
     >
@@ -165,6 +215,17 @@ export function AppListItem({
           </button>
         </ItemActions>
       )}
+
+      {supplementary && (
+        <div
+          className={cn(
+            "min-w-0 basis-full px-3 pb-2.5",
+            (media || avatar || icon) && "pl-[4.375rem]"
+          )}
+        >
+          {supplementary}
+        </div>
+      )}
     </Item>
   )
 }
@@ -173,12 +234,14 @@ export function AppListItem({
 export function AppListGroup({
   children,
   className,
+  isPadding = false,
 }: {
   children: ReactNode
   className?: string
+  isPadding?: boolean
 }) {
   return (
-    <ItemGroup className={cn("gap-2.5 px-[1px]", className)}>
+    <ItemGroup className={cn("gap-2.5", isPadding && "p-2", className)}>
       {children}
     </ItemGroup>
   )

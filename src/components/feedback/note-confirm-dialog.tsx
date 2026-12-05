@@ -1,8 +1,9 @@
-import { memo, useEffect, useState } from "react"
+import { m } from "@/lib/i18n"
+import { memo, useEffect, useId, useState } from "react"
 import { ButtonConfirm, ButtonApp } from "@/components/general"
 import { Textarea } from "../ui/textarea"
-import { Label } from "../ui/label"
 import AppDialog from "./app-dialog"
+import { FormField } from "../data-entry"
 
 export interface NoteConfirmDialogProps {
   open: boolean
@@ -15,8 +16,8 @@ export interface NoteConfirmDialogProps {
   notePlaceholder?: string
   /** Note bắt buộc trước khi confirm. Default `false`. */
   noteRequired?: boolean
-  /** Max ký tự. Default 500. */
-  maxLength?: number
+  /** Max ký tự. Default 500; null để không giới hạn. */
+  maxLength?: number | null
   /** Error message hiển thị dưới Textarea (VD validation từ Zod). */
   noteError?: string
   /** Giá trị khởi tạo cho note (khi re-open có sẵn). */
@@ -57,20 +58,21 @@ const NoteConfirmDialog = ({
   title,
   description,
   children,
-  noteLabel = "Lý do",
-  notePlaceholder = "Nhập lý do...",
+  noteLabel = m["common.reason"](),
+  notePlaceholder = m["common.reasonPlaceholder"](),
   noteRequired = false,
   maxLength = 500,
   noteError,
   defaultNote = "",
-  confirmLabel = "Xác nhận",
-  cancelLabel = "Hủy",
+  confirmLabel = m["common.confirm"](),
+  cancelLabel = m["common.cancel"](),
   onConfirm,
   onCancel,
   isLoading = false,
   confirmColor = "warning",
   nested,
 }: NoteConfirmDialogProps) => {
+  const noteId = useId()
   const [note, setNote] = useState(defaultNote)
 
   // Reset khi mở lại
@@ -94,7 +96,10 @@ const NoteConfirmDialog = ({
   return (
     <AppDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(value) => {
+        if (!isLoading) onOpenChange(value)
+      }}
+      dismissible={!isLoading}
       size="md"
       title={title}
       description={description}
@@ -123,34 +128,34 @@ const NoteConfirmDialog = ({
         {children}
 
         <div className="space-y-2.5">
-          <Label htmlFor="note-confirm-textarea">
-            {noteLabel}
-            {noteRequired && <span className="ml-0.5 text-destructive">*</span>}
-          </Label>
-          <Textarea
-            id="note-confirm-textarea"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={notePlaceholder}
-            maxLength={maxLength}
-            rows={3}
-            disabled={isLoading}
-            aria-invalid={!!noteError}
-          />
-          <div className="flex items-center justify-between text-[11px]">
-            {noteError ? (
-              <span className="text-destructive">{noteError}</span>
-            ) : (
-              <span className="text-muted-foreground">
-                {noteRequired
-                  ? "Bắt buộc — mô tả ngắn gọn lý do"
-                  : "Tuỳ chọn — hỗ trợ audit trail"}
-              </span>
-            )}
-            <span className="text-muted-foreground tabular-nums">
-              {note.length}/{maxLength}
-            </span>
-          </div>
+          <FormField inputId={noteId} required={noteRequired} label={noteLabel}>
+            <Textarea
+              id={noteId}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={notePlaceholder}
+              maxLength={maxLength ?? undefined}
+              rows={3}
+              disabled={isLoading}
+              aria-invalid={!!noteError}
+            />
+            <div className="flex items-center justify-between text-2xs">
+              {noteError ? (
+                <span className="text-destructive">{noteError}</span>
+              ) : (
+                <span className="text-muted-foreground">
+                  {noteRequired
+                    ? m["common.reasonRequiredHint"]()
+                    : m["common.reasonOptionalHint"]()}
+                </span>
+              )}
+              {maxLength != null && (
+                <span className="text-muted-foreground tabular-nums">
+                  {note.length}/{maxLength}
+                </span>
+              )}
+            </div>
+          </FormField>
         </div>
       </div>
     </AppDialog>

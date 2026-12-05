@@ -6,7 +6,7 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 - Đường dẫn dưới đây tính từ thư mục gốc repo. Trước khi đưa một dòng vào plan, kiểm tra file còn tồn tại (`Glob`/`ls`); nếu không còn, báo trong plan, đừng dùng.
 - Cần mà không có dòng nào khớp → ghi vào mục "Chưa có trong repo" của plan, đừng tự tạo component trùng chức năng.
 - Khi thêm hoặc đổi component dùng chung, cập nhật dòng tương ứng trong cùng thay đổi.
-- Cập nhật lần cuối: 2026-11-28.
+- Cập nhật lần cuối: 2026-12-05.
 
 ## Sheet, dialog, overlay
 
@@ -26,16 +26,16 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 | Cần | Dùng | Đường dẫn | Mẫu / lưu ý |
 |-----|------|-----------|-------------|
 | Bảng trái, chi tiết phải (desktop) | `MasterDetailLayout` | `src/layouts/master-detail-layout/master-detail-layout.tsx` | Chưa có module mẫu dùng — layout dùng chung, đọc prop ngay tại file |
-| Chi tiết nhiều tab | `DetailPanelShell` | `src/layouts/master-detail-layout/components/detail-panel-shell.tsx` | Kèm `detail-panel-tabs.tsx` cho bộ tab; chưa có module mẫu dùng |
+| Chi tiết nhiều tab | `DetailPanelShell` | `src/layouts/master-detail-layout/components/detail-panel-shell.tsx` | Kèm `DetailPanelTabs` trong `detail-panel-tabs.tsx`: cuộn ngang tới tab active, nút cuộn hai bên; `layout="flow"`, `stickyHeader`, `keepMounted` để giữ tab đã mở. `DetailPanelContent scrollMode="child"` nhường cuộn cho con; chưa có module mẫu dùng |
 | Màn mobile, điều hướng đào sâu | `useMobileStack` + `defineMobileStack`, `MobilePageShell` | `src/hooks/use-mobile-stack.ts`, `src/lib/url-state/mobile-stack.ts` | Mỗi cấp một param tên thực thể trên URL (`?user=…`): F5 không mất chỗ, Back phần cứng lùi đúng một cấp, gửi link được. `stack.open(key, id)` push; `open(…, "replace")` cho mở tự động; `stack.back()` chỉ `router.back()` khi URL là khung app đã push, không thì lùi tại chỗ. Khoá cấp đăng ký ở `STACK_KEYS` (`src/lib/url-state/mobile-stack.ts`, hiện có `"user"`); khoá filter dùng hậu tố `Id`. Màn list một cấp không cần stack — xem `src/features/app/users/components/users-list-mobile.tsx`. Không dùng `useState` cho cấp đang xem. Vị trí cuộn theo cấp tự nhớ (`src/lib/url-state/scroll-memory.ts`): vùng cuộn mới phải gắn `data-scroll-memory="<tên>"` (đã có ở vùng cuộn trang và `InfiniteScroller`) |
 | Bản ghi đang mở trên desktop (sheet chi tiết, dòng đang chọn) | `useDetailParam`, `useSyncDetailParam` | `src/hooks/use-detail-param.ts` | Cùng khoá với cấp mobile (`?user=…`) nên link mở được trên mọi máy, F5 không mất. Sheet tự quản: `const { id, open, close } = useDetailParam("user")`; chọn dòng master-detail: `{ history: "replace" }`. Mở tự động thì gọi `param.open(id, "replace")`, không mở store. Chưa có module mẫu dùng — đọc JSDoc trong file khi lắp |
-| Đầu cấp chi tiết mobile, nút lùi, "không tìm thấy" | `MobileDetailHeader`, `MobileBackButton`, `MobileStackNotFound` | `src/components/layout/mobile-stack/` | Dùng kèm `useMobileStack` ở mục trên |
+| Đầu cấp chi tiết mobile, nút lùi, "không tìm thấy" | `MobileDetailHeader`, `MobileBackButton`, `MobileStackNotFound` | `src/components/layout/mobile-stack/` | `MobileDetailHeader bodyOnly` khi host đã vẽ nút lùi; `MobileStackNotFound onRetry` cho lỗi tải. `MobilePageShell` ẩn tiêu đề lặp ở cấp chi tiết. Dùng kèm `useMobileStack` ở mục trên |
 | Màn mobile nhiều cấp: thanh đầu + nút tuỳ chọn + sheet thao tác | `MobileScreenProvider`, `MobileScreenHost`, `useMobileScreenRegistration`, `MobileNavigationBar`, `MobileOptionsButton`, `MobileActionsSheet` | `src/components/layout/mobile-stack/` | Descriptor màn giữ trong store Zustand (`mobile-screen-store.ts`), không dùng Context (bị remount mất state). Một màn một chủ sở hữu stack: orchestrator list-mobile giữ `useMobileStack` + `MobilePageShell`. Chưa có module mẫu dùng — Users là list một cấp |
 | Trang chi tiết hai cột | `TwoColumnLayout` | `src/components/layout/two-column-layout.tsx` | Cột chính + cột phụ; xếp dọc dưới `lg` |
 | Khối nội dung có tiêu đề trong trang | `AppContentSection` | `src/components/layout/app-content-section.tsx` | |
 | Bộ lọc động cấp màn (nút lọc + badge đếm + sheet chứa form lọc) | `AppDynamicFilters` | `src/components/layout/app-dynamic-filters.tsx` | Mở form lọc trong `AppSheet` |
 | Khối nội dung có tiêu đề | `Section`, `SectionGrid`, `SectionStack`, `SectionHeading`, `SectionSplit` | `src/components/layout/section.tsx` | `SectionSplit`: hai khối cạnh nhau từ `md`, xếp dọc dưới `md` |
-| Thẻ, thanh công cụ | `AppCard`, `AppToolBar` | `src/components/layout/app-card.tsx`, `app-toolbar.tsx` | |
+| Thẻ, thanh công cụ | `AppCard`, `AppToolBar` | `src/components/layout/app-card.tsx`, `app-toolbar.tsx` | `AppCard`: `heightMode="fixed"` mặc định, `auto` theo nội dung, `fill` lấp khung cha; có icon, mô tả và `bodyClassName`. `AppToolBar` có `isPadding`, `showBorderBottom` |
 
 ## Hiển thị dữ liệu
 
@@ -43,7 +43,7 @@ Danh bạ component, layout, hook và pattern dùng chung của template. Ngư�
 |-----|------|-----------|-------------|
 | Cặp nhãn - giá trị | `Descriptions` | `src/components/data-display/descriptions.tsx` | `column`, `bordered`. Chế độ `bordered` dùng chung nhiều nơi, đổi màu phải kiểm tra từng nơi |
 | Danh sách mục | `AppListGroup`, `AppListItem` | `src/components/data-display/app-list-item.tsx` | |
-| Cuộn vô hạn, rỗng, rỗng do lọc | `InfiniteScroller`, `EmptyState`, `FilteredEmptyState` | `src/components/data-display/` (export qua `index.ts`) | `surface="dashed"` cho khung viền đứt trong danh sách (đừng tự ghép class). Mẫu `src/features/app/users/components/users-list-mobile.tsx` |
+| Cuộn vô hạn, rỗng, rỗng do lọc | `InfiniteScroller`, `EmptyState`, `FilteredEmptyState` | `src/components/data-display/` (export qua `index.ts`) | `InfiniteScroller` có nút thử lại khi trang kế lỗi, `active`, `scrollContainerRef` cho vùng cuộn do cha giữ, `beforeList`; footer dùng riêng qua `InfiniteScrollFooter`. `surface="dashed"` cho khung viền đứt trong danh sách (đừng tự ghép class). Mẫu `src/features/app/users/components/users-list-mobile.tsx` |
 | Lỗi truy vấn, skeleton | `QueryErrorState`, `SkeletonListItem` | `src/components/feedback/query-error-state.tsx`, `app-skeleton.tsx` | Chặn cả màn dùng `ScreenQueryError` / `ScreenForbidden` (cùng thư mục, mẫu `users-list-screen.tsx`) |
 | Màn danh sách chưa có bản ghi nào (thay cả màn) | `ScreenEmpty` | `src/components/feedback/screen-empty.tsx` | Rỗng do lọc thì KHÔNG dùng — giữ toolbar, dùng `FilteredEmptyState`. Render trước khi rẽ desktop / mobile |
 | Skeleton màn chi tiết | `DetailScreenSkeleton` | `src/components/feedback/screen-skeletons/detail-screen-skeleton.tsx` | Khớp khung `TwoColumnLayout`; mảnh dùng chung ở `screen-skeletons/shared.tsx` |
@@ -100,8 +100,8 @@ Icon trong các wrapper input/select dùng `text-primary` (icon đầu, lịch, 
 | Query một trang / cuộn vô hạn trên endpoint phân trang (envelope `TotalItem`) | `usePagedListQuery`, `usePagedInfiniteQuery`, `usePagedInfiniteList` | `src/lib/query/paged-query.ts` | Cache giữ envelope thô, `select` bóc vỏ → dùng chung key với `queryOptions` prefetch ở loader (mẫu `usersListQueryOptions`) |
 | GET danh sách phân trang + kiểm envelope | `getPaged` | `src/lib/api/raw-api.ts` | Lỗi mạng mang khoá i18n `fallback`; `mapError` khi cần dịch theo mã lỗi BE |
 | Tham số URL dùng chung cho list (trang, cỡ trang, từ khoá, sort) | `paginationParsers` | `src/lib/url-state/search-schemas.ts` | Dùng với `useSearchStates`; mẫu `users-filter-schema.ts` |
-| Nhớ lựa chọn của người dùng (chế độ xem) | `usePersistentPreference`, `useViewMode` | `src/hooks/use-persistent-preference.ts`, `src/hooks/use-view-mode.ts` | Khoá theo người dùng + màn; storage hỏng thì giữ trong phiên |
-| Dữ liệu màn danh sách (paginated + infinite) | `useListDataAdapter`, `ListData<T>` | `src/lib/query/list-data.ts` | Hook module gọi cả hai query rồi đưa vào adapter. Mẫu `src/features/app/users/hooks/use-users-list-data.ts` (desktop paginated, mobile infinite) |
+| Nhớ lựa chọn của người dùng (chế độ xem) | `usePersistentPreference`, `useViewMode` | `src/hooks/use-persistent-preference.ts`, `src/hooks/use-view-mode.ts` | Khoá theo người dùng + màn; storage hỏng thì giữ trong phiên. `useTablePrefs` (`src/hooks/table/use-table-prefs.ts`) cũng dùng cơ chế này, giữ API prefs/version/reconcile |
+| Dữ liệu màn danh sách (paginated + infinite) | `useListDataAdapter`, `ListData<T>`, `InfiniteListViewProps` | `src/lib/query/list-data.ts` | Hook module gọi cả hai query rồi đưa vào adapter. Mẫu `src/features/app/users/hooks/use-users-list-data.ts` (desktop paginated, mobile infinite) |
 | Hồ sơ người dùng | `useMe` | `src/features/auth/hooks/use-auth-query.ts` | |
 | Mã role và cấp độ | `RoleCode`, `ROLES`, `ROLE_TIER`, `creatableRoles` | `src/config/roles.ts` | Dùng `code`, không dùng `name` để quyết định nghiệp vụ |
 | Chuỗi giao diện | `m["key"]()` / `lookupMessage` từ `@/lib/i18n` | `messages/{locale}.json` theo `project.inlang/settings.json` | Cập nhật mọi locale trong danh sách đó; thêm/gỡ locale bằng `/an-i18n` |
@@ -114,7 +114,7 @@ Icon trong các wrapper input/select dùng `text-primary` (icon đầu, lịch, 
 |-----|------|-----------|-------------|
 | Thông báo thành công, lỗi, đang xử lý | `notifySuccess`, `notifyError`, `notifyMutation`, `notifyErrorFromException` | `src/components/feedback/app-notify.tsx` | Dùng thay vì tự gọi `toast` |
 | Ô form có nhãn và lỗi | `FormField`, `FormControllerField` | `src/components/data-entry/form-field.tsx` | Mẫu: `src/features/app/users/components/user-create-form.tsx`. `FormControllerField` bọc sẵn `Controller` + `FormField` cho ô tự vẽ (select, date picker…): `<FormControllerField name control label required>{({ field }) => <TeamSelect {...field} />}</FormControllerField>` — nhãn, dấu `*` và lỗi (đã dịch khoá i18n) giống mọi ô khác. Không tự ghép `Controller` + `FormField` |
-| Khung nội dung trang, khối trang chủ | `AppContentShell`, `HomeSection` | `src/components/layout/app-content-shell.tsx`, `home-section.tsx` | |
+| Khung nội dung trang, khối trang chủ | `AppContentShell`, `HomeSection` | `src/components/layout/app-content-shell.tsx`, `home-section.tsx` | `title` nhận ReactNode; `isDetailShell` cấp khung flex và container cho chi tiết hai cột |
 | Huy hiệu chung | `BadgeApp` (export mặc định) | `src/components/data-display/app-badge.tsx` | Nhãn trạng thái theo nghiệp vụ dùng `BadgeStatus` |
 | Cài đặt cột, mật độ, xuất bảng | `table/settings` | `src/components/table/settings/` | |
 | Cấu hình cột một bảng (mặc định, đối chiếu prefs, ghim, ẩn, sort server) | `createTableSettingsKit`, `TABLE_PREFS_STORAGE_PREFIX` | `src/lib/table/table-settings-kit.ts` | Kit dùng chung cho bảng cần prefs theo người dùng; module mẫu Users không dùng (bảng tắt TableSettings) — đọc JSDoc trong file khi lắp |
@@ -157,3 +157,18 @@ Phụ thuộc hiện có (module nào import module nào), để tránh làm tì
 |-----|-----|
 | Màn danh sách | Screen chỉ điều phối; desktop và mobile tự giữ giao diện và logic bảng. Mẫu: `src/features/app/users/` |
 | Sheet tạo/cập nhật theo store | `user-create-sheet.tsx` (`FormSheet` đọc cờ từ `useUsersContext`) + `user-create-form.tsx` (form có id); mount trong `GlobalOverlays`, không mount trong screen |
+
+## Tiện ích dùng chung và tương thích
+
+| Cần | Dùng | Đường dẫn | Mẫu / lưu ý |
+|-----|------|-----------|-------------|
+| Link nội bộ hoặc URL ngoài | `AppLink` | `src/components/navigation/app-link.tsx` | Nội bộ đi qua Router; `http(s)`, `mailto`, `tel` dùng anchor và loại props Router khỏi DOM; từ chối scheme khác |
+| Tiêu đề tương tác | `AppTitleLink` | `src/components/general/app-title-link.tsx` | Có `href` dùng anchor thật; `onClick` dùng button. `isSpan` giữ ref/aria trên phần tử tương tác |
+| Thẻ số liệu có điều hướng | `StatisticsCard` | `src/components/layout/statistics-card.tsx` | `href` và `linkLabel`; khi loading không điều hướng. Giữ `sparkline` cho caller hiện có |
+| Nút và menu thao tác | `ButtonApp`, `ButtonBack`, `ButtonViewAll`, `SortDropdown`, `AppActionsMenuContent` | `src/components/general/` | Button nhận tên/dữ liệu Hugeicons và component Lucide cũ; nút icon có nhãn đọc màn hình. `ActionsButton` chặn sự kiện mở nhầm dòng bảng; nội dung menu nâng cả Positioner trên dialog |
+| Tooltip có state ngoài | `AppTooltip` | `src/components/data-display/app-tooltip.tsx` | `open`, `onOpenChange`, nội dung ReactNode trực tiếp; tránh bọc nội dung block trong đoạn văn |
+| Thông tin trong dòng danh sách | `AppListItem`, `Descriptions` | `src/components/data-display/` | Dòng có `avatar`, `supplementary` ngoài vùng chạm chính để đặt control; Descriptions hỗ trợ icon, `variant` và `divideColumns` |
+| Dialog lồng nhau và form xác nhận | `AppDialogContent`, `StatusDialog`, `NoteConfirmDialog` | `src/components/feedback/` | Backdrop/nội dung dialog nằm trên sheet; CSS ứng dụng nâng Positioner của popup khi dialog mở, không sửa primitive UI. `confirmFormId` submit form ngoài footer; note có nhãn liên kết bằng id riêng |
+| Đọc nhóm message / điền placeholder | `messageTree`, `formatMessage` | `src/lib/i18n/messages.ts` | Cache theo locale và prefix; giữ placeholder khi đọc cây, điền sau bằng `formatMessage`. Label giao diện phải khớp danh sách trong config template |
+| Tham số request và lỗi nghiệp vụ | `compactQuery`, `readErrorResponseData`, `normalizeDomainError` | `src/lib/api/query-params.ts`, `app-error-body.ts`, `normalize-domain-error.ts` | Bỏ filter vắng nhưng giữ 0/false; đọc thân lỗi gốc và map mã lỗi do feature cung cấp. Không thay service barrel hay contract |
+| Kiểm đường dẫn generic proxy | `isProxyPathAllowed` | `src/lib/api/proxy-path-policy.ts` | Chặn nhánh admin, segment dot hoặc encoded slash/backslash trước khi dựng URL upstream |

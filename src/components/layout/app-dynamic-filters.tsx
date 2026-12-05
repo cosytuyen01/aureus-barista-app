@@ -35,6 +35,7 @@
 import * as React from "react"
 
 import { AppTooltip } from "@/components/data-display/app-tooltip"
+import { Button } from "@/components/ui/button"
 import AppSheet from "@/components/feedback/app-sheet/app-sheet"
 import { useTableLocalization } from "@/lib/table/localization"
 import { cn } from "@/lib/utils"

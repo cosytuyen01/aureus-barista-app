@@ -33,6 +33,10 @@ export type BadgeStatusType =
   | "error"
   | "neutral"
   | "primary"
+  | "violet"
+  | "cyan"
+  | "orange"
+  | "pink"
 
 export type BadgeToneStyle = "ghost" | "outline" | "light" | "default" | "dot"
 
@@ -97,6 +101,12 @@ export const BADGE_STATUS_CLASSES: Record<BadgeStatusType, string> = {
     "border-indigo-200 bg-indigo-100 text-indigo-700 hover:bg-indigo-100/80",
   cancelled: "border-rose-200 bg-rose-100 text-rose-700 hover:bg-rose-100/80",
   primary: "border-primary/20 bg-primary/10 text-primary hover:bg-primary/20",
+  violet:
+    "border-violet-200 bg-violet-100 text-violet-700 hover:bg-violet-100/80 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-300 dark:hover:bg-violet-900",
+  cyan: "border-cyan-200 bg-cyan-100 text-cyan-700 hover:bg-cyan-100/80 dark:border-cyan-800 dark:bg-cyan-950 dark:text-cyan-300 dark:hover:bg-cyan-900",
+  orange:
+    "border-orange-200 bg-orange-100 text-orange-700 hover:bg-orange-100/80 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-300 dark:hover:bg-orange-900",
+  pink: "border-pink-200 bg-pink-100 text-pink-700 hover:bg-pink-100/80 dark:border-pink-800 dark:bg-pink-950 dark:text-pink-300 dark:hover:bg-pink-900",
 }
 
 /** Ghost tone — chỉ giữ màu text (và icon), không bg, không border. */
@@ -110,6 +120,10 @@ export const BADGE_STATUS_GHOST_CLASSES: Record<BadgeStatusType, string> = {
   reprocess: "text-indigo-700",
   cancelled: "text-rose-700",
   primary: "text-primary",
+  violet: "text-violet-700 dark:text-violet-300",
+  cyan: "text-cyan-700 dark:text-cyan-300",
+  orange: "text-orange-700 dark:text-orange-300",
+  pink: "text-pink-700 dark:text-pink-300",
 }
 
 /** Light tone — bg + text, không border. */
@@ -123,6 +137,12 @@ export const BADGE_STATUS_LIGHT_CLASSES: Record<BadgeStatusType, string> = {
   reprocess: "bg-indigo-100 text-indigo-700",
   cancelled: "bg-rose-100 text-rose-700",
   primary: "bg-primary/10 text-primary",
+  violet:
+    "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
+  cyan: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300",
+  orange:
+    "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
+  pink: "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
 }
 
 /** Default tone — border + bg + text, không hover. */
@@ -136,6 +156,12 @@ export const BADGE_STATUS_DEFAULT_CLASSES: Record<BadgeStatusType, string> = {
   reprocess: "border-indigo-200 bg-indigo-100 text-indigo-700",
   cancelled: "border-rose-200 bg-rose-100 text-rose-700",
   primary: "border-primary/20 bg-primary/10 text-primary",
+  violet:
+    "border-violet-200 bg-violet-100 text-violet-700 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-300",
+  cyan: "border-cyan-200 bg-cyan-100 text-cyan-700 dark:border-cyan-800 dark:bg-cyan-950 dark:text-cyan-300",
+  orange:
+    "border-orange-200 bg-orange-100 text-orange-700 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-300",
+  pink: "border-pink-200 bg-pink-100 text-pink-700 dark:border-pink-800 dark:bg-pink-950 dark:text-pink-300",
 }
 
 /** Dot tone — chỉ màu dot (dùng cho ping/list). */
@@ -149,6 +175,10 @@ export const BADGE_STATUS_DOT_CLASSES: Record<BadgeStatusType, string> = {
   reprocess: "bg-indigo-500",
   cancelled: "bg-rose-500",
   primary: "bg-primary",
+  violet: "bg-violet-500",
+  cyan: "bg-cyan-500",
+  orange: "bg-orange-500",
+  pink: "bg-pink-500",
 }
 
 const FALLBACK_CONFIG: StatusConfig = {
@@ -181,6 +211,8 @@ interface BadgeStatusProps {
   icon?: IconName | "dot"
   /** Ẩn hoàn toàn icon dù config có sẵn. */
   hideIcon?: boolean
+  /** Thêm bóng nhẹ cho badge. */
+  isShadow?: boolean
   /** Ghi đè label; nếu không truyền sẽ lấy `name` từ STATUS_CONFIG. */
   children?: ReactNode
   className?: string
@@ -193,6 +225,7 @@ const BadgeStatus = ({
   toneStyle = "ghost",
   icon,
   hideIcon = false,
+  isShadow = false,
   children,
   className,
   iconSize = 13,
@@ -249,12 +282,18 @@ const BadgeStatus = ({
         "inline-flex items-center gap-1 rounded-full border px-2.5 py-[1px] text-xs font-semibold whitespace-nowrap shadow-none transition-colors focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none",
         isBareStyle && "border-transparent",
         toneClass,
+        isShadow && "shadow-sm",
         className
       )}
     >
       {isDot && !hideIcon ? (
         <PingIndicator
           variant={pingVariant}
+          className={
+            ["violet", "cyan", "orange", "pink"].includes(tone)
+              ? cn("[&>span]:bg-current", BADGE_STATUS_GHOST_CLASSES[tone])
+              : undefined
+          }
           size="h-2 w-2"
           disabled={
             status === "INACTIVE" ||

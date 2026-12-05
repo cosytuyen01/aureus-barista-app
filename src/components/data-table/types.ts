@@ -1,45 +1,46 @@
-import type { ColumnSort, Row, RowData } from "@tanstack/react-table";
-import type { DataTableConfig } from "./config";
+import type { ColumnSort, Row, RowData } from "@tanstack/react-table"
+import type { DataTableConfig } from "./config"
+import type { AppIconSource } from "@/components/general/app-huge-icon"
 
 declare module "@tanstack/react-table" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface TableMeta<TData extends RowData> {
-    queryKeys?: QueryKeys;
+    queryKeys?: QueryKeys
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
-    label?: string;
-    placeholder?: string;
-    variant?: FilterVariant;
-    options?: Option[];
-    range?: [number, number];
-    unit?: string;
-    icon?: React.ComponentType<React.ComponentProps<"svg">>;
+    label?: string
+    placeholder?: string
+    variant?: FilterVariant
+    options?: Option[]
+    range?: [number, number]
+    unit?: string
+    icon?: AppIconSource
   }
 }
 
 export interface QueryKeys {
-  page: string;
-  perPage: string;
-  sort: string;
-  filters: string;
-  joinOperator: string;
+  page: string
+  perPage: string
+  sort: string
+  filters: string
+  joinOperator: string
 }
 
 export interface Option {
-  label: string;
-  value: string;
-  count?: number;
-  icon?: React.ComponentType<React.ComponentProps<"svg">>;
+  label: string
+  value: string
+  count?: number
+  icon?: AppIconSource
 }
 
-export type FilterOperator = DataTableConfig["operators"][number];
-export type FilterVariant = DataTableConfig["filterVariants"][number];
-export type JoinOperator = DataTableConfig["joinOperators"][number];
+export type FilterOperator = DataTableConfig["operators"][number]
+export type FilterVariant = DataTableConfig["filterVariants"][number]
+export type JoinOperator = DataTableConfig["joinOperators"][number]
 
 export interface ExtendedColumnSort<TData> extends Omit<ColumnSort, "id"> {
-  id: Extract<keyof TData, string>;
+  id: Extract<keyof TData, string>
 }
 
 /**
@@ -49,19 +50,19 @@ export interface ExtendedColumnSort<TData> extends Omit<ColumnSort, "id"> {
  * `lib/parsers.ts` đối chiếu ngược lại type này để hai bên không lệch nhau.
  */
 export interface FilterItemSchema {
-  id: string;
-  value: string | string[];
-  variant: FilterVariant;
-  operator: FilterOperator;
-  filterId: string;
+  id: string
+  value: string | string[]
+  variant: FilterVariant
+  operator: FilterOperator
+  filterId: string
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export interface ExtendedColumnFilter<TData> extends FilterItemSchema {
-  id: string;
+  id: string
 }
 
 export interface DataTableRowAction<TData> {
-  row: Row<TData>;
-  variant: "update" | "delete";
+  row: Row<TData>
+  variant: "update" | "delete"
 }

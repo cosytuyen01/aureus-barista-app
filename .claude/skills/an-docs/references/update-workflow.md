@@ -44,7 +44,7 @@ Docs to update (only those the changes affect):
 - `docs/code-standards.md`: Update codebase structure and code standards
 - `docs/system-architecture.md`: Update system architecture
 - `docs/project-roadmap.md`: Update project roadmap
-- `docs/deployment-guide.md` [optional]: Update deployment guide
+- `docs/deployment/` [optional]: Update deployment and VPS guides
 - `docs/design-guidelines.md` [optional]: Update design guidelines
 
 ## Additional requests

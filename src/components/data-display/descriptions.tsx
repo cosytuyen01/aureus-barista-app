@@ -50,6 +50,7 @@ export type DescriptionsLayout = "horizontal" | "vertical"
 
 export interface DescriptionsItemProps {
   label: ReactNode
+  icon?: ReactNode
   children?: ReactNode
   /**
    * Số cột item chiếm trong row. Mặc định `1`. Truyền `"full"` để chiếm toàn
@@ -68,12 +69,15 @@ export interface DescriptionsProps {
   extra?: ReactNode
   /** Số item tối đa mỗi row (default `3`). */
   column?: number
+  /** Separate adjacent item columns in horizontal layout. */
+  divideColumns?: boolean
   /** Kích thước padding cell. Default `"small"` cho admin UI. */
   size?: DescriptionsSize
   /**
    * Bật khung viền bo góc + nền xám nhạt cho label cell — theo phong cách antd
    * bordered. Mặc định `false` cho density cao hơn.
    */
+  variant?: "plain" | "bordered" | "divided"
   bordered?: boolean
   /** Label bên trái value (default) hoặc trên value. */
   layout?: DescriptionsLayout
@@ -219,8 +223,10 @@ export function Descriptions({
   title,
   extra,
   column = 3,
+  divideColumns = false,
   size = "middle",
   bordered = false,
+  variant,
   layout = "horizontal",
   colon = false,
   emptyValue = "—",
@@ -239,7 +245,7 @@ export function Descriptions({
     [normalized, column]
   )
 
-  const isBordered = bordered
+  const isBordered = variant ? variant === "bordered" : bordered
   const isVertical = layout === "vertical"
 
   const cellPad = isBordered
@@ -326,7 +332,11 @@ export function Descriptions({
           style={tableStyle}
           className={cn(
             "w-full border-collapse",
-            isBordered && "border-hidden"
+            isBordered && "border-hidden",
+            variant === "divided" &&
+              (isVertical
+                ? "[&_tbody>tr]:border-border/60 [&_tbody>tr:nth-child(even):not(:last-child)]:border-b"
+                : "[&_tbody>tr]:border-border/60 [&_tbody>tr:not(:last-child)]:border-b")
           )}
         >
           <colgroup>
@@ -365,11 +375,33 @@ export function Descriptions({
                     return (
                       <ItemCells
                         key={item.key ?? iIdx}
-                        label={item.label}
+                        label={
+                          <span className="inline-flex items-center gap-2">
+                            {item.icon && (
+                              <span
+                                aria-hidden="true"
+                                className="shrink-0 text-primary [&>svg]:size-4"
+                              >
+                                {item.icon}
+                              </span>
+                            )}
+                            {item.label}
+                          </span>
+                        }
                         content={content}
                         contentColSpan={contentColSpan}
-                        labelClass={cn(labelBase, item.labelClassName)}
-                        contentClass={cn(contentBase, item.contentClassName)}
+                        labelClass={cn(
+                          labelBase,
+                          divideColumns &&
+                            iIdx > 0 &&
+                            "border-l border-border pl-6",
+                          item.labelClassName
+                        )}
+                        contentClass={cn(
+                          contentBase,
+                          divideColumns && iIdx < row.length - 1 && "pr-6",
+                          item.contentClassName
+                        )}
                         colon={colon}
                       />
                     )
@@ -444,6 +476,14 @@ function VerticalRow({
             className={cn(labelClass, item.labelClassName)}
           >
             <span className="inline-flex items-center">
+              {item.icon && (
+                <span
+                  aria-hidden="true"
+                  className="mr-2 shrink-0 [&>svg]:size-4"
+                >
+                  {item.icon}
+                </span>
+              )}
               {item.label}
               {colon ? <span className="ml-0.5">:</span> : null}
             </span>

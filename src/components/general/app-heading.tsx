@@ -1,10 +1,10 @@
-import { memo } from "react"
+import { memo, ReactNode } from "react"
 import { cn } from "@/lib"
 import AppTitle from "./app-title"
 
 interface HeadingAppProps {
   /** Tiêu đề chính của trang */
-  title: string
+  title: ReactNode
   /** Mô tả ngắn bên dưới tiêu đề */
   description?: string
   /** Class bổ sung cho wrapper */
@@ -22,16 +22,18 @@ interface HeadingAppProps {
  * />
  * ```
  */
-const AppHeading = memo(({ title, description, className }: HeadingAppProps) => {
-  return (
-    <div className={cn("flex flex-col gap-1", className)}>
-      <AppTitle level={3}>{title}</AppTitle>
-      {description && (
-        <p className="text-sm text-muted-foreground">{description}</p>
-      )}
-    </div>
-  )
-})
+const AppHeading = memo(
+  ({ title, description, className }: HeadingAppProps) => {
+    return (
+      <div className={cn("flex flex-col gap-1", className)}>
+        <AppTitle level={3}>{title}</AppTitle>
+        {description && (
+          <p className="text-sm text-muted-foreground">{description}</p>
+        )}
+      </div>
+    )
+  }
+)
 
 AppHeading.displayName = "AppHeading"
 

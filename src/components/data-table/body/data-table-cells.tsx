@@ -13,7 +13,7 @@ export function StackedCell({
     <div className="flex flex-col gap-0.5">
       {rows.map(([label, value]) => (
         <span key={label} className="block truncate">
-          <span className="text-[11px] font-normal text-muted-foreground/80">
+          <span className="text-2xs font-normal text-muted-foreground/80">
             {label}:{" "}
           </span>
           {value ?? "—"}

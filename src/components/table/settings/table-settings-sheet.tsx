@@ -10,7 +10,7 @@ import type {
   TableColumnLayoutOption,
   TableSettingsLabels,
 } from "./table-settings-types"
-import { AppSheet } from "@/components/feedback/app-sheet"
+import AppSheet from "@/components/feedback/app-sheet/app-sheet"
 import { ButtonApp } from "@/components/general"
 import { ButtonSave } from "@/components/general/app-button"
 

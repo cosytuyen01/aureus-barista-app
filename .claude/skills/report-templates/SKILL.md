@@ -44,7 +44,7 @@ description: "Sinh Markdown từ template khi cần lưu artifact (docs living v
 | `database-schema` | database-schema.md | `docs/database/{slug}.md` |
 | `architecture-blueprint` | architecture-blueprint.md | `docs/architecture/{slug}.md` |
 | `system-architecture` | system-architecture.md | `docs/system-architecture.md` *(flat, docs:init)* |
-| `deployment-guide` | deployment-guide.md | `docs/deployment-guide.md` |
+| `deployment-guide` | deployment-guide.md | `docs/deployment/README.md` |
 | `brd` | brd.md | `docs/business/brd-{slug}.md` |
 | `prd` | prd.md | `docs/product/prd-{slug}.md` |
 | `srs` | srs.md | `docs/specs/srs-{slug}.md` |

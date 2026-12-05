@@ -1,29 +1,37 @@
 import React from "react"
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from "@/components/ui/tooltip"
 
 interface AppTooltipProps {
-    text: string | React.ReactNode
-    disabled?: boolean;
-    children: React.ReactNode
-    side?: "top" | "right" | "bottom" | "left"
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  text?: React.ReactNode
+  disabled?: boolean
+  children: React.ReactNode
+  side?: "top" | "right" | "bottom" | "left"
 }
 
-export const AppTooltip: React.FC<AppTooltipProps> = ({
-    text,
-    children,
-    disabled,
-    side = "bottom",
-}) => {
-    return (
-        <Tooltip>
-            <TooltipTrigger disabled={disabled} asChild>{children}</TooltipTrigger>
-            {!disabled && <TooltipContent side={side}>
-                <p>{text}</p>
-            </TooltipContent>}
-        </Tooltip>
-    )
+export function AppTooltip({
+  text,
+  open,
+  onOpenChange,
+  children,
+  disabled,
+  side = "bottom",
+}: AppTooltipProps) {
+  return (
+    <Tooltip open={open} onOpenChange={onOpenChange}>
+      <TooltipTrigger disabled={disabled} asChild>
+        {children}
+      </TooltipTrigger>
+      {!disabled && (
+        <TooltipContent side={side} className="z-100">
+          {text}
+        </TooltipContent>
+      )}
+    </Tooltip>
+  )
 }

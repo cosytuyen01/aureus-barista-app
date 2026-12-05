@@ -1,3 +1,4 @@
+import { m } from "@/lib/i18n"
 import { memo } from "react"
 import { cn } from "@/lib"
 import {
@@ -53,6 +54,7 @@ const VARIANT_VISUAL: Record<StatusDialogVariant, VariantVisual> = {
 
 export interface StatusDialogProps {
   open: boolean
+  onOpenChangeComplete?: (open: boolean) => void
   onOpenChange: (open: boolean) => void
   variant: StatusDialogVariant
   title: React.ReactNode
@@ -62,6 +64,11 @@ export interface StatusDialogProps {
   confirmLabel?: string
   cancelLabel?: string
   onConfirm?: () => void | Promise<void>
+  /**
+   * Id của `<form>` đặt trong `children`: nút xác nhận thành nút submit của
+   * form đó (thay cho `onConfirm`) để form tự validate và gọi mutation.
+   */
+  confirmFormId?: string
   onCancel?: () => void
   /** Ẩn nút Cancel khi chỉ cần "OK". */
   hideCancel?: boolean
@@ -69,7 +76,7 @@ export interface StatusDialogProps {
   loadingText?: string
   /** Icon override (mặc định theo variant). */
   icon?: IconName
-  /** Dialog dùng trong flow lồng nhau — z-[60]. */
+  /** Dialog lồng nhau: backdrop và nội dung cùng nâng lên trên dialog gốc. */
   nested?: boolean
 }
 
@@ -91,13 +98,15 @@ export interface StatusDialogProps {
 const StatusDialog = ({
   open,
   onOpenChange,
+  onOpenChangeComplete,
   variant,
   title,
   description,
   children,
-  confirmLabel = "Xác nhận",
-  cancelLabel = "Hủy",
+  confirmLabel = m["common.confirm"](),
+  cancelLabel = m["common.cancel"](),
   onConfirm,
+  confirmFormId,
   onCancel,
   hideCancel = false,
   isLoading = false,
@@ -111,11 +120,13 @@ const StatusDialog = ({
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
       size="md"
       hideHeader
       title={title}
       description={description}
       nested={nested}
+      dismissible={!isLoading}
       bodyClassName="p-0"
       footer={
         <>
@@ -129,11 +140,13 @@ const StatusDialog = ({
               {cancelLabel}
             </ButtonApp>
           )}
-          {onConfirm && (
+          {(onConfirm || confirmFormId) && (
             <ButtonIntent
               className="flex-1"
               intent={visual.confirmIntent}
-              onClick={onConfirm}
+              {...(confirmFormId
+                ? { type: "submit" as const, form: confirmFormId }
+                : { onClick: onConfirm })}
               loading={isLoading}
               loadingText={loadingText}
             >

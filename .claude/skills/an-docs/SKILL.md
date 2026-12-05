@@ -57,7 +57,7 @@ Documentation lives in `./docs` directory:
 ├── code-standards.md
 ├── codebase-summary.md
 ├── design-guidelines.md
-├── deployment-guide.md
+├── deployment/                      # VPS, PM2, Nginx, SSL and operations
 ├── system-architecture.md
 └── project-roadmap.md
 ```

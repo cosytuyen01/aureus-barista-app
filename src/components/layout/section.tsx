@@ -26,11 +26,23 @@ import type { CSSProperties, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 export type SectionTone =
-  "primary" | "info" | "violet" | "success" | "warning" | "danger" | "neutral"
+  | "primary"
+  | "info"
+  | "violet"
+  | "success"
+  | "warning"
+  | "danger"
+  | "neutral"
+  | "default"
 
 type ToneStyle = { bar: string; label: string; line: string }
 
 const toneStyles: Record<SectionTone, ToneStyle> = {
+  default: {
+    bar: "bg-foreground",
+    label: "text-foreground",
+    line: "bg-foreground/20",
+  },
   primary: {
     bar: "bg-primary",
     label: "text-primary",
@@ -92,7 +104,7 @@ export function SectionHeading({
       />
       <span
         className={cn(
-          "shrink-0 text-[0.6875rem] leading-none font-semibold tracking-[0.12em] uppercase",
+          "shrink-0 text-xs leading-none font-bold tracking-[0.12em] uppercase",
           s.label
         )}
       >
@@ -119,7 +131,7 @@ export interface SectionProps extends Omit<SectionHeadingProps, "title"> {
 /** Body không có padding mặc định — bọc `SectionGrid` hoặc tự dựng layout. */
 export function Section({
   title,
-  tone = "primary",
+  tone = "default",
   meta,
   className,
   bodyClassName,

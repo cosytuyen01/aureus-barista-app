@@ -1,9 +1,9 @@
-import type { Column } from "@tanstack/react-table";
-import { Check, PlusCircle, XCircle } from "lucide-react";
-import * as React from "react";
+import type { Column } from "@tanstack/react-table"
+import * as React from "react"
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import AppHugeIcon from "@/components/general/app-huge-icon"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -12,29 +12,29 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/components/ui/command";
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
-import type { Option } from "../types";
+} from "@/components/ui/popover"
+import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils"
+import type { Option } from "../types"
 
 export interface DataTableFacetedFilterLabels {
-  noResultsFound: string;
-  clearFilters: string;
-  selected: string;
-  clearFilterTrigger: string;
+  noResultsFound: string
+  clearFilters: string
+  selected: string
+  clearFilterTrigger: string
 }
 
 interface DataTableFacetedFilterProps<TData, TValue> {
-  column?: Column<TData, TValue>;
-  title?: string;
-  options: Option[];
-  multiple?: boolean;
-  labels?: Partial<DataTableFacetedFilterLabels>;
+  column?: Column<TData, TValue>
+  title?: string
+  options: Option[]
+  multiple?: boolean
+  labels?: Partial<DataTableFacetedFilterLabels>
 }
 
 export function DataTableFacetedFilter<TData, TValue>({
@@ -49,43 +49,43 @@ export function DataTableFacetedFilter<TData, TValue>({
     clearFilters: labels?.clearFilters ?? "Clear filters",
     selected: labels?.selected ?? "{count} selected",
     clearFilterTrigger: labels?.clearFilterTrigger ?? "Clear {title} filter",
-  };
+  }
 
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(false)
 
-  const columnFilterValue = column?.getFilterValue();
+  const columnFilterValue = column?.getFilterValue()
   const selectedValues = new Set(
-    Array.isArray(columnFilterValue) ? columnFilterValue : [],
-  );
+    Array.isArray(columnFilterValue) ? columnFilterValue : []
+  )
 
   const onItemSelect = React.useCallback(
     (option: Option, isSelected: boolean) => {
-      if (!column) return;
+      if (!column) return
 
       if (multiple) {
-        const newSelectedValues = new Set(selectedValues);
+        const newSelectedValues = new Set(selectedValues)
         if (isSelected) {
-          newSelectedValues.delete(option.value);
+          newSelectedValues.delete(option.value)
         } else {
-          newSelectedValues.add(option.value);
+          newSelectedValues.add(option.value)
         }
-        const filterValues = Array.from(newSelectedValues);
-        column.setFilterValue(filterValues.length ? filterValues : undefined);
+        const filterValues = Array.from(newSelectedValues)
+        column.setFilterValue(filterValues.length ? filterValues : undefined)
       } else {
-        column.setFilterValue(isSelected ? undefined : [option.value]);
-        setOpen(false);
+        column.setFilterValue(isSelected ? undefined : [option.value])
+        setOpen(false)
       }
     },
-    [column, multiple, selectedValues],
-  );
+    [column, multiple, selectedValues]
+  )
 
   const onReset = React.useCallback(
     (event?: React.MouseEvent) => {
-      event?.stopPropagation();
-      column?.setFilterValue(undefined);
+      event?.stopPropagation()
+      column?.setFilterValue(undefined)
     },
-    [column],
-  );
+    [column]
+  )
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -96,13 +96,13 @@ export function DataTableFacetedFilter<TData, TValue>({
               role="button"
               aria-label={l.clearFilterTrigger.replace("{title}", title ?? "")}
               tabIndex={0}
-              className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
               onClick={onReset}
             >
-              <XCircle />
+              <AppHugeIcon icon="CancelCircleIcon" />
             </div>
           ) : (
-            <PlusCircle />
+            <AppHugeIcon icon="AddCircleIcon" />
           )}
           {title}
           {selectedValues?.size > 0 && (
@@ -148,9 +148,9 @@ export function DataTableFacetedFilter<TData, TValue>({
           <CommandInput placeholder={title} />
           <CommandList className="max-h-full">
             <CommandEmpty>{l.noResultsFound}</CommandEmpty>
-            <CommandGroup className="max-h-[300px] scroll-py-1 overflow-y-auto overflow-x-hidden">
+            <CommandGroup className="max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto">
               {options.map((option) => {
-                const isSelected = selectedValues.has(option.value);
+                const isSelected = selectedValues.has(option.value)
 
                 return (
                   <CommandItem
@@ -163,12 +163,14 @@ export function DataTableFacetedFilter<TData, TValue>({
                         "flex size-4 items-center justify-center rounded-sm border border-primary",
                         isSelected
                           ? "bg-primary text-primary-foreground"
-                          : "opacity-50 [&_svg]:invisible",
+                          : "opacity-50 [&_svg]:invisible"
                       )}
                     >
-                      <Check />
+                      <AppHugeIcon icon="Tick01Icon" />
                     </div>
-                    {option.icon && <option.icon />}
+                    {option.icon && (
+                      <AppHugeIcon icon={option.icon} aria-hidden />
+                    )}
                     <span className="truncate">{option.label}</span>
                     {option.count && (
                       <span className="ml-auto font-mono text-xs">
@@ -176,7 +178,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                       </span>
                     )}
                   </CommandItem>
-                );
+                )
               })}
             </CommandGroup>
             {selectedValues.size > 0 && (
@@ -196,5 +198,5 @@ export function DataTableFacetedFilter<TData, TValue>({
         </Command>
       </PopoverContent>
     </Popover>
-  );
+  )
 }

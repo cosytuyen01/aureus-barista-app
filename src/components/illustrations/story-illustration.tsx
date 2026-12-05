@@ -1,17 +1,17 @@
 import {
   getIllustrationBoxStyle,
   type IllustrationCommonProps,
-} from "@/config/illustration-layout";
-import { cn } from "@/lib/utils";
+} from "@/config/illustration-layout"
+import { cn } from "@/lib/utils"
 
 type StoryIllustrationProps = IllustrationCommonProps & {
-  children: React.ReactNode;
+  children: React.ReactNode
   /** Accessible label for screen readers */
-  label: string;
+  label: string
   /** Show Storyset attribution (required for free Storyset assets) */
-  showAttribution?: boolean;
-  attributionText?: string;
-};
+  showAttribution?: boolean
+  attributionText?: string
+}
 
 export function StoryIllustration({
   children,
@@ -33,7 +33,7 @@ export function StoryIllustration({
         {children}
       </div>
       {showAttribution && attributionText ? (
-        <figcaption className="mt-2 text-center text-[10px] text-muted-foreground">
+        <figcaption className="mt-2 text-center text-3xs text-muted-foreground">
           {attributionText}{" "}
           <a
             href="https://storyset.com"
@@ -46,5 +46,5 @@ export function StoryIllustration({
         </figcaption>
       ) : null}
     </figure>
-  );
+  )
 }

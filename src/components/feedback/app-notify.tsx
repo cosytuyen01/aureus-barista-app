@@ -1,11 +1,12 @@
 /**
- * App notify family — toast trên nền sonner (`toast.custom`).
+ * App notify family — toast trên nền sonner (`toast.custom`), đồng bộ API với
+ * Landsoft-One-Web để call site dùng chung một cách viết.
  *
  * AppNotifyCard         — shell hiển thị: icon badge, title/description, chi tiết
  *                         lỗi thu gọn, copy, CTA, thanh đếm ngược. Dùng được ngoài toast.
  * AppNotifyProgressCard — biến thể tiến độ (upload/import) cập nhật theo id.
  * notify.*              — API imperative, gọi được ngoài React (hook, service).
- * configureAppNotify    — nạp label i18n một lần; call site không phải truyền message.
+ * configureAppNotify    — nạp label i18n một lần; call site không phải truyền dict.
  *
  * Màu tone đọc token `success` / `destructive` / `warning` / `info` của
  * globals.css — `*-foreground` ở dự án này là màu chữ trên nền nhạt nên chữ
@@ -13,7 +14,6 @@
  */
 
 import {
-  isValidElement,
   useCallback,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -21,17 +21,11 @@ import {
   type ReactNode,
 } from "react"
 import { toast, type ExternalToast } from "sonner"
-import {
-  Bell,
-  Check,
-  ChevronDown,
-  Copy,
-  Info,
-  Loader2,
-  TriangleAlert,
-  X,
-  type LucideIcon,
-} from "lucide-react"
+import AppHugeIcon, {
+  type AppIconSource,
+  type AppIconComponent,
+} from "@/components/general/app-huge-icon"
+import type { LucideIcon } from "lucide-react"
 
 import { Separator } from "@/components/ui/separator"
 import {
@@ -41,7 +35,7 @@ import {
 } from "@/lib/api/format-api-error-message"
 import { ApiRequestError, type ApiErrorDetail } from "@/lib/api/handle-api"
 import { cn } from "@/lib/utils"
-import { m } from "@/lib/i18n/messages";
+import { m } from "@/lib/i18n"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -65,8 +59,14 @@ export interface AppNotifyOptions {
   description?: string
   tone?: NotifyTone
   surface?: NotifySurface
-  /** Ghi đè icon mặc định của tone. */
-  icon?: ReactNode | LucideIcon
+  /** Ghi đè icon mặc định của tone bằng nội dung tùy chỉnh. */
+  icon?: ReactNode | LucideIcon | AppIconComponent
+  /**
+   * Ghi đè icon mặc định của tone bằng icon Hugeicons. Ưu tiên hơn `icon`.
+   */
+  iconSource?: AppIconSource
+  /** Class bổ sung cho icon render từ `iconSource` (vd. `animate-spin`). */
+  iconClassName?: string
   position?: NotifyPosition
   duration?: number | NotifyDurationPreset
   /** Truyền lại id để cập nhật toast đang hiển thị (loading → kết quả). */
@@ -188,12 +188,12 @@ const TONE_CTA: Record<NotifyTone, string> = {
   neutral: "border-border bg-muted text-foreground hover:brightness-95",
 }
 
-const TONE_ICON: Record<NotifyTone, LucideIcon> = {
-  success: Check,
-  error: X,
-  warning: TriangleAlert,
-  info: Info,
-  neutral: Bell,
+const TONE_ICON: Record<NotifyTone, AppIconSource> = {
+  success: "Tick01Icon",
+  error: "Cancel01Icon",
+  warning: "Alert02Icon",
+  info: "InformationCircleIcon",
+  neutral: "Notification01Icon",
 }
 
 const CARD_CLASS =
@@ -269,27 +269,50 @@ function buildCopyText(
     .join("\n")
 }
 
-/** lucide-react v1 export icon dạng `forwardRef` — object `{ $$typeof, render }`, không phải function. */
-function isIconComponent(icon: unknown): icon is LucideIcon {
-  if (typeof icon === "function") return true
-  if (typeof icon !== "object" || icon === null || isValidElement(icon))
-    return false
-  return "$$typeof" in icon && ("render" in icon || "type" in icon)
-}
-
+/**
+ * `iconSource` là dữ liệu icon Hugeicons nên đi qua AppHugeIcon; `icon` là
+ * ReactNode tùy chỉnh nên render thẳng. `iconSource` thắng khi cả hai cùng có.
+ */
 function renderIcon(
   icon: AppNotifyOptions["icon"],
+  iconSource: AppNotifyOptions["iconSource"],
+  iconClassName: string | undefined,
   tone: NotifyTone
 ): ReactNode {
-  if (icon == null) {
-    const Fallback = TONE_ICON[tone]
-    return <Fallback className="size-3.5" aria-hidden="true" />
+  if (iconSource != null) {
+    return (
+      <AppHugeIcon
+        icon={iconSource}
+        className={cn("size-3.5", iconClassName)}
+        aria-hidden="true"
+      />
+    )
   }
-  if (isIconComponent(icon)) {
-    const Icon = icon
-    return <Icon className="size-3.5" aria-hidden="true" />
+  if (icon != null) {
+    if (
+      typeof icon === "function" ||
+      (typeof icon === "object" &&
+        !Array.isArray(icon) &&
+        "$$typeof" in icon &&
+        !("props" in icon))
+    ) {
+      return (
+        <AppHugeIcon
+          icon={icon as LucideIcon}
+          className="size-3.5"
+          aria-hidden="true"
+        />
+      )
+    }
+    return icon
   }
-  return icon
+  return (
+    <AppHugeIcon
+      icon={TONE_ICON[tone]}
+      className="size-3.5"
+      aria-hidden="true"
+    />
+  )
 }
 
 // ─── AppNotifyCard ───────────────────────────────────────────────────────────
@@ -307,6 +330,8 @@ export function AppNotifyCard({
   tone = "info",
   surface = "plain",
   icon,
+  iconSource,
+  iconClassName,
   dismissible = true,
   action,
   cancel,
@@ -362,7 +387,7 @@ export function AppNotifyCard({
             TONE_BADGE[tone]
           )}
         >
-          {renderIcon(icon, tone)}
+          {renderIcon(icon, iconSource, iconClassName, tone)}
         </span>
 
         <div className="min-w-0 flex-1">
@@ -382,12 +407,17 @@ export function AppNotifyCard({
                     className={iconButtonClass(surface)}
                   >
                     {copied ? (
-                      <Check
+                      <AppHugeIcon
+                        icon="Tick01Icon"
                         className="size-3.5 stroke-[2.5] text-success"
                         aria-hidden="true"
                       />
                     ) : (
-                      <Copy className="size-3.5" aria-hidden="true" />
+                      <AppHugeIcon
+                        icon="Copy01Icon"
+                        className="size-3.5"
+                        aria-hidden="true"
+                      />
                     )}
                   </button>
                 ) : null}
@@ -400,7 +430,11 @@ export function AppNotifyCard({
                     onClick={onDismiss}
                     className={iconButtonClass(surface)}
                   >
-                    <X className="size-3.5 stroke-[2.5]" aria-hidden="true" />
+                    <AppHugeIcon
+                      icon="Cancel01Icon"
+                      className="size-3.5 stroke-[2.5]"
+                      aria-hidden="true"
+                    />
                   </button>
                 ) : null}
               </div>
@@ -435,13 +469,14 @@ export function AppNotifyCard({
               <span>{labels.errorDetails}</span>
               <span
                 className={cn(
-                  "inline-flex min-w-4 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold",
+                  "inline-flex min-w-4 items-center justify-center rounded-full px-1.5 py-0.5 text-3xs leading-none font-bold",
                   TONE_BADGE[tone]
                 )}
               >
                 {errorDetails?.length}
               </span>
-              <ChevronDown
+              <AppHugeIcon
+                icon="ArrowDown01Icon"
                 className={cn(
                   "size-3 stroke-[2.25] transition-transform duration-200",
                   detailsOpen && "rotate-180"
@@ -546,7 +581,11 @@ export interface AppNotifyProgressCardProps {
   value: number
   tone?: NotifyTone
   surface?: NotifySurface
-  icon?: ReactNode | LucideIcon
+  icon?: AppNotifyOptions["icon"]
+  /** Icon Hugeicons — ưu tiên hơn `icon`. */
+  iconSource?: AppIconSource
+  /** Class bổ sung cho icon render từ `iconSource` (vd. `animate-spin`). */
+  iconClassName?: string
   dismissible?: boolean
   onDismiss?: () => void
   className?: string
@@ -559,6 +598,8 @@ export function AppNotifyProgressCard({
   tone = "info",
   surface = "plain",
   icon,
+  iconSource,
+  iconClassName,
   dismissible = false,
   onDismiss,
   className,
@@ -574,7 +615,7 @@ export function AppNotifyProgressCard({
             TONE_BADGE[tone]
           )}
         >
-          {renderIcon(icon, tone)}
+          {renderIcon(icon, iconSource, iconClassName, tone)}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm leading-5 font-semibold tracking-tight">
@@ -602,7 +643,11 @@ export function AppNotifyProgressCard({
             onClick={onDismiss}
             className={iconButtonClass(surface)}
           >
-            <X className="size-3.5 stroke-[2.5]" aria-hidden="true" />
+            <AppHugeIcon
+              icon="Cancel01Icon"
+              className="size-3.5 stroke-[2.5]"
+              aria-hidden="true"
+            />
           </button>
         ) : null}
       </div>
@@ -710,7 +755,8 @@ export function notifyLoading(options: NotifyLoadingOptions): NotifyId {
         tone="neutral"
         surface={surface}
         dismissible={rest.dismissible ?? false}
-        icon={<Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+        iconSource="Loading03Icon"
+        iconClassName="animate-spin"
         cancel={
           onCancel
             ? { label: cancelLabel ?? labels.cancel, onClick: onCancel }
@@ -957,23 +1003,25 @@ export function notifyErrorFromException(
 // ─── Locale bridge ───────────────────────────────────────────────────────────
 
 /**
- * Nạp label từ message Paraglide vào config. Đặt trong `RootProviders`, dưới
- * nhánh key theo locale để chạy lại khi đổi ngôn ngữ.
+ * Nạp label từ messages vào config. Đặt trong cây đã key theo locale
+ * (`src/providers/root-providers.tsx`) để đổi ngôn ngữ thì nạp lại.
  *
  * Gọi ngay trong thân component chứ không qua `useEffect`: toast bắn trong lần
  * render đầu của cây con sẽ đọc label trước khi effect kịp chạy.
  */
 export function AppNotifyLocaleBridge() {
-  configureAppNotify({
-    labels: {
-      dismiss: m["common.toastDismissSuccess"](),
-      copy: m["common.toastCopyLabel"](),
-      copied: m["common.toastCopied"](),
-      errorDetails: m["common.toastErrorDetailLabel"](),
-      retry: m["common.errorRetry"](),
-      cancel: m["common.cancel"](),
-    },
-  })
+  if (m["common.toastDismissSuccess"]()) {
+    configureAppNotify({
+      labels: {
+        dismiss: m["common.toastDismissSuccess"](),
+        copy: m["common.toastCopyLabel"](),
+        copied: m["common.toastCopied"](),
+        errorDetails: m["common.toastErrorDetailLabel"](),
+        retry: m["common.errorRetry"](),
+        cancel: m["common.cancel"](),
+      },
+    })
+  }
 
   return null
 }

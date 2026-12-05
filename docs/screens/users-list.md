@@ -4,7 +4,7 @@
 >
 > Route: `/users/` → `src/routes/_app.users.tsx`
 > Screen: `src/features/app/users/screens/users-list-screen.tsx` → `UsersListScreen`
-> Cập nhật: 2026-11-28 · Đối chiếu code tới commit `89c2b7a` (+ thay đổi chưa commit của plan `261128-1301-port-shared-core`)
+> Cập nhật: 2026-12-05 · Đối chiếu code tới commit `68a39f8` và thay đổi chưa commit
 
 ## 1. Màn làm gì
 
@@ -80,6 +80,8 @@ layouts/protected/protected-shell.tsx → GlobalOverlays → UserCreateSheet →
 - Đổi filter nào cũng về trang 1 qua **một cửa** `handleFiltersChange` (`users-list-screen.tsx:56`); phân trang tự chỉ định `pageNumber`.
 - Lỗi chỉ chặn màn khi **chưa có dữ liệu**; refetch nền hỏng thì giữ danh sách.
 - Route `validateSearch` và screen phải dùng cùng `usersFilterParsers` — lệch là prefetch trúng entry khác, màn tải lại.
+- `InfiniteScroller` hiện nút thử lại khi tải trang kế lỗi, kể cả danh sách chưa đủ dài để cuộn; giữ dữ liệu đã tải và không tự lặp request lỗi.
+- Các phần dùng chung được đồng bộ; mock mặc định, role, payload API, query key và loader Users giữ nguyên.
 - Mobile đọc infinite list, entry prefetch paginated của route không dùng tới trên mobile (chấp nhận).
 - `useGetPaginatedUsers` và `usersListQueryOptions` phải cùng key `userKeys.listParams(params)`: cache giữ envelope thô, `usePagedListQuery` chỉ `select` — đổi key ở một bên là prefetch SSR trượt.
 - **Cố ý không có "Cấu hình bảng"** (chủ repo chốt): bảng vẽ theo `USERS_TABLE_SETTINGS` cố định, không prefs. Muốn bật: thay bằng `useKitTableSettings` + `TableSettings` như `docs/design-patterns/reuse-catalog.md` mô tả.

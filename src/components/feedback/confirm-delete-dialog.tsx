@@ -1,10 +1,9 @@
 import type { ReactNode } from "react"
 
 import notify from "@/components/feedback/app-notify"
-import { resolveErrorMessage } from "@/lib/i18n"
+import { m, resolveErrorMessage } from "@/lib/i18n"
 
 import StatusDialog from "./status-dialog"
-import { m } from "@/lib/i18n/messages";
 
 interface DeleteMutation<TVariables> {
   mutateAsync: (variables: TVariables) => Promise<unknown>
@@ -25,6 +24,7 @@ export interface ConfirmDeleteDialogProps<TVariables> {
   successTitle: string
   /** Khi lỗi không map được sang câu của từ điển. */
   failedTitle: string
+  onSuccess?: (variables: TVariables) => void
   cancelLabel?: string
 }
 
@@ -44,6 +44,7 @@ export function ConfirmDeleteDialog<TVariables>({
   successTitle,
   failedTitle,
   cancelLabel,
+  onSuccess,
 }: ConfirmDeleteDialogProps<TVariables>) {
   const onConfirm = async () => {
     if (variables == null) return
@@ -51,12 +52,12 @@ export function ConfirmDeleteDialog<TVariables>({
       await mutation.mutateAsync(variables)
       notify.success({ title: successTitle })
       onClose()
+      onSuccess?.(variables)
     } catch (error) {
       notify.error({
         title:
-          resolveErrorMessage(
-            error instanceof Error ? error.message : null
-          ) || failedTitle,
+          resolveErrorMessage(error instanceof Error ? error.message : null) ||
+          failedTitle,
       })
     }
   }

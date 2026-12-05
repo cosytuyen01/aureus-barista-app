@@ -1,23 +1,23 @@
-import { Pin, RotateCcw } from "lucide-react";
-import * as React from "react";
+import * as React from "react"
 
-import { Button } from "@/components/ui/button";
-import { Sortable, SortableContent } from "@/components/ui/sortable";
+import AppHugeIcon from "@/components/general/app-huge-icon"
+import { Button } from "@/components/ui/button"
+import { Sortable, SortableContent } from "@/components/ui/sortable"
 
-import { TableSettingsColumnRow } from "./table-settings-column-row";
+import { TableSettingsColumnRow } from "./table-settings-column-row"
 import type {
   BaseTableSettings,
   TableColumnLayoutOption,
   TableSettingsLabels,
-} from "./table-settings-types";
+} from "./table-settings-types"
 
 interface TableSettingsColumnListProps {
-  columns: TableColumnLayoutOption[];
-  settings: BaseTableSettings;
-  labels: TableSettingsLabels;
-  onChange: (patch: Partial<BaseTableSettings>) => void;
-  onReset: () => void;
-  hasCustomLayout: boolean;
+  columns: TableColumnLayoutOption[]
+  settings: BaseTableSettings
+  labels: TableSettingsLabels
+  onChange: (patch: Partial<BaseTableSettings>) => void
+  onReset: () => void
+  hasCustomLayout: boolean
 }
 
 export function TableSettingsColumnList({
@@ -30,8 +30,8 @@ export function TableSettingsColumnList({
 }: TableSettingsColumnListProps) {
   const columnsById = React.useMemo(
     () => new Map(columns.map((column) => [column.id, column])),
-    [columns],
-  );
+    [columns]
+  )
 
   // Render in the user's order, ignoring ids that no longer exist.
   const orderedColumns = React.useMemo(
@@ -39,15 +39,15 @@ export function TableSettingsColumnList({
       settings.columnOrder
         .map((id) => columnsById.get(id))
         .filter((column): column is TableColumnLayoutOption => !!column),
-    [columnsById, settings.columnOrder],
-  );
+    [columnsById, settings.columnOrder]
+  )
 
   const onOrderChange = React.useCallback(
     (next: TableColumnLayoutOption[]) => {
-      onChange({ columnOrder: next.map((column) => column.id) });
+      onChange({ columnOrder: next.map((column) => column.id) })
     },
-    [onChange],
-  );
+    [onChange]
+  )
 
   // Không tự sắp `pinLeftColumns`/`pinRightColumns` theo `columnOrder` ở đây
   // nữa — `useTableSettings` (patchDraft/patchApplied/apply) giờ tự làm việc
@@ -57,55 +57,61 @@ export function TableSettingsColumnList({
   const onPinChange = React.useCallback(
     (columnId: string, pinned: "left" | "right" | false) => {
       const pinLeftColumns = settings.pinLeftColumns.filter(
-        (id) => id !== columnId,
-      );
+        (id) => id !== columnId
+      )
       const pinRightColumns = settings.pinRightColumns.filter(
-        (id) => id !== columnId,
-      );
+        (id) => id !== columnId
+      )
 
       if (pinned === "left") {
-        onChange({ pinLeftColumns: [...pinLeftColumns, columnId], pinRightColumns });
+        onChange({
+          pinLeftColumns: [...pinLeftColumns, columnId],
+          pinRightColumns,
+        })
       } else if (pinned === "right") {
-        onChange({ pinLeftColumns, pinRightColumns: [...pinRightColumns, columnId] });
+        onChange({
+          pinLeftColumns,
+          pinRightColumns: [...pinRightColumns, columnId],
+        })
       } else {
-        onChange({ pinLeftColumns, pinRightColumns });
+        onChange({ pinLeftColumns, pinRightColumns })
       }
     },
-    [onChange, settings.pinLeftColumns, settings.pinRightColumns],
-  );
+    [onChange, settings.pinLeftColumns, settings.pinRightColumns]
+  )
 
   const onVisibilityChange = React.useCallback(
     (columnId: string, visible: boolean) => {
       const hiddenColumnIds = visible
         ? settings.hiddenColumnIds.filter((id) => id !== columnId)
-        : [...settings.hiddenColumnIds, columnId];
-      onChange({ hiddenColumnIds });
+        : [...settings.hiddenColumnIds, columnId]
+      onChange({ hiddenColumnIds })
     },
-    [onChange, settings.hiddenColumnIds],
-  );
+    [onChange, settings.hiddenColumnIds]
+  )
 
   const onSizeChange = React.useCallback(
     (columnId: string, size: number) => {
       onChange({
         columnSizing: { ...settings.columnSizing, [columnId]: size },
-      });
+      })
     },
-    [onChange, settings.columnSizing],
-  );
+    [onChange, settings.columnSizing]
+  )
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <p className="font-medium text-sm">{labels.columnLayout}</p>
+        <p className="text-sm font-medium">{labels.columnLayout}</p>
         {hasCustomLayout && (
           <Button variant="ghost" className="h-7 text-xs" onClick={onReset}>
-            <RotateCcw className="size-3.5" />
+            <AppHugeIcon icon="RotateLeft01Icon" className="size-3.5" />
             {labels.resetColumnLayout}
           </Button>
         )}
       </div>
 
-      <div className="grid grid-cols-[1.5rem_auto_1fr_4.5rem_2.6rem_2.6rem_2.6rem] items-center gap-2 px-2 text-[11px] text-muted-foreground">
+      <div className="grid grid-cols-[1.5rem_auto_1fr_4.5rem_2.6rem_2.6rem_2.6rem] items-center gap-2 px-2 text-2xs text-muted-foreground">
         <span>{labels.colOrder}</span>
         <span className="w-3.5" />
         <span>{labels.colName}</span>
@@ -117,12 +123,18 @@ export function TableSettingsColumnList({
           {labels.columnVisibility}
         </span>
         <span className="text-center" title={labels.pinLeft}>
-          <Pin className="inline size-3 mr-1 rotate-90" />
+          <AppHugeIcon
+            icon="PinIcon"
+            className="mr-1 inline size-3 rotate-90"
+          />
           {labels.pinLeft}
         </span>
         <span className="text-center" title={labels.pinRight}>
           {labels.pinRight}
-          <Pin className="inline size-3 ml-1 -rotate-90" />
+          <AppHugeIcon
+            icon="PinIcon"
+            className="ml-1 inline size-3 -rotate-90"
+          />
         </span>
       </div>
 
@@ -160,5 +172,5 @@ export function TableSettingsColumnList({
         </SortableContent>
       </Sortable>
     </div>
-  );
+  )
 }

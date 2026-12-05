@@ -1,24 +1,24 @@
-import { GripVertical } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { SortableItem, SortableItemHandle } from "@/components/ui/sortable";
-import { cn } from "@/lib/utils";
+import AppHugeIcon from "@/components/general/app-huge-icon"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
+import { SortableItem, SortableItemHandle } from "@/components/ui/sortable"
+import { cn } from "@/lib/utils"
 
 import type {
   TableColumnLayoutOption,
   TableSettingsLabels,
-} from "./table-settings-types";
+} from "./table-settings-types"
 
 interface TableSettingsColumnRowProps {
-  index: number;
-  column: TableColumnLayoutOption;
-  labels: TableSettingsLabels;
-  size: number;
-  isVisible: boolean;
-  pinned: "left" | "right" | false;
-  onSizeChange: (size: number) => void;
-  onVisibilityChange: (visible: boolean) => void;
-  onPinChange: (pinned: "left" | "right" | false) => void;
+  index: number
+  column: TableColumnLayoutOption
+  labels: TableSettingsLabels
+  size: number
+  isVisible: boolean
+  pinned: "left" | "right" | false
+  onSizeChange: (size: number) => void
+  onVisibilityChange: (visible: boolean) => void
+  onPinChange: (pinned: "left" | "right" | false) => void
 }
 
 export function TableSettingsColumnRow({
@@ -37,7 +37,7 @@ export function TableSettingsColumnRow({
       <div
         className={cn(
           "grid grid-cols-[1.5rem_auto_1fr_4.5rem_2.6rem_2.6rem_2.6rem] items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-xs",
-          !isVisible && "opacity-60",
+          !isVisible && "opacity-60"
         )}
       >
         <span className="text-muted-foreground tabular-nums">{index + 1}</span>
@@ -48,7 +48,7 @@ export function TableSettingsColumnRow({
             aria-label={labels.dragColumn}
             className="cursor-grab text-muted-foreground active:cursor-grabbing"
           >
-            <GripVertical className="size-3.5" />
+            <AppHugeIcon icon="Drag01Icon" className="size-3.5" />
           </button>
         </SortableItemHandle>
 
@@ -62,30 +62,30 @@ export function TableSettingsColumnRow({
           max={column.maxSize}
           step={4}
           onChange={(event) => {
-            const next = Number(event.target.value);
-            if (Number.isNaN(next)) return;
+            const next = Number(event.target.value)
+            if (Number.isNaN(next)) return
             onSizeChange(
-              Math.min(column.maxSize, Math.max(column.minSize, next)),
-            );
+              Math.min(column.maxSize, Math.max(column.minSize, next))
+            )
           }}
           className="h-7 px-1.5 text-center text-xs"
         />
 
         <div className="flex justify-center">
           <Checkbox
-          aria-label={`${labels.columnVisibility} — ${column.label}`}
-          checked={isVisible}
-          onCheckedChange={(value) => onVisibilityChange(!!value)}
-        />
+            aria-label={`${labels.columnVisibility} — ${column.label}`}
+            checked={isVisible}
+            onCheckedChange={(value) => onVisibilityChange(!!value)}
+          />
         </div>
 
         {/* Pin left / right are mutually exclusive. */}
         <div className="flex justify-center">
-        <Checkbox
-          aria-label={`${labels.pinLeft} — ${column.label}`}
-          checked={pinned === "left"}
-          onCheckedChange={(value) => onPinChange(value ? "left" : false)}
-        />
+          <Checkbox
+            aria-label={`${labels.pinLeft} — ${column.label}`}
+            checked={pinned === "left"}
+            onCheckedChange={(value) => onPinChange(value ? "left" : false)}
+          />
         </div>
 
         <div className="flex justify-center">
@@ -97,5 +97,5 @@ export function TableSettingsColumnRow({
         </div>
       </div>
     </SortableItem>
-  );
+  )
 }

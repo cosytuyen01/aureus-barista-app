@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
-import { HomeSectionHeader } from '@/components/layout/home-section-header'
-import type { IconName } from '@/components/general'
-import { cn } from '@/lib/utils'
+import type { ReactNode } from "react"
+import { HomeSectionHeader } from "@/components/layout/home-section-header"
+import type { IconName } from "@/components/general"
+import { cn } from "@/lib/utils"
 
 interface HomeSectionProps {
   title?: string
@@ -36,14 +36,15 @@ export function HomeSection({
   return (
     <section
       className={cn(
-        'space-y-3',
-        surface && 'max-lg:rounded-3xl max-lg:bg-card max-lg:p-4 max-lg:shadow-list-card',
-        className,
+        "space-y-3",
+        surface &&
+          "max-lg:rounded-2xl max-lg:bg-card max-lg:p-4 max-lg:shadow-sm",
+        className
       )}
     >
       {(title || control) && (
         <HomeSectionHeader
-          title={title ?? ''}
+          title={title ?? ""}
           icon={icon}
           control={control}
           viewAllHref={viewAllHref}

@@ -4,6 +4,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { resolveErrorMessage } from "./resolve-error-message"
+import { BRAND_COLORS, SIDEBAR_STYLES } from "@/config/appearance"
 
 const ROOT = path.resolve(__dirname, "../../..")
 
@@ -37,6 +38,25 @@ const [base, ...others] = [
 ]
 const baseMessages = readMessages(base)
 
+describe.each([base, ...others])("appearance labels in %s", (locale) => {
+  it("names every configured brand and sidebar style", () => {
+    const messages = readMessages(locale)
+    for (const color of BRAND_COLORS) {
+      expect(messages[`header.appearance.brands.${color}`]).toEqual(
+        expect.any(String)
+      )
+    }
+    for (const style of SIDEBAR_STYLES) {
+      expect(messages[`header.appearance.styles.${style}.label`]).toEqual(
+        expect.any(String)
+      )
+      expect(messages[`header.appearance.styles.${style}.description`]).toEqual(
+        expect.any(String)
+      )
+    }
+  })
+})
+
 describe("locale registry", () => {
   it("locale-meta.json lists exactly the Inlang locales", () => {
     const meta = JSON.parse(
@@ -54,7 +74,9 @@ describe.each(others)("messages/%s.json", (locale) => {
   const messages = readMessages(locale)
 
   it(`has exactly the keys of ${base}.json`, () => {
-    const missing = Object.keys(baseMessages).filter((key) => !(key in messages))
+    const missing = Object.keys(baseMessages).filter(
+      (key) => !(key in messages)
+    )
     const extra = Object.keys(messages).filter((key) => !(key in baseMessages))
     expect({ missing, extra }).toEqual({ missing: [], extra: [] })
   })
@@ -71,7 +93,9 @@ describe.each(others)("messages/%s.json", (locale) => {
   })
 
   it("has no empty translations", () => {
-    expect(Object.keys(messages).filter((key) => !messages[key].trim())).toEqual([])
+    expect(
+      Object.keys(messages).filter((key) => !messages[key].trim())
+    ).toEqual([])
   })
 })
 

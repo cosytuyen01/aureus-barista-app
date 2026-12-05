@@ -1,9 +1,9 @@
 import { EmptyState } from "@/components/data-display/empty-state"
 import { MobilePageShell } from "@/components/layout/mobile-page-shell"
-import { m } from "@/lib/i18n/messages";
+import { m } from "@/lib/i18n"
 
 /**
- * Trạng thái từ chối theo vai trò — `screen.forbidden` tương tự nhưng ở
+ * Trạng thái từ chối theo vai trò — `screen.noCooperative` tương tự nhưng ở
  * cấp vai trò: user đăng nhập đúng nhưng role không đủ quyền xem màn hình.
  *
  * Render MỘT lần trước khi rẽ mobile/desktop; `MobilePageShell` từ `lg` trở

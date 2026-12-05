@@ -1,3 +1,4 @@
+import { m } from "@/lib/i18n"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import type { ReactNode } from "react"
@@ -183,14 +184,34 @@ export const SkeletonDashboardPage = ({
   </div>
 )
 
-// Preset: Profile / Settings page — profile + form
+// Preset: Profile page — wide cover + identity, two panels, settings row
 export const SkeletonProfilePage = ({ className }: { className?: string }) => (
-  <div className={cn("max-w-2xl space-y-6", className)}>
-    <SkeletonProfile />
-    <SkeletonStats cols={2} />
+  <div className={cn("space-y-5", className)}>
+    <div className="overflow-hidden rounded-lg border bg-card">
+      <Skeleton className="h-28 w-full rounded-none sm:h-32 lg:h-36" />
+      <div className="flex flex-col gap-4 px-4 pb-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+        <div className="flex items-start gap-4">
+          <div className="-mt-10 sm:-mt-12">
+            <SkeletonAvatar size="lg" />
+          </div>
+          <div className="space-y-2 pt-3 pb-1 sm:pt-4">
+            <Skeleton className="h-5 w-40 rounded-md" />
+            <Skeleton className="h-3 w-24 rounded-md" />
+            <Skeleton className="h-5 w-28 rounded-full" />
+          </div>
+        </div>
+        <Skeleton className="h-9 w-36 rounded-lg" />
+      </div>
+    </div>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[55fr_45fr]">
+      <SkeletonCard lines={4} />
+      <SkeletonCard lines={3} />
+    </div>
     <SkeletonCard lines={0} className="p-0">
-      <div className="p-4">
-        <SkeletonForm fields={4} />
+      <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+        <SkeletonBox className="h-24" />
+        <SkeletonBox className="h-24" />
+        <SkeletonBox className="h-24" />
       </div>
     </SkeletonCard>
   </div>
@@ -223,6 +244,6 @@ export const SkeletonListItem = ({
 )
 
 // Preset: Full Layout
-export const SkeletonLayout = () => (
-  <OverlaySpin showLogo loading text="Đang tải dữ liệu" />
+export const SkeletonLayout = ({ text }: { text?: string }) => (
+  <OverlaySpin showLogo loading text={text ?? m["common.loading"]()} />
 )

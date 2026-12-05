@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
-import { AppLink } from '@/components/navigation/app-link'
-import { AppHugeIcon, type IconName } from '@/components/general'
-import { cn } from '@/lib/utils'
+import type { ReactNode } from "react"
+import { AppHugeIcon, type IconName } from "@/components/general"
+import { cn } from "@/lib/utils"
+import { AppLink } from "@/components/navigation/app-link"
 
 interface HomeSectionHeaderProps {
   title: string
@@ -21,11 +21,11 @@ export function HomeSectionHeader({
   icon,
   control,
   viewAllHref,
-  viewAllLabel = 'Xem tất cả',
+  viewAllLabel = "Xem tất cả",
   className,
 }: HomeSectionHeaderProps) {
   return (
-    <div className={cn('flex items-center justify-between gap-3', className)}>
+    <div className={cn("flex items-center justify-between gap-3", className)}>
       <h2 className="flex min-w-0 items-center gap-2 text-base font-bold tracking-tight text-foreground sm:text-lg">
         {icon ? (
           <AppHugeIcon icon={icon} className="size-5 shrink-0 text-primary" />

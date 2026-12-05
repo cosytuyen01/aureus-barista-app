@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { IconSvgElement } from "@hugeicons/react"
-import {
-  Alert02Icon,
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  Loading03Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
 
 import { AppHugeIcon, type IconName } from "@/components/general"
 import { Badge } from "@/components/reui/badge"
@@ -22,12 +15,12 @@ import {
   useStepItem,
 } from "@/components/reui/stepper"
 import { Button } from "@/components/ui/button"
+import { m } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import { m } from "@/lib/i18n/messages";
 
 /**
- * Stepper dùng chung cho wizard nhiều bước (đăng ký, xác nhận, duyệt
- * làm việc, onboarding…). Bọc primitive `reui/stepper` bằng API khai báo
+ * Stepper dùng chung cho wizard nhiều bước (khai báo thu hoạch, đăng ký vùng
+ * trồng, onboarding HTX…). Bọc primitive `reui/stepper` bằng API khai báo
  * `steps[]` để màn nghiệp vụ không phải tự dựng lại nav/indicator/đường nối.
  *
  * - Bố cục: `variant` × `orientation`. Dọc chỉ nhận `indicator`/`inline` — ép ở
@@ -48,12 +41,7 @@ import { m } from "@/lib/i18n/messages";
  */
 
 export type AppStepperVariant =
-  | "indicator"
-  | "inline"
-  | "stacked"
-  | "centered"
-  | "bar"
-  | "progress"
+  "indicator" | "inline" | "stacked" | "centered" | "bar" | "progress"
 export type AppStepperVerticalVariant = Extract<
   AppStepperVariant,
   "indicator" | "inline"
@@ -150,7 +138,7 @@ const SIZE: Record<
   { box: string; icon: number; title: string; cssVar: string }
 > = {
   sm: {
-    box: "size-5 text-[0.625rem]",
+    box: "size-5 text-3xs",
     icon: 11,
     title: "text-[0.8125rem] leading-5",
     cssVar: "[--app-stepper-ind:1.25rem]",
@@ -322,7 +310,7 @@ function StepMarker({
   if (isLoading) {
     return (
       <AppHugeIcon
-        icon={Loading03Icon}
+        icon="Loading03Icon"
         size={iconSize}
         strokeWidth={2}
         className="animate-spin"
@@ -330,10 +318,10 @@ function StepMarker({
     )
   }
   if (step.error) {
-    return <AppHugeIcon icon={Alert02Icon} size={iconSize} strokeWidth={2} />
+    return <AppHugeIcon icon="Alert02Icon" size={iconSize} strokeWidth={2} />
   }
   if (state === "completed" && showCompletedIcon) {
-    return <AppHugeIcon icon={Tick02Icon} size={iconSize} strokeWidth={2.5} />
+    return <AppHugeIcon icon="Tick02Icon" size={iconSize} strokeWidth={2.5} />
   }
   if (step.icon) {
     return <AppHugeIcon icon={step.icon} size={iconSize} strokeWidth={1.75} />
@@ -415,7 +403,7 @@ function StepText({
       )}
     >
       {showStepLabel && (
-        <span className="text-[0.625rem] leading-4 font-semibold tracking-wide text-muted-foreground uppercase">
+        <span className="text-3xs leading-4 font-semibold tracking-wide text-muted-foreground uppercase">
           {m["common.stepper.stepLabel"]({ step: index + 1 })}
         </span>
       )}
@@ -505,7 +493,6 @@ export function AppStepper(props: AppStepperProps) {
   // Chỉ xem thì không có gì để điều hướng — bỏ mọi cụm điều khiển.
   const controls = readOnly ? "none" : controlsProp
   const renderControls = readOnly ? undefined : renderControlsProp
-
   const total = steps.length
   const isControlled = value !== undefined
 
@@ -661,7 +648,9 @@ export function AppStepper(props: AppStepperProps) {
     const base = m["common.stepper.stepLabel"]({ step: index + 1 })
     const title = steps[index]?.title
     const label = typeof title === "string" ? `${base}: ${title}` : base
-    return steps[index]?.error ? `${label} (${m["common.stepper.statusError"]()})` : label
+    return steps[index]?.error
+      ? `${label} (${m["common.stepper.statusError"]()})`
+      : label
   }
 
   const backLabel = labels?.back ?? m["common.stepper.back"]()
@@ -781,7 +770,7 @@ export function AppStepper(props: AppStepperProps) {
     >
       {isPending && (
         <AppHugeIcon
-          icon={Loading03Icon}
+          icon="Loading03Icon"
           size={14}
           strokeWidth={2}
           className="animate-spin"
@@ -791,7 +780,7 @@ export function AppStepper(props: AppStepperProps) {
       {nextLabel}
       {!isPending && !isLast && (
         <AppHugeIcon
-          icon={ArrowRight01Icon}
+          icon="ArrowRight01Icon"
           size={14}
           strokeWidth={2}
           data-icon="inline-end"
@@ -809,7 +798,7 @@ export function AppStepper(props: AppStepperProps) {
         className={cn("h-auto px-0 py-1", isFirst && "invisible")}
       >
         <AppHugeIcon
-          icon={ArrowLeft01Icon}
+          icon="ArrowLeft01Icon"
           size={14}
           strokeWidth={2}
           data-icon="inline-start"
@@ -834,7 +823,7 @@ export function AppStepper(props: AppStepperProps) {
         disabled={isFirst || isPending}
       >
         <AppHugeIcon
-          icon={ArrowLeft01Icon}
+          icon="ArrowLeft01Icon"
           size={14}
           strokeWidth={2}
           data-icon="inline-start"

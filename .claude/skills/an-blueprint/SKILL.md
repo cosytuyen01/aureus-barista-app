@@ -38,7 +38,7 @@ Chạy `/an-docs init`, nói rõ thư mục tài liệu thô ở bước 1. Ở 
 |---|---|---|
 | `docs/project-overview-pdr.md` | ✅ | Tài liệu nghiệp vụ chuẩn: vision, phạm vi, người dùng, bối cảnh |
 | `docs/project-roadmap.md` | ✅ nếu tài liệu thô có lộ trình | |
-| `codebase-summary.md`, `code-standards.md`, `system-architecture.md`, `design-guidelines.md`, `deployment-guide.md` | ❌ | Template đã có bản chuẩn — ghi đè là mất |
+| `codebase-summary.md`, `code-standards.md`, `system-architecture.md`, `design-guidelines.md`, `deployment/` | ❌ | Template đã có bản chuẩn — ghi đè là mất |
 
 Cần tài liệu yêu cầu chi tiết hơn → `report-templates` topic `brd` (ra `docs/business/brd-<slug>.md`).
 

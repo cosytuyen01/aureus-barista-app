@@ -1,6 +1,6 @@
 # Kiến thức Deploy VPS — Ghi chú tổng hợp (dễ hiểu)
 
-> Doc này giải thích **tại sao** các lỗi xảy ra trong quá trình setup VPS + SSL, không phải hướng dẫn thao tác (xem [`deployment-vps-ubuntu.md`](deployment-vps-ubuntu.md) cho runbook). Mục đích: hiểu bản chất để tự debug được lần sau, không cần hỏi lại.
+> Doc này giải thích **tại sao** các lỗi xảy ra trong quá trình setup VPS + SSL, không phải hướng dẫn thao tác (xem [bộ tài liệu deployment](deployment/README.md) cho runbook). Mục đích: hiểu bản chất để tự debug được lần sau.
 >
 > App đã chuyển từ Next.js sang TanStack Start (2026-11-01). Mục 2–4 ghi lại sự cố **thời Next.js** — giữ làm lịch sử, không còn xảy ra với `.output/server/index.mjs`. Mục 5 đã cập nhật cho `VITE_*`.
 

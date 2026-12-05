@@ -1,48 +1,49 @@
-import type { RowData } from "@tanstack/react-table";
-import { Rows2, Rows3, Rows4 } from "lucide-react";
+import type { RowData } from "@tanstack/react-table"
 
-import { Button } from "@/components/ui/button";
+import { AppHugeIcon } from "@/components/general"
+import type { AppIconSource } from "@/components/general/app-huge-icon"
+import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import type { TableCoreInstance } from "@/hooks/table/use-table-core";
-import { useTableLocalization } from "@/lib/table/localization";
-import { getNextDensity } from "@/lib/table/style-utils";
-import type { Density } from "@/types/table";
+} from "@/components/ui/tooltip"
+import type { TableCoreInstance } from "@/hooks/table/use-table-core"
+import { useTableLocalization } from "@/lib/table/localization"
+import { getNextDensity } from "@/lib/table/style-utils"
+import type { Density } from "@/types/table"
 
-const densityIcons: Record<Density, typeof Rows2> = {
-  compact: Rows4,
-  comfortable: Rows3,
-  spacious: Rows2,
-};
+const densityIcons: Record<Density, AppIconSource> = {
+  compact: "LayoutTwoRowIcon",
+  comfortable: "LayoutThreeRowIcon",
+  spacious: "LayoutTwoRowIcon",
+}
 
 export interface TableDensityToggleLabels {
-  trigger: string;
+  trigger: string
 }
 
 interface TableDensityToggleProps<TData extends RowData> {
-  table: TableCoreInstance<TData>;
+  table: TableCoreInstance<TData>
   /**
    * Override default từ `loc.density.toggleDensity`. Không truyền thì lấy từ
    * localization của bảng nên caller không bắt buộc truyền.
    */
-  labels?: TableDensityToggleLabels;
+  labels?: TableDensityToggleLabels
 }
 
 /**
- * Toggle thật sự đổi padding: class density của bảng có thể bị ghi đè bởi
- * `!important` nên phải áp trực tiếp lên ô.
+ * A real toggle, unlike the Landsoft/MRT setup where `!important` cell padding
+ * made the same affordance a no-op.
  */
 export function TableDensityToggle<TData extends RowData>({
   table,
   labels,
 }: TableDensityToggleProps<TData>) {
-  const { density } = table.getState();
-  const loc = useTableLocalization(table);
-  const Icon = densityIcons[density];
-  const trigger = labels?.trigger ?? loc.density.toggleDensity;
+  const { density } = table.getState()
+  const loc = useTableLocalization(table)
+  const Icon = densityIcons[density]
+  const trigger = labels?.trigger ?? loc.density.toggleDensity
 
   return (
     <Tooltip>
@@ -54,10 +55,10 @@ export function TableDensityToggle<TData extends RowData>({
           className="bg-card"
           onClick={() => table.extra.setDensity(getNextDensity(density))}
         >
-          <Icon />
+          <AppHugeIcon icon={Icon} />
         </Button>
       </TooltipTrigger>
       <TooltipContent>{trigger}</TooltipContent>
     </Tooltip>
-  );
+  )
 }

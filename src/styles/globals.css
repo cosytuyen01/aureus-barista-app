@@ -7,6 +7,7 @@
 @theme inline {
     /* Nhãn phụ, đơn vị cạnh số (11px) — thay `text-[11px]` rải rác. Không kèm line-height: giữ như cỡ arbitrary cũ. */
     --text-2xs: 0.6875rem;
+    --text-3xs: 0.625rem;
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -899,3 +900,18 @@
 }
 #nprogress .peg { box-shadow: none !important; }
 #nprogress .spinner { display: none !important; }
+
+/* Raise the entire floating layer above app dialogs, including nested dialogs.
+   The marker remains during exit animations; shadcn primitives stay unchanged. */
+body:has([data-app-dialog])
+  .isolate:has(
+    > :is(
+      [data-slot="select-content"],
+      [data-slot="popover-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="tooltip-content"]
+    )
+  ) {
+  z-index: 120;
+}
